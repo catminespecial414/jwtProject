@@ -3,3 +3,6 @@ spring:
     user:
       name: miku
       password: 6666
+    jwt:
+      key: MikuMikuMi
+      expire: 7
