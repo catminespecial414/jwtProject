@@ -14,6 +14,14 @@ public record RestBean<T>(int code, T data, String message) {
         return new RestBean<T>(200, null, "failure: " + message);
     }
 
+    public static <T> RestBean<T> unauthorized(String message) {
+        return new RestBean<T>(401, null, message);
+    }
+
+    public static <T> RestBean<T> forbidden(String message) {
+        return new RestBean<T>(403, null, message);
+    }
+
     public String asJsonString() {
         return JSONObject.toJSONString(this, JSONWriter.Feature.WriteNulls);
     }

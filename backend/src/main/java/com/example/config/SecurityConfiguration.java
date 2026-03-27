@@ -3,6 +3,7 @@ package com.example.config;
 import com.example.Utils.JwtUtils;
 import com.example.entity.RestBean;
 import com.example.entity.vo.response.AuthorizeVO;
+import com.example.filter.JwtAuthorizeFilter;
 import jakarta.annotation.Resource;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -10,13 +11,17 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.jspecify.annotations.Nullable;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.User;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import java.io.IOException;
 
@@ -24,6 +29,8 @@ import java.io.IOException;
 public class SecurityConfiguration {
     @Resource
     JwtUtils jwtUtils;
+    @Resource
+    JwtAuthorizeFilter jwtAuthorizeFilter;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity httpSecurity) {
@@ -46,14 +53,28 @@ public class SecurityConfiguration {
                     conf.logoutUrl("/api/auth/logout")
                             .logoutSuccessHandler(this::onLogoutSuccess);
                 })
+                .exceptionHandling(conf -> {
+                    conf.authenticationEntryPoint(this::onUnauthorized);
+                    conf.accessDeniedHandler(this::onAccessDenied);
+                })
                 .csrf(AbstractHttpConfigurer::disable)
                 //将Session改为无状态
                 .sessionManagement(conf -> {
                     conf.sessionCreationPolicy(SessionCreationPolicy.STATELESS);
                 })
+                .addFilterBefore(jwtAuthorizeFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
 
+    public void onUnauthorized(HttpServletRequest request, HttpServletResponse response, AuthenticationException authException) throws IOException, ServletException {
+        setCharacterEncoding(request, response);
+        response.getWriter().write(RestBean.unauthorized(authException.getMessage()).asJsonString());
+    }
+
+    public void onAccessDenied(HttpServletRequest request, HttpServletResponse response, AccessDeniedException accessDeniedException) throws IOException, ServletException {
+        setCharacterEncoding(request, response);
+        response.getWriter().write(RestBean.forbidden(accessDeniedException.getMessage()).asJsonString());
+    }
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
         setCharacterEncoding(request, response);
         User user = (User) authentication.getPrincipal();
