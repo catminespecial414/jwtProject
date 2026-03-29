@@ -1,8 +1,5 @@
 spring:
   security:
-    user:
-      name: miku
-      password: 6666
     jwt:
       key: MikuMikuMi
       expire: 7
@@ -11,3 +8,8 @@ spring:
       host: 127.0.0.1
       port: 6379
       database: 0
+  datasource:
+    url: jdbc:mysql://localhost:3306/jwt_project
+    username: root
+    password: 6666
+    driver-class-name: com.mysql.cj.jdbc.Driver

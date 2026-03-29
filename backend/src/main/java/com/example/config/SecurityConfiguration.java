@@ -2,6 +2,7 @@ package com.example.config;
 
 import com.example.Utils.JwtUtils;
 import com.example.entity.RestBean;
+import com.example.entity.dto.Account;
 import com.example.entity.vo.response.AuthorizeVO;
 import com.example.filter.JwtAuthorizeFilter;
 import jakarta.annotation.Resource;
@@ -20,6 +21,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import com.example.service.AccountService;
 
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -30,6 +32,9 @@ public class SecurityConfiguration {
     JwtUtils jwtUtils;
     @Resource
     JwtAuthorizeFilter jwtAuthorizeFilter;
+
+    @Resource
+    AccountService accountService;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity httpSecurity) {
@@ -77,18 +82,16 @@ public class SecurityConfiguration {
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
         setCharacterEncoding(request, response);
         User user = (User) authentication.getPrincipal();
+        Account account = accountService.findAccountByUsernameOrEmail(user.getUsername());
         String token = null;
         AuthorizeVO vo = null;
-        if (user != null) {
-            token = jwtUtils.createJwt(user, 17, "tato");
-            vo = AuthorizeVO.builder()
-                    .role("MiMi")
-                    .token(token)
-                    .username(user.getUsername())
-                    .nickname("tato")
-                    .expire(jwtUtils.getExpiredDate())
-                    .build();
-        }
+        token = jwtUtils.createJwt(user, account.getId(), account.getUsername());
+        vo = AuthorizeVO.builder()
+                .role(account.getRole())
+                .token(token)
+                .username(account.getUsername())
+                .expire(jwtUtils.getExpiredDate())
+                .build();
         response.getWriter().write(RestBean.success(vo).asJsonString());
     }
 
