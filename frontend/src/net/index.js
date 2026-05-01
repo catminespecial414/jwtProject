@@ -10,7 +10,6 @@ const defaultError = (err) => {
     console.error(err)
     ElMessage.warning('something went error!')
 }
-//TODO Token的保存,删除,获取
 function takeAccessToken() {
     const TokenStr = localStorage.getItem(authItemName) || sessionStorage.getItem(authItemName);
     if (!TokenStr) return null;
@@ -23,7 +22,16 @@ function takeAccessToken() {
     }
     return authObj.token
 }
+function accessHeader(){
+    const token = takeAccessToken()
+    return token ? {
+        'Authorization': `Bearer ${token}`
+    } : {}
+}
 
+export function unauthorized(){
+    return !takeAccessToken()
+}
 function deleteAccessToken() {
     localStorage.removeItem(authItemName)
     sessionStorage.removeItem(authItemName);
@@ -38,7 +46,6 @@ function storeAccessToken(Token, remember, expire) {
     sessionStorage.setItem(authItemName, TokenStr)
 
 }
-
 function internalPost(url, header, data, success, failure, error) {
     axios.post(url, data, {headers: header}).then(({data}) => {
         if (data.code === 200) {
@@ -56,8 +63,6 @@ function internalPost(url, header, data, success, failure, error) {
         if (error) error(err); // 调用错误回调
     })
 }
-
-//TODO: 没完成
 function internalGet(url, header, success, failure, error) {
     axios.get(url, {headers: header}).then(({data}) => {
         if (data.code === 200) {
@@ -70,8 +75,13 @@ function internalGet(url, header, success, failure, error) {
         console.log(error)
     })
 }
-//TODO: 没完成
-export default function login(username, password, remember, success, failure = defaultFailure) {
+function get(url, success, failure){
+    internalGet(url, accessHeader(), success, failure = defaultFailure)
+}
+function post(url, success, failure){
+    internalPost(url, accessHeader(), success, failure = defaultFailure)
+}
+export function login(username, password, remember, success, failure = defaultFailure) {
     internalPost('/api/auth/login',
         {
             'Content-Type': 'application/x-www-form-urlencoded',
@@ -85,3 +95,13 @@ export default function login(username, password, remember, success, failure = d
             success(data)
         },failure)
 }
+
+export function logout(success, failure = defaultFailure) {
+    get('/api/auth/logout', () =>{
+        deleteAccessToken()
+        ElMessage.success('logout successfully')
+        success()
+    }, failure)
+}
+
+
