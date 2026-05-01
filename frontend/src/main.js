@@ -1,6 +1,24 @@
-import './assets/main.css'
-
 import { createApp } from 'vue'
 import App from './App.vue'
+import router from "./router/index.js";
+//引入icon
+import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 
-createApp(App).mount('#app')
+// ✅ 引入 Element Plus
+import ElementPlus from 'element-plus'
+import 'element-plus/dist/index.css'
+
+import axios from "axios";
+
+axios.defaults.baseURL = "http://localhost:8080"
+
+const app = createApp(App)
+app.use(router)
+
+// ✅ 注册 Element Plus
+app.use(ElementPlus)
+
+for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
+    app.component(key, component)
+}
+app.mount('#app')

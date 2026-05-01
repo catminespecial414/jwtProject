@@ -1,0 +1,87 @@
+import axios from "axios";
+import {ElMessage} from 'element-plus'
+
+const authItemName = 'access_token'
+const defaultFailure = (message, code, url) => {
+    console.warn(`URL: ${url}, state: ${code}, message: ${message})`)
+    ElMessage.warning(message, 'failure',)
+}
+const defaultError = (err) => {
+    console.error(err)
+    ElMessage.warning('something went error!')
+}
+//TODO Token的保存,删除,获取
+function takeAccessToken() {
+    const TokenStr = localStorage.getItem(authItemName) || sessionStorage.getItem(authItemName);
+    if (!TokenStr) return null;
+    const authObj = JSON.parse(TokenStr);
+    if (authObj.expire <= new Date().getTime()){
+        //过期了,先删除,再新建一个
+        deleteAccessToken();
+        ElMessage.info('access token expired!')
+        return null
+    }
+    return authObj.token
+}
+
+function deleteAccessToken() {
+    localStorage.removeItem(authItemName)
+    sessionStorage.removeItem(authItemName);
+}
+function storeAccessToken(Token, remember, expire) {
+    const authObj = {token: Token, expire: expire};
+    const TokenStr = JSON.stringify(authObj);
+    //勾选"记住我",就存储到本地和云端
+    if (remember) {
+        localStorage.setItem(authItemName, TokenStr)
+    }
+    sessionStorage.setItem(authItemName, TokenStr)
+
+}
+
+function internalPost(url, header, data, success, failure, error) {
+    axios.post(url, data, {headers: header}).then(({data}) => {
+        if (data.code === 200) {
+            ElMessage.info("please waiting...");
+            console.log('Response data:', data);
+            success(data.data);
+        } else {
+            console.log('Failure response:', data);
+            ElMessage.warning(data.message, 'failure');
+            failure(data.message, data.code, url);
+        }
+    }).catch(err => {
+        console.error('Network error:', err); // 打印完整错误信息
+        ElMessage.warning('Network error: ' + err.message);
+        if (error) error(err); // 调用错误回调
+    })
+}
+
+//TODO: 没完成
+function internalGet(url, header, success, failure, error) {
+    axios.get(url, {headers: header}).then(({data}) => {
+        if (data.code === 200) {
+            ElMessage.info("please waiting...")
+            success(data.data)
+        } else {
+            failure(data.message, data.code, url);
+        }
+    }).catch(error => {
+        console.log(error)
+    })
+}
+//TODO: 没完成
+export default function login(username, password, remember, success, failure = defaultFailure) {
+    internalPost('/api/auth/login',
+        {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        {
+            username: username,
+            password: password,
+        },(data) => {
+            storeAccessToken(data.token, remember, data.expire);
+            ElMessage.success('login successfully')
+            success(data)
+        },failure)
+}
