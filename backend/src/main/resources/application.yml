@@ -1,4 +1,13 @@
 spring:
+  mail:
+    host: smtp.163.com
+    username: 18698407362@163.com
+    password: ZTyXRfEFNM94h75v
+  rabbitmq:
+    addresses: localhost
+    username: guest
+    password: guest
+    virtual-host: /
   security:
     filter:
       order: -100
@@ -15,4 +24,3 @@ spring:
     username: root
     password: 6666
     driver-class-name: com.mysql.cj.jdbc.Driver
-

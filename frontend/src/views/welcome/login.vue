@@ -29,7 +29,7 @@ const rule = {
     {required: true, message: "input your username"}
   ],
   password: [
-      {required: true, message: "input your password"}
+      {required: true, message: "input your password or verify code"}
   ]
 }
 //TODO success后的操作没写
@@ -73,7 +73,7 @@ function checkLoginMessage(){
                         v-model="form.password" clearable show-password
                         maxlength="20"
                         size="default" style="margin-top: 5px"
-                        placeholder="password"
+                        placeholder="password or verify code"
                         type="password"
               >
                 //引入icon

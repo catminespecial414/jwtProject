@@ -27,10 +27,7 @@ public class JwtAuthorizeFilter extends OncePerRequestFilter {
         if(decodedJWT != null){
             UserDetails userDetails = jwtUtils.toUserDetails(decodedJWT);
             UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-            authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-//            logger.info("验证信息" + authorization);
             SecurityContextHolder.getContext().setAuthentication(authentication);
-//            logger.info("添加了吗? " + SecurityContextHolder.getContext().getAuthentication());
             request.setAttribute("id", jwtUtils.toId(decodedJWT));
         }
         //继续过滤
