@@ -90,7 +90,7 @@ function checkLoginMessage(){
             </el-col>
             <el-col :span="12" style="text-align: right">
               <el-form-item>
-                <el-link>Forget It?</el-link>
+                <el-link @click="router.push('/reset-password')">Forget It?</el-link>
               </el-form-item>
             </el-col>
           </el-row>

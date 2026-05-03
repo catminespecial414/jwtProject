@@ -18,6 +18,11 @@ const router = createRouter({
                     path: 'register',
                     name: 'welcome-register',
                     component: () => import('@/views/welcome/RegisterPage.vue')
+                },
+                {
+                    path: 'reset-password',
+                    name: 'welcome-reset-password',
+                    component: () => import('@/views/welcome/ResetPage.vue')
                 }
             ]
         },
