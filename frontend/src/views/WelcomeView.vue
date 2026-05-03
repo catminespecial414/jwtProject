@@ -5,7 +5,7 @@
 <template>
   <div style="width: 100vw; height: 100vh;overflow: hidden;display: flex">
     <div style="flex: 1; background-color: black">
-      <el-image fit="cover" src="src/assets/110562131_p0_master120.jpg" slot="error"></el-image>
+      <el-image fit="cover" src="src/assets/110562131_p0_master120.jpg" slot="error" class="el-image"></el-image>
     </div>
     <div class="welcome-title">
       <div id="main-title">by catmine</div>
@@ -13,8 +13,11 @@
       <div></div>
     </div>
     <div class="right-card">
-<!--      <el-image style="height: 100%;width: 100%" />-->
-      <router-view/>
+      <router-view v-slot="{ Component }">
+        <transition name="el-fade-in-linear" mode="out-in">
+          <component :is="Component"></component>
+        </transition>
+      </router-view>
     </div>
 
   </div>
@@ -36,7 +39,7 @@
 .right-card {
   width: 400px;
   z-index: 1;
-  background-color: white;
+  background-color: var(--el-bg-color);
 }
 /* 确保图片完全覆盖左侧区域 */
 .el-image {

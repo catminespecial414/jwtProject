@@ -32,7 +32,6 @@ const rule = {
       {required: true, message: "input your password or verify code"}
   ]
 }
-//TODO success后的操作没写
 function checkLoginMessage(){
   formRef.value.validate(valid => {
     if (valid) {
@@ -48,7 +47,7 @@ function checkLoginMessage(){
 <template>
   <div style="text-align: center;margin: 0 20px">
     <div style="margin-top: 150px">
-      <div style="font-size: 40px;font-weight: bolder;color: black">Login</div>
+      <div  class="login-title">Login</div>
       <div style="color: gray;font-size: 15px">please input your name and password</div>
       <div style="margin-top: 50px">
         <el-form :model="form" :rules="rule" ref="formRef">
@@ -106,7 +105,7 @@ function checkLoginMessage(){
         </span>
       </el-divider>
       <div style="margin-top: 5px">
-        <el-button style="width: 270px" color="orange" plain>Register</el-button>
+        <el-button style="width: 270px" color="orange" plain @click="router.push('/register')">Register</el-button>
       </div>
     </div>
   </div>
@@ -116,7 +115,6 @@ function checkLoginMessage(){
 .red-input :deep(input){
   color: red;
 }
-
 /* 确保 Forget It 按钮与输入框右侧对齐 */
 #name-box,
 #password-box {
@@ -137,5 +135,18 @@ function checkLoginMessage(){
 .el-col:last-child {
   display: flex;
   justify-content: flex-end;
+}
+
+ .login-title {
+   font-size: 40px;
+   font-weight: bolder;
+   color: black;
+ }
+
+/* 检测是否是暗黑模式 */
+@media (prefers-color-scheme: dark) {
+  .login-title {
+    color: white; /* 暗黑模式下，字体颜色改为白色 */
+  }
 }
 </style>

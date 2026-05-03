@@ -12,26 +12,31 @@ const router = createRouter({
                 {
                     path: '',
                     name: 'welcome-login',
-                    component: () => import('@/views/welcome/login.vue')
+                    component: () => import('@/views/welcome/LoginPage.vue')
+                },
+                {
+                    path: 'register',
+                    name: 'welcome-register',
+                    component: () => import('@/views/welcome/RegisterPage.vue')
                 }
             ]
         },
         {
             path: '/index',
             name: 'index',
-            component: () => import('@/views/welcome/IndexView.vue')
+            component: () => import('@/views/welcome/IndexViewPage.vue')
         },
     ]
 });
 
-router.beforeEach((to, from, next) => {
+router.beforeEach((to, from) => {
     const isAuthenticated = unauthorized()
     if(to.name.startsWith('welcome') && !isAuthenticated){
-        next('/index')
+        return 'index'
     }else if(to.fullPath.startsWith('/index') && isAuthenticated){
-        next('/')
+        return '/'
     }else {
-        next()
+        return true
     }
 })
 

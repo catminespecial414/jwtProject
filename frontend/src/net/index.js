@@ -3,8 +3,8 @@ import {ElMessage} from 'element-plus'
 
 const authItemName = 'access_token'
 const defaultFailure = (message, code, url) => {
-    console.warn(`URL: ${url}, state: ${code}, message: ${message})`)
-    ElMessage.warning(message, 'failure',)
+    // console.warn(`URL: ${url}, state: ${code}, message: ${message})`)
+    ElMessage.warning( message)
 }
 const defaultError = (err) => {
     console.error(err)
@@ -46,7 +46,7 @@ function storeAccessToken(Token, remember, expire) {
     sessionStorage.setItem(authItemName, TokenStr)
 
 }
-function internalPost(url, header, data, success, failure, error) {
+function internalPost(url, header, data, success, failure = defaultFailure, error) {
     axios.post(url, data, {headers: header}).then(({data}) => {
         if (data.code === 200) {
             ElMessage.info("please waiting...");
@@ -54,7 +54,7 @@ function internalPost(url, header, data, success, failure, error) {
             success(data.data);
         } else {
             console.log('Failure response:', data);
-            ElMessage.warning(data.message, 'failure');
+            ElMessage.warning(data.message);
             failure(data.message, data.code, url);
         }
     }).catch(err => {
@@ -71,15 +71,16 @@ function internalGet(url, header, success, failure, error) {
         } else {
             failure(data.message, data.code, url);
         }
-    }).catch(error => {
-        console.log(error)
+    }).catch(err => {
+        error && error(err)
+        console.log(err)
     })
 }
-function get(url, success, failure){
-    internalGet(url, accessHeader(), success, failure = defaultFailure)
+export function get(url, success, failure, error){
+    internalGet(url, accessHeader(), success, failure = defaultFailure, error)
 }
-function post(url, success, failure){
-    internalPost(url, accessHeader(), success, failure = defaultFailure)
+export function post(url, data, success, failure = defaultFailure){
+    internalPost(url, accessHeader(), data, success, failure)
 }
 export function login(username, password, remember, success, failure = defaultFailure) {
     internalPost('/api/auth/login',
@@ -95,13 +96,21 @@ export function login(username, password, remember, success, failure = defaultFa
             success(data)
         },failure)
 }
-
 export function logout(success, failure = defaultFailure) {
     get('/api/auth/logout', () =>{
         deleteAccessToken()
         ElMessage.success('logout successfully')
         success()
     }, failure)
+}
+
+export function register(form, success, failure = defaultFailure) {
+    post('/api/auth/register',
+        {...form},
+        () => {
+            success()
+        },
+        failure)
 }
 
 

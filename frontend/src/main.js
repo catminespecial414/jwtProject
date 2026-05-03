@@ -3,7 +3,8 @@ import App from './App.vue'
 import router from "./router/index.js";
 //引入icon
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
-
+//引入黑暗模式
+import 'element-plus/theme-chalk/dark/css-vars.css'
 // ✅ 引入 Element Plus
 import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
