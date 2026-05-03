@@ -44,12 +44,19 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, Account> impl
     public String registerEmailVerifyCode(String type, String email, String ip) {
         synchronized (ip.intern()){
             if (this.verifyLimit(ip)) {
-                Random random = new Random();
-                int code = random.nextInt(90000) + 10000;
-                Map<String, Object> data = Map.of("type", type, "email", email, "code", code);
-                System.out.println(data);
-                amqpTemplate.convertAndSend("emailVerifyQueue", data);
-                stringRedisTemplate.opsForValue().set(Const.VERIFY_EMAIL_DATA + email, String.valueOf(code), 3, TimeUnit.MINUTES);
+                //先检验邮箱是否注册过
+                if (!existsAccountByEmail(email)) {
+                    Random random = new Random();
+                    int code = random.nextInt(90000) + 10000;
+                    Map<String, Object> data = Map.of("type", type, "email", email, "code", code);
+                    System.out.println(data);
+                    amqpTemplate.convertAndSend("emailVerifyQueue", data);
+                    stringRedisTemplate.opsForValue().set(Const.VERIFY_EMAIL_DATA + email, String.valueOf(code), 1, TimeUnit.MINUTES);
+                }
+                else {
+                    System.out.println("the email has been registered");
+                    return "the email has been registered";
+                }
             } else {
                 return "it's too busy to request!";
             }
@@ -70,8 +77,7 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, Account> impl
         else if (!code.equals(vo.getCode())) {
             return "验证码错误";
         }else {
-            String password = vo.getPassword();
-            passwordEncoder.encode(password);
+            String password = passwordEncoder.encode(vo.getPassword());
             Account account = Account.builder()
                     .email(email)
                     .password(password)
