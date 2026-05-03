@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.Optional;
 
 @Component
-@RabbitListener(queues = "emailVerifyQueue")
+@RabbitListener
 public class MailListener {
 
     @Resource
@@ -20,7 +20,7 @@ public class MailListener {
     @Value("${spring.mail.username}")
     private String username;
 
-    @RabbitListener
+    @RabbitListener(queues = "emailVerifyQueue")
     public void sendMailMessage(Map<String, Object> data){
         System.out.println("收到MQ消息：" + data);
         String email = (String) data.get("email");
@@ -30,7 +30,7 @@ public class MailListener {
 
         // 将 code 转换为字符串
         SimpleMailMessage message = switch (type) {
-            case "register" -> createSimpleMailMessage("欢迎来注册网站", "您的验证为" + code.toString(), email);
+            case "register" -> createSimpleMailMessage("欢迎来注册网站", "您的验证码为" + code.toString(), email);
             case "login" -> createSimpleMailMessage("登录", "您的登录验证码为: " + code.toString(), email);
             case "reset" -> createSimpleMailMessage("重置密码", "您的重置密码验证码为: " + code.toString(), email);
             default -> throw new IllegalStateException("Unexpected value: " + type);

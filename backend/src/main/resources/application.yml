@@ -2,7 +2,7 @@ spring:
   mail:
     host: smtp.163.com
     username: 18698407362@163.com
-    password: ZTyXRfEFNM94h75v
+    password: VVZ7EJ8THWmdWXMD
   rabbitmq:
     addresses: localhost
     username: guest

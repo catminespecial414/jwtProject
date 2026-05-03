@@ -25,11 +25,12 @@ public class RabbitConfiguration {
 //        return QueueBuilder.durable("emailVerifyQueue").build();
     }
 
-//    @Bean
-//    public TopicExchange exchange() {
-//        return new TopicExchange("exchangeName");  // 你的 exchange 配置
-//    }
+    @Bean
+    public TopicExchange exchange() {
+        return new TopicExchange("exchangeName");  // 你的 exchange 配置
+    }
 
+    @SuppressWarnings("removal")
     @Bean
     public MessageConverter messageConverter() {
         return new Jackson2JsonMessageConverter();
