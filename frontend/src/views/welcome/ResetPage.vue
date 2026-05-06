@@ -2,13 +2,14 @@
 import {computed, reactive, ref} from "vue";
 import router from "@/router/index.js";
 import {Key, Message} from "@element-plus/icons-vue";
-import {get} from "@/net/index.js";
+import {get, post} from "@/net/index.js";
 import {ElMessage} from "element-plus";
 
-const active = ref(1)
+const active = ref(0)
 
 const formRef = ref()
 const resetFormRef = ref()
+const coldTime = ref(0)
 
 // 第一步：验证身份的表单
 const form = reactive({
@@ -24,9 +25,10 @@ const resetForm = reactive({
 })
 
 // 是否使用验证码方式（默认false，即使用原密码方式）
-const useCodeMethod = ref(false)
+const useCodeMethod = ref(true)
 
 // 验证原密码（当不使用验证码方式时）
+//TODO:
 const validatePassword = (rule, value, callback) => {
   if (useCodeMethod.value) {
     callback() // 如果使用验证码方式，则不验证原密码
@@ -87,7 +89,9 @@ const rule = {
     {validator: validatePassword, trigger: ["blur", "change"]}
   ],
   code: [
-    {validator: validateCode, trigger: ["blur", "change"]}
+    { required: true, message: "input verify code", trigger: ["blur", "change"] },
+    { min: 5, max: 5, message: "verify code must be 5 digits", trigger: ["blur", "change"], type: "string" },
+    { pattern: /^[0-9]{5}$/, message: "verify code must be 5 digits", trigger: ["blur", "change"] }
   ]
 }
 
@@ -101,36 +105,32 @@ const resetRule = {
   ]
 }
 
-// 邮箱格式校验
-const isEmailValid = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
-
-// 请求验证码冷却时间
-const coldTime = ref(0)
-
-function askCode() {
-  if (isEmailValid.value) {
-    coldTime.value = 15
+//请求验证码
+const isEmailValid = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email));
+function askCode(){
+  ElMessage.info("askCode triggered")
+  if(isEmailValid.value) {
+    coldTime.value = 30
     const coldTimeInterval = setInterval(() => {
-      coldTime.value -= 1
+      coldTime.value -= 1; // 每秒递减
       if (coldTime.value === 0) {
-        clearInterval(coldTimeInterval)
+        clearInterval(coldTimeInterval); // 倒计时结束，清除定时器
       }
-    }, 1000)
+    }, 1000);
 
     get(
-        '/api/auth/reset?email=' + form.email,
+        '/api/auth/ask-code?email=' + form.email + '&type=reset' ,
         () => {
-          ElMessage.success("验证码已发送，请查收！")
-          useCodeMethod.value = true // 发送验证码后自动切换到验证码方式
+          ElMessage.success("验证码已发送,请查收!");
         },
         (msg) => {
-          ElMessage.error("发送验证码失败，请稍后再试！" + msg)
-          coldTime.value = 0
-          clearInterval(coldTimeInterval)
+          ElMessage.error("发送验证码失败，请稍后再试！" + msg);
+          coldTime.value = 0; // 失败时重置倒计时
+          clearInterval(coldTimeInterval);
         }
-    )
+    );
   } else {
-    ElMessage.warning("请输入正确的邮箱地址")
+    ElMessage.info("请输入正确的邮件名")
   }
 }
 
@@ -151,29 +151,14 @@ function toggleMethod(method) {
 function checkIdentity() {
   formRef.value.validate((valid) => {
     if (valid) {
-      // 构造提交的数据
-      const submitData = {
+      post('/api/auth/reset-confirm', {
         email: form.email,
-        type: useCodeMethod.value ? 'code' : 'password'
-      }
-
-      if (useCodeMethod.value) {
-        submitData.code = form.code
+        password: form.password,
+        code: form.code,
+        state: "1" //验证码模式
+      }, () => active.value++)
       } else {
-        submitData.password = form.password
-      }
-
-      // TODO: 调用接口验证身份
-      // post('/api/auth/check-identity', submitData, () => {
-      //   ElMessage.success("身份验证成功！")
-      //   active.value = 1
-      // })
-
-      // 暂时模拟验证成功
-      ElMessage.success("身份验证成功！")
-      active.value = 1
-    } else {
-      ElMessage.warning("请检查表单填写是否正确")
+      ElMessage.info("请检查表单填写是否正确")
     }
   })
 }
@@ -182,23 +167,16 @@ function checkIdentity() {
 function submitReset() {
   resetFormRef.value.validate((valid) => {
     if (valid) {
-      // TODO: 调用接口重置密码
-      // post('/api/auth/reset-password', {
-      //   email: form.email,
-      //   newPassword: resetForm.newPassword,
-      //   // 携带之前验证身份的信息
-      //   type: useCodeMethod.value ? 'code' : 'password',
-      //   credential: useCodeMethod.value ? form.code : form.password
-      // }, () => {
-      //   ElMessage.success("密码重置成功！")
-      //   router.push('/')
-      // })
-
-      // 暂时模拟重置成功
-      ElMessage.success("密码重置成功！")
-      router.push('/')
+      post('/api/auth/reset-password', {
+        email: form.email,
+        password: form.password,
+        code: form.code,
+      }, () => {
+        ElMessage.success("修改成功")
+        router.push("/")
+      })
     } else {
-      ElMessage.warning("请检查表单填写是否正确")
+      ElMessage.info("请检查表单填写是否正确")
     }
   })
 }
@@ -249,9 +227,9 @@ function submitReset() {
             <template #prefix>
               <el-icon><Message /></el-icon>
             </template>
-            <template #suffix v-if="useCodeMethod">
+            <template #suffix>
               <el-button size="small" @click="askCode" :disabled="coldTime > 0 || !isEmailValid">
-                {{ coldTime > 0 ? coldTime + 's' : 'send' }}
+                {{ coldTime > 0 ? coldTime : 'send' }}
               </el-button>
             </template>
           </el-input>

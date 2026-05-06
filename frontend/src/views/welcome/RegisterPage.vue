@@ -33,6 +33,7 @@ const ConformPassword = (rule, value, callback) => {
 }
 
 const formRef = ref()
+const coldTime = ref(0)
 
 const rule = {
   username: [
@@ -104,7 +105,7 @@ function checkRegisterMessage() {
   })
 }
 
-const coldTime = ref(0)
+
 </script>
 
 <template>
