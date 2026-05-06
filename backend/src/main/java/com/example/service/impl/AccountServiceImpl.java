@@ -5,8 +5,11 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.Utils.Const;
 import com.example.Utils.FlowUtils;
 import com.example.entity.dto.Account;
+import com.example.entity.vo.request.ConformResetVO;
 import com.example.entity.vo.request.EmailRegisterVO;
+import com.example.entity.vo.request.EmailResetVO;
 import com.example.mapper.AccountMapper;
+import com.example.service.AccountService;
 import jakarta.annotation.Resource;
 import org.springframework.amqp.core.AmqpTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -15,9 +18,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import com.example.service.AccountService;
 
-import java.sql.Wrapper;
 import java.util.Date;
 import java.util.Map;
 import java.util.Random;
@@ -45,13 +46,8 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, Account> impl
         synchronized (ip.intern()){
             if (this.verifyLimit(ip)) {
                 //先检验邮箱是否注册过
-                if (!existsAccountByEmail(email)) {
-                    Random random = new Random();
-                    int code = random.nextInt(90000) + 10000;
-                    Map<String, Object> data = Map.of("type", type, "email", email, "code", code);
-                    System.out.println(data);
-                    amqpTemplate.convertAndSend("emailVerifyQueue", data);
-                    stringRedisTemplate.opsForValue().set(Const.VERIFY_EMAIL_DATA + email, String.valueOf(code), 1, TimeUnit.MINUTES);
+                if (!existsAccountByEmail(email) || type.equals("reset")) {
+                    sendCodeToEmail(type, email, ip);
                 }
                 else {
                     System.out.println("the email has been registered");
@@ -95,6 +91,58 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, Account> impl
         }
     }
 
+//TODO: 原密码登录未完成
+    @Override
+    public String resetEmailPassword(EmailResetVO emailResetVO, String state) {
+        //验证码模式:
+        if(state.equals("1")) {
+            String email = emailResetVO.getEmail();
+            String verify = this.resetConfirm(new ConformResetVO(email, emailResetVO.getCode(), "", "1"));
+            if (verify != null) return verify;
+            String password = passwordEncoder.encode(emailResetVO.getPassword());
+            boolean update = this.update().eq("email", email).set("password", password).update();
+            if (update) {
+                stringRedisTemplate.delete(Const.VERIFY_EMAIL_DATA + email);
+            }
+            return null;
+        }
+        //密码模式:
+        else if (state.equals("0")) {
+            return null;
+        }
+        return "内部错误";
+    }
+//TODO: 原密码登录未完成
+    @Override
+    public String resetConfirm(ConformResetVO vo) {
+
+        //接收验证码
+        if (vo.getState().equals("1")) {
+            String email = vo.getEmail();
+            String code = stringRedisTemplate.opsForValue().get(Const.VERIFY_EMAIL_DATA + email);
+            if (code == null) {
+                return "请先获取验证码";
+            }
+            else if (!code.equals(vo.getCode())) {
+                return "验证码错误";
+            }
+            return null;
+        }
+        else if (vo.getState().equals("0")) {
+            return null;
+        }
+        return "内部错误";
+    }
+
+
+    private void sendCodeToEmail(String type, String email, String ip) {
+        Random random = new Random();
+        int code = random.nextInt(90000) + 10000;
+        Map<String, Object> data = Map.of("type", type, "email", email, "code", code);
+        System.out.println(data);
+        amqpTemplate.convertAndSend("emailVerifyQueue", data);
+        stringRedisTemplate.opsForValue().set(Const.VERIFY_EMAIL_DATA + email, String.valueOf(code), 1, TimeUnit.MINUTES);
+    }
     private boolean existsAccountByName(String username) {
         return this.baseMapper.exists(Wrappers.<Account>query().eq("username", username));
     }
@@ -102,6 +150,15 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, Account> impl
     private boolean existsAccountByEmail(String email) {
         return this.baseMapper.exists(Wrappers.<Account>query().eq("email", email));
     }
+
+    //限制Redis发送时长
+    private boolean verifyLimit(String ip){
+        String key = Const.VERIFY_EMAIL_LIMIT + ip;
+        //限制1分钟
+        return flowUtils.limitOnceLimit(key, 1);
+    }
+
+    @Deprecated
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         Account account = this.findAccountByUsernameOrEmail(username);
@@ -114,11 +171,5 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, Account> impl
                 .password(account.getPassword())
                 .roles(account.getRole())
                 .build();
-    }
-
-    private boolean verifyLimit(String ip){
-        String key = Const.VERIFY_EMAIL_LIMIT + ip;
-        //限制1分钟
-        return flowUtils.limitOnceLimit(key, 1);
     }
 }
