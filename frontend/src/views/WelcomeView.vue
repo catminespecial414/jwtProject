@@ -1,11 +1,48 @@
 <script setup>
-
+// import { Live2DCubismFramework } from "@/live2d/Framework/src/live2dcubismframework"; // Adjust path as needed
+//
+//
+// // Function to initialize the Live2D model
+// const initializeLive2D = () => {
+//   const canvas = document.getElementById("live2dCanvas");
+//   if (!canvas) {
+//     console.error("Canvas element not found!");
+//     return;
+//   }
+//
+//   // Set up the Live2D rendering context
+//   const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
+//   if (!gl) {
+//     console.error("WebGL not supported!");
+//     return;
+//   }
+//
+//   // Load the Live2D model (example: Anan model)
+//   Live2DCubismFramework.loadModel(
+//     "/live2d/Samples/Resources/Anan/Anan.model3.json", // Path to the model JSON file
+//     gl,
+//     (model) => {
+//       // Render the model
+//       model.startAnimation();
+//     },
+//     (error) => {
+//       console.error("Failed to load Live2D model:", error);
+//     }
+//   );
+// };
+//
+// // Initialize the Live2D model when the component is mounted
+// onMounted(() => {
+//   initializeLive2D();
+// });
 </script>
 
 <template>
   <div style="width: 100vw; height: 100vh;overflow: hidden;display: flex">
     <div style="flex: 1; background-color: black">
-      <el-image fit="cover" src="src/assets/110562131_p0_master120.jpg" slot="error" class="el-image"></el-image>
+      <!-- Replace the static image with a canvas -->
+      <el-image fit="cover" src="src/assets/nekooni.jpg" slot="error" class="el-image"></el-image>
+<!--      <canvas id="live2dCanvas" class="live2d-canvas"></canvas>-->
     </div>
     <div class="welcome-title">
       <div id="main-title">by catmine</div>
@@ -19,7 +56,8 @@
         </transition>
       </router-view>
     </div>
-
+    <div class="model">
+    </div>
   </div>
 </template>
 
@@ -47,5 +85,11 @@
   height: 100%;
   object-fit: cover;
   object-position: top; /* 确保图片从顶部开始覆盖 */
+}
+.live2d-canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top; /* Ensure the model is positioned correctly */
 }
 </style>

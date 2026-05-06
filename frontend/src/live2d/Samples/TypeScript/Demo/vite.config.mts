@@ -11,9 +11,10 @@ export default defineConfig((env: ConfigEnv): UserConfig => {
     publicDir: './public',
     resolve: {
       extensions: ['.ts', '.js'],
-      alias: {
-        '@framework': path.resolve(__dirname, '../../../Framework/src'),
-      }
+      // alias: {
+      //   '@framework': path.resolve(__dirname, '../../../Framework/src'),
+      //     '@src': path.resolve(__dirname, "./src")
+      // }
     },
     build: {
       target: 'baseline-widely-available',
