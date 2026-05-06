@@ -6,8 +6,10 @@
  */
 
 import { CubismFramework, Option } from '@framework/live2dcubismframework';
-import * as LAppDefine from './lappdefine';
-import { LAppPal } from './lapppal';
+// import * as LAppDefine from './lappdefine';
+import * as LAppDefine from '@framework/live2dcubismframework';
+// import { LAppPal } from './lapppal';
+import { LAppPal } from '@lapppal'
 import { LAppSubdelegate } from './lappsubdelegate';
 import { CubismLogError } from '@framework/utils/cubismdebug';
 

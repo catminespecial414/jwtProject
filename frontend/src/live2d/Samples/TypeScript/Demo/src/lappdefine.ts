@@ -58,7 +58,8 @@ export const ModelDir: string[] = [
   'Rice',
   'Mao',
   'Wanko',
-  'Ren'
+  'Ren',
+  'Anan'
 ];
 export const ModelDirSize: number = ModelDir.length;
 

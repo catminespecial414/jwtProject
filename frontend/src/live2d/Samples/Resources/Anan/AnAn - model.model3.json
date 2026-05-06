@@ -8,7 +8,12 @@
 			"AnAn - model.4096/texture_02.png"
 		],
 		"Physics": "AnAn - model.physics3.json",
-		"DisplayInfo": "AnAn - model.cdi3.json"
+		"DisplayInfo": "AnAn - model.cdi3.json",
+      "Expressions": [
+        {
+
+        }
+      ]
 	},
 	"Groups": [
 		{
