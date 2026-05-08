@@ -1,40 +1,10 @@
 <script setup>
-// import { Live2DCubismFramework } from "@/live2d/Framework/src/live2dcubismframework"; // Adjust path as needed
-//
-//
-// // Function to initialize the Live2D model
-// const initializeLive2D = () => {
-//   const canvas = document.getElementById("live2dCanvas");
-//   if (!canvas) {
-//     console.error("Canvas element not found!");
-//     return;
-//   }
-//
-//   // Set up the Live2D rendering context
-//   const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
-//   if (!gl) {
-//     console.error("WebGL not supported!");
-//     return;
-//   }
-//
-//   // Load the Live2D model (example: Anan model)
-//   Live2DCubismFramework.loadModel(
-//     "/live2d/Samples/Resources/Anan/Anan.model3.json", // Path to the model JSON file
-//     gl,
-//     (model) => {
-//       // Render the model
-//       model.startAnimation();
-//     },
-//     (error) => {
-//       console.error("Failed to load Live2D model:", error);
-//     }
-//   );
-// };
-//
-// // Initialize the Live2D model when the component is mounted
-// onMounted(() => {
-//   initializeLive2D();
-// });
+import { startLive2D} from "@/live2d/main.ts";
+import {onMounted} from "vue";
+onMounted(() => {
+  startLive2D()
+  console.log("Live2D init called")
+})
 </script>
 
 <template>

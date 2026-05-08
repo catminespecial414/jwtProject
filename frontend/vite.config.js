@@ -27,14 +27,13 @@ export default defineConfig({
   resolve: {
       extensions: ['.ts', '.js', '.vue'], // 添加 .ts
     alias: {
-      // '@': fileURLToPath(new URL('./src', import.meta.url)),
-        '@': path.resolve(__dirname, 'src'), // 指向 src 根目录
-        '@framework': path.resolve(__dirname, 'src/live2d/Framework'),
-        '@lapppal': path.resolve(__dirname, 'src/live2d/Samples/TypeScript/Demo/src/'),
-        '@math': path.resolve(__dirname, 'src/live2d/Framework/math'),
-        '@rendering': path.resolve(__dirname, 'src/live2d/Framework/rendering'),
-        '@framework/math': path.resolve(__dirname, 'src/live2d/Framework/math'),
-        '@src': path.resolve(__dirname, "src/live2d/Samples/TypeScript/Demo/src")
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+        // '@': path.resolve(__dirname, 'src'), // 指向 src 根目录
+        '@framework': path.resolve(__dirname, './src/live2d/Framework/src'),
+        '@lapppal': path.resolve(
+            __dirname,
+            './src/live2d/lapppal.ts'
+        )
     },
   },
 })

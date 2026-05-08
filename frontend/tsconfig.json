@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "include": [
+      "src/**/*.ts",
+      "src/live2d/Framework/src/**/*.ts",
+      "public/live2d/Core/*.ts",
+    ],
+    "baseUrl": ".",
+
+    "paths": {
+      "@/*": ["src/*"],
+
+      "@framework/*": [
+        "src/live2d/Framework/src/*"
+      ],
+
+      "@lapppal": [
+        "src/live2d/lapppal.ts"
+      ]
+    }
+  }
+}
