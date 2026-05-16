@@ -1,26 +1,13 @@
 spring:
+  profiles:
+    active: local
   mail:
     host: smtp.163.com
     username: 18698407362@163.com
     password: VVZ7EJ8THWmdWXMD
-  rabbitmq:
-    addresses: localhost
-    username: guest
-    password: guest
-    virtual-host: /
   security:
     filter:
       order: -100
     jwt:
       key: MikuMikuMi
       expire: 7
-  data:
-    redis:
-      host: 127.0.0.1
-      port: 6379
-      database: 0
-  datasource:
-    url: jdbc:mysql://localhost:3306/jwt_project
-    username: root
-    password: 6666
-    driver-class-name: com.mysql.cj.jdbc.Driver

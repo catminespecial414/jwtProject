@@ -1,0 +1,49 @@
+version: '1.0'
+
+services:
+
+  mysql:
+    image: mysql:9.3
+    container_name: mysql
+
+    environment:
+      MYSQL_ROOT_PASSWORD: 6666
+      MYSQL_DATABASE: jwt_project
+      MYSQL_USER: user
+      MYSQL_PASSWORD: 6666
+
+    ports:
+      - "3306:3306"
+
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  redis:
+    image: redis
+    container_name: redis
+
+    ports:
+      - "6379:6379"
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  spring:
+    build: .
+    container_name: spring
+
+    ports:
+      - "8080:8080"
+
+    depends_on:
+      - mysql
+      - redis
+      - rabbitmq
+
+volumes:
+  mysql-data:

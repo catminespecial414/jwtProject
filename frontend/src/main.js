@@ -13,7 +13,8 @@ import 'element-plus/dist/index.css'
 // import { LAppDelegate}  from "@/live2d/Samples/TypeScript/Demo/src/lappdelegate.ts";
 import axios from "axios";
 
-axios.defaults.baseURL = "http://localhost:8080"
+// axios.defaults.baseURL = "http://localhost:8080"
+axios.defaults.baseURL = "http://127.0.0.1:8080"
 
 const app = createApp(App)
 app.use(router)
