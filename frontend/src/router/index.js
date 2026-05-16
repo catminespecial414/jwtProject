@@ -29,7 +29,7 @@ const router = createRouter({
         {
             path: '/index',
             name: 'index',
-            component: () => import('@/views/welcome/IndexViewPage.vue')
+            component: () => import('@/views/IndexViewPage.vue')
         },
     ]
 });
