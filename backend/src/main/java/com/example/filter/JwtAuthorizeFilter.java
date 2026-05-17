@@ -1,6 +1,7 @@
 package com.example.filter;
 
 import com.auth0.jwt.interfaces.DecodedJWT;
+import com.example.Utils.Const;
 import com.example.Utils.JwtUtils;
 import jakarta.annotation.Resource;
 import jakarta.servlet.FilterChain;
@@ -28,7 +29,7 @@ public class JwtAuthorizeFilter extends OncePerRequestFilter {
             UserDetails userDetails = jwtUtils.toUserDetails(decodedJWT);
             UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
             SecurityContextHolder.getContext().setAuthentication(authentication);
-            request.setAttribute("id", jwtUtils.toId(decodedJWT));
+            request.setAttribute(Const.ATTR_USER_ID, jwtUtils.toId(decodedJWT));
         }
         //继续过滤
         filterChain.doFilter(request, response);

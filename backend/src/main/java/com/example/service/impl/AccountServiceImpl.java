@@ -133,13 +133,17 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, Account> impl
         }
         return "内部错误";
     }
+//TODO:
+    @Override
+    public Account findUserDetailsByUserId(int id) {
+        return this.query().eq("id", id).one();
+    }
 
 
     private void sendCodeToEmail(String type, String email, String ip) {
         Random random = new Random();
         int code = random.nextInt(90000) + 10000;
         Map<String, Object> data = Map.of("type", type, "email", email, "code", code);
-        System.out.println(data);
         amqpTemplate.convertAndSend("emailVerifyQueue", data);
         stringRedisTemplate.opsForValue().set(Const.VERIFY_EMAIL_DATA + email, String.valueOf(code), 1, TimeUnit.MINUTES);
     }
@@ -165,7 +169,6 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, Account> impl
         if (account == null) {
             throw new UsernameNotFoundException(username +  " not found");
         }
-        System.out.println(account);
         return User
                 .withUsername(account.getUsername())
                 .password(account.getPassword())

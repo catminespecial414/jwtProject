@@ -21,8 +21,8 @@ export default defineConfig({
     }),
   ],
     server: {
-        host: '0.0.0.0',
-        port: 5173,
+        host: '127.0.0.1',
+        port: 8000,
     },
   resolve: {
       extensions: ['.ts', '.js', '.vue'], // 添加 .ts

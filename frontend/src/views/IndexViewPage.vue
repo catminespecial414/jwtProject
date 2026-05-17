@@ -1,9 +1,21 @@
 <script setup>
 import router from "@/router/index.js";
-import {logout} from "@/net/index.js"
+import {get, logout} from "@/net/index.js"
+import {useStore} from "@/store/index.js";
+import {ref} from "vue";
 import {ElMessage} from "element-plus";
+
+const store = useStore()
+const loading = ref(true)
+
+get('api/user/info', (data) =>{
+  loading.value = false
+  console.log("STORE BEFORE:", store.user)
+  store.setUser?.(data)
+  console.log("STORE AFTER:", store.user)
+})
 function UserLogout(){
-  // ElMessage.info("please waiting...")
+  store.clearUser()
   logout(()=>{ router.push('/') })
   //先占位
   const errorHandler = ()=> true;
@@ -11,16 +23,19 @@ function UserLogout(){
 </script>
 
 <template>
-  <div class="main-content">
-    <el-container>
+  <div>
+    <el-button @click="UserLogout">Logout</el-button>
+  </div>
+  <div class="main-content" v-loading="loading" element-loading-text="Loading...">
+    <el-container style="height: 100vh" v-if="!loading">
       <el-header class="main-content-header">
         <el-image class="logo-image" src="src/assets/1778602022908.jpeg"/>
         <div style="flex:1" class="user-info">
           <div class="profile">
-            <div>username</div>
-            <div>email</div>
+            <div>{{ store.user.username }}</div>
+            <div>{{ store.user.email }}</div>
           </div>
-          <el-avatar :size="33" src="src/assets/1778602022908.jpeg" @error="errorHandler"></el-avatar>
+          <el-avatar :size="33" src="src/assets/1778602022908.jpeg"></el-avatar>
         </div>
       </el-header>
       <el-container>

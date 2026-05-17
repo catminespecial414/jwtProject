@@ -25,6 +25,7 @@ public class CorsFilter extends HttpFilter {
     private void addCorsHeader(HttpServletRequest request, HttpServletResponse response) {
 //        response.setHeader("Access-Control-Allow-Origin", request.getHeader("Origin"));
         response.setHeader("Access-Control-Allow-Origin", "http://localhost:5173");
+        response.setHeader("Access-Control-Allow-Origin", "http://127.0.0.1:8000");
         response.setHeader("Access-Control-Allow-Methods", "POST, GET, OPTIONS, DELETE, PUT");
         response.setHeader("Access-Control-Allow-Headers","Authorization, Content-Type");
     }

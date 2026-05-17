@@ -13,4 +13,6 @@ public interface AccountService extends IService<Account>, UserDetailsService {
     String registerEmailAccount(EmailRegisterVO emailRegisterVO);
     String resetEmailPassword(EmailResetVO emailResetVO,String state);
     String resetConfirm(ConformResetVO conformResetVO);
+
+    Account findUserDetailsByUserId(int id);
 }

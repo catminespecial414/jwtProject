@@ -12,4 +12,6 @@ public class Const {
     public static final String VERIFY_EMAIL_DATA = "verify:email:data:";
 
     public static final String FLOW_LIMIT_COUNTER =  "flow:limit:counter:";
+
+    public static final String ATTR_USER_ID = "userId";
 }
