@@ -2,9 +2,8 @@
 import router from "@/router/index.js";
 import {get, logout} from "@/net/index.js"
 import {useStore} from "@/store/index.js";
-import {ref} from "vue";
-import {ElMessage} from "element-plus";
-import {ChatLineRound, Document, Headset} from "@element-plus/icons-vue";
+import {reactive, ref} from "vue";
+import {ChatLineRound, Document} from "@element-plus/icons-vue";
 
 const store = useStore()
 const loading = ref(true)
@@ -16,6 +15,7 @@ get('api/user/info', (data) => {
   console.log("STORE AFTER:", store.user)
 })
 
+//退出登录
 function UserLogout() {
   store.clearUser()
   logout(() => {
@@ -35,25 +35,78 @@ const handleClose = (key, keyPath) => {
   console.log(key, keyPath)
 }
 
+//header相关
+const searchInput = reactive({
+  type: '1',
+  text: ''
+})
+
 </script>
 
 <template>
-  <div>
-    <el-button @click="UserLogout">Logout</el-button>
-  </div>
+  <!--loading界面-->
   <div v-loading="loading" class="main-content" element-loading-text="Loading...">
     <el-container v-if="!loading" style="height: 100vh">
       <el-header class="main-content-header">
         <el-image class="logo-image" src="src/assets/1778602022908.jpeg"/>
-        <div class="user-info" style="flex:1">
+        <div class="search-box">
+          <el-input v-model="searchInput.text" placeholder="search something..." style="width: 100%; max-width: 300px">
+            <template #prefix>
+              <el-icon>
+                <Search/>
+              </el-icon>
+            </template>
+            <template #append>
+              <el-select
+                  v-model="searchInput.type"
+                  filterable
+                  placeholder="Select block"
+                  style="width: 120px"
+              >
+                <el-option label="dashboard" value="1"/>
+                <el-option label="forum" value="2"/>
+                <el-option label="download" value="3"/>
+                <el-option label="media" value="4"/>
+                <el-option label="image" value="5"/>
+                <el-option label="file" value="6"/>
+                <el-option label="note" value="7"/>
+                <el-option label="setting" value="8"/>
+              </el-select>
+            </template>
+          </el-input>
+        </div>
+        <div class="user-info" style="text-align: right">
           <div class="profile">
             <div>{{ store.user.username }}</div>
             <div>{{ store.user.email }}</div>
           </div>
-          <el-avatar :size="33" src="src/assets/1778602022908.jpeg"></el-avatar>
+          <el-dropdown>
+            <el-avatar :size="33" src="src/assets/1778602022908.jpeg"></el-avatar>
+            <template #dropdown>
+              <el-dropdown-item>
+                <el-icon>
+                  <Setting/>
+                </el-icon>
+                个人设置
+              </el-dropdown-item>
+              <el-dropdown-item>
+                <el-icon>
+                  <Comment/>
+                </el-icon>
+                我的评论
+              </el-dropdown-item>
+              <el-dropdown-item @click="UserLogout" divided>
+                <el-icon>
+                  <Back/>
+                </el-icon>
+                退出
+              </el-dropdown-item>
+            </template>
+          </el-dropdown>
         </div>
       </el-header>
-      <el-container>
+<!--aside和main界面-->
+      <el-container >
         <el-aside width="230px">
 
           <!-- 展开折叠 -->
@@ -61,27 +114,25 @@ const handleClose = (key, keyPath) => {
               v-model="isCollapse"
               style="margin:10px"
           >
-            <el-radio-button :value="false">
+            <el-radio-button :value="true">
               Expand
             </el-radio-button>
 
-            <el-radio-button :value="true">
+            <el-radio-button :value="false">
               Collapse
             </el-radio-button>
           </el-radio-group>
-
           <el-scrollbar
               style="height: calc(100vh - 55px)"
           >
-
             <el-menu
+                :collapse="!isCollapse"
                 class="el-menu-vertical"
-                :collapse="isCollapse"
+                :default-active="$route.path"
                 style="height: calc(100vh - 55px)"
-                default-active="dashboard"
                 unique-opened
-                @open="handleOpen"
                 @close="handleClose"
+                @open="handleOpen"
             >
 
               <!-- 仪表盘 -->
@@ -98,8 +149,8 @@ const handleClose = (key, keyPath) => {
                 <el-tag
                     v-show="!isCollapse"
                     class="menu-tag"
-                    size="small"
                     effect="plain"
+                    size="small"
                 >
                   new
                 </el-tag>
@@ -314,7 +365,7 @@ const handleClose = (key, keyPath) => {
 
                 </template>
 
-                <el-menu-item index="user">
+                <el-menu-item index="/index/user-settings">
                   用户设置
                 </el-menu-item>
 
@@ -337,7 +388,15 @@ const handleClose = (key, keyPath) => {
           </el-scrollbar>
 
         </el-aside>
-        <el-main>Main</el-main>
+        <el-main style="padding: 0" class="main-content-page">
+          <el-scrollbar style="height: calc(100vh - 55px)">
+            <router-view v-slot="{ Component }">
+              <transition name="el-fade-in-linear" mode="out-in">
+                <component :is="Component"></component>
+              </transition>
+            </router-view>
+          </el-scrollbar>
+        </el-main>
       </el-container>
     </el-container>
   </div>
@@ -354,35 +413,59 @@ const handleClose = (key, keyPath) => {
   height: 55px;
   display: flex;
   align-items: center;
-  box-sizing: border-box;
+  position: relative;
 
   .logo-image {
     height: 33px;
   }
 
   .user-info {
+    margin-left: auto;
+
     display: flex;
     justify-content: flex-end;
     align-items: center;
   }
-}
 
-.profile {
-  text-align: left;
-  margin-right: 20px;
-
-  :first-child {
-    font-size: 15px;
-    font-weight: bold;
+  .el-avatar:hover {
+    cursor: pointer;
   }
 
-  :last-child {
-    font-size: 13px;
-    font-weight: bold;
-    color: var(--el-color-info);
+  .search-box {
+    left: 50%;
+    padding: 0 15px;
+    transform: translateX(-50%);
+    max-width: 700px;
+    position: absolute;
   }
+
+  .profile {
+    text-align: right;
+    margin-right: 20px;
+
+    :first-child {
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    :last-child {
+      font-size: 13px;
+      font-weight: bold;
+      color: var(--el-color-info);
+    }
+  }
+
 }
 
+.main-content-page {
+  padding: 0;
+  background-color: #f7f8fa;
+}
+
+.dark .main-content-page{
+  padding: 0;
+  background-color: #1f1f21;
+}
 //el的aside模板样式
 
 .el-menu-vertical {
@@ -390,9 +473,11 @@ const handleClose = (key, keyPath) => {
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
+
 .menu-tag {
   margin-right: 8px;
   color: aqua;
   transform: scale(0.8);
 }
+
 </style>

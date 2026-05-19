@@ -96,6 +96,7 @@ export function logout(success, failure = defaultFailure) {
     get('/api/auth/logout', () =>{
         deleteAccessToken()
         ElMessage.success('logout successfully')
+
         success()
     }, failure)
 }
