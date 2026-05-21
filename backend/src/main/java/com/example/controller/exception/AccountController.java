@@ -3,13 +3,17 @@ package com.example.controller.exception;
 import com.example.Utils.Const;
 import com.example.entity.RestBean;
 import com.example.entity.dto.Account;
+import com.example.entity.dto.AccountDetails;
 import com.example.entity.vo.request.AccountVO;
+import com.example.entity.vo.request.UserDetailsOperateVO;
+import com.example.entity.vo.response.UserDetailsResponsesVO;
+import com.example.service.AccountDetailsService;
 import com.example.service.AccountService;
 import jakarta.annotation.Resource;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestAttribute;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Optional;
 
 /**
  * 用来给界面提供用户的个人信息
@@ -20,10 +24,25 @@ public class AccountController {
     @Resource
     AccountService accountService;
 
+    @Resource
+    AccountDetailsService accountDetailsService;
+
     @GetMapping("/info")
     public RestBean<AccountVO> info(@RequestAttribute(Const.ATTR_USER_ID) int id) {
         Account userDetails = accountService.findUserDetailsByUserId(id);
-        System.out.println("userDetails = " + userDetails.asViewObject(AccountVO.class));
         return RestBean.success(userDetails.asViewObject(AccountVO.class));
+    }
+
+    @GetMapping("/get-details")
+    public RestBean<UserDetailsResponsesVO> getDetails(@RequestAttribute(Const.ATTR_USER_ID) int id) {
+        AccountDetails details = Optional.ofNullable(accountDetailsService.findAccountDetailsById(id)).orElse(new AccountDetails());
+        return RestBean.success(details.asViewObject(UserDetailsResponsesVO.class));
+    }
+
+    @PostMapping("/save-details")
+    public RestBean<String> saveDetails(@RequestAttribute(Const.ATTR_USER_ID) int id,
+                                        @RequestBody @Valid UserDetailsOperateVO userDetailsOperateVO) {
+        return accountDetailsService.saveAccountDetails(id, userDetailsOperateVO) ?
+                RestBean.success("保存成功") : RestBean.failure(400, "保存失败,请检查用户名是否被占用!");
     }
 }
