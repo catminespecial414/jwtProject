@@ -6,7 +6,7 @@ export const useStore = defineStore('general', {
             username: '',
             email: '',
             role: '',
-            registerTime: null
+            registerDate: null
         }
     }),
 
@@ -14,8 +14,9 @@ export const useStore = defineStore('general', {
         setUser(user) {
             this.user.username = user.username
             this.user.email = user.email
+            this.user.role = user.role
+            this.user.registerDate = user.registerDate
         },
-
         clearUser(user) {
             this.user = {
                 username: '',

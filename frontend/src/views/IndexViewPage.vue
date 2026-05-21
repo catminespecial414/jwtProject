@@ -4,15 +4,14 @@ import {get, logout} from "@/net/index.js"
 import {useStore} from "@/store/index.js";
 import {reactive, ref} from "vue";
 import {ChatLineRound, Document} from "@element-plus/icons-vue";
+import limaopic from "@/assets/limao.png"
 
 const store = useStore()
 const loading = ref(true)
 
 get('api/user/info', (data) => {
   loading.value = false
-  console.log("STORE BEFORE:", store.user)
   store.setUser?.(data)
-  console.log("STORE AFTER:", store.user)
 })
 
 //退出登录
@@ -35,6 +34,14 @@ const handleClose = (key, keyPath) => {
   console.log(key, keyPath)
 }
 
+//aside 展开按钮相关
+import { Fold, Expand } from '@element-plus/icons-vue'
+import {ElMessage} from "element-plus";
+import Router from "@/router/index.js";
+
+const ExpandIcon = Expand
+const CollapseIcon = Fold
+
 //header相关
 const searchInput = reactive({
   type: '1',
@@ -48,7 +55,7 @@ const searchInput = reactive({
   <div v-loading="loading" class="main-content" element-loading-text="Loading...">
     <el-container v-if="!loading" style="height: 100vh">
       <el-header class="main-content-header">
-        <el-image class="logo-image" src="src/assets/1778602022908.jpeg"/>
+        <el-image class="logo-image" :src="limaopic"/>
         <div class="search-box">
           <el-input v-model="searchInput.text" placeholder="search something..." style="width: 100%; max-width: 300px">
             <template #prefix>
@@ -81,7 +88,7 @@ const searchInput = reactive({
             <div>{{ store.user.email }}</div>
           </div>
           <el-dropdown>
-            <el-avatar :size="33" src="src/assets/1778602022908.jpeg"></el-avatar>
+            <el-avatar :size="33" :src="limaopic"></el-avatar>
             <template #dropdown>
               <el-dropdown-item>
                 <el-icon>
@@ -107,26 +114,10 @@ const searchInput = reactive({
       </el-header>
 <!--aside和main界面-->
       <el-container >
-        <el-aside width="230px">
-
-          <!-- 展开折叠 -->
-          <el-radio-group
-              v-model="isCollapse"
-              style="margin:10px"
-          >
-            <el-radio-button :value="true">
-              Expand
-            </el-radio-button>
-
-            <el-radio-button :value="false">
-              Collapse
-            </el-radio-button>
-          </el-radio-group>
-          <el-scrollbar
-              style="height: calc(100vh - 55px)"
-          >
+        <el-aside :width="isCollapse ? '64px' : '230px'" style="transition: width 0.3s;">
+          <el-scrollbar style="height: calc(100vh - 55px)">
             <el-menu
-                :collapse="!isCollapse"
+                :collapse="isCollapse"
                 class="el-menu-vertical"
                 :default-active="$route.path"
                 style="height: calc(100vh - 55px)"
@@ -134,41 +125,44 @@ const searchInput = reactive({
                 @close="handleClose"
                 @open="handleOpen"
             >
+              <!--收起展开按钮-->
+              <el-menu-item
+                  index="toggle"
+                  @click="isCollapse = !isCollapse"
+                  style="display:flex; justify-content:center;height: 30px"
 
+              >
+                <el-icon>
+                  <component :is="isCollapse ? ExpandIcon : CollapseIcon" />
+                </el-icon>
+              </el-menu-item>
               <!-- 仪表盘 -->
               <el-menu-item index="dashboard">
-
                 <el-icon>
-                  <DataAnalysis/>
+                  <DataAnalysis />
                 </el-icon>
-
                 <template #title>
                   <span>仪表盘</span>
+                  <el-tag
+                      v-if="!isCollapse"
+                      class="menu-tag"
+                      effect="plain"
+                      size="small"
+                      style="margin-left: 8px;"
+                  >
+                    new
+                  </el-tag>
                 </template>
-
-                <el-tag
-                    v-show="!isCollapse"
-                    class="menu-tag"
-                    effect="plain"
-                    size="small"
-                >
-                  new
-                </el-tag>
-
               </el-menu-item>
-
 
               <!-- 帖子 -->
               <el-menu-item index="forum">
-
                 <el-icon>
-                  <ChatLineRound/>
+                  <ChatLineRound />
                 </el-icon>
-
                 <template #title>
                   <span>帖子广场</span>
                 </template>
-
               </el-menu-item>
 
 
@@ -386,7 +380,6 @@ const searchInput = reactive({
             </el-menu>
 
           </el-scrollbar>
-
         </el-aside>
         <el-main style="padding: 0" class="main-content-page">
           <el-scrollbar style="height: calc(100vh - 55px)">

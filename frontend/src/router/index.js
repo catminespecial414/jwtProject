@@ -29,7 +29,14 @@ const router = createRouter({
         {
             path: '/index',
             name: 'index',
-            component: () => import('@/views/IndexViewPage.vue')
+            component: () => import('@/views/IndexViewPage.vue'),
+            children: [
+                {
+                    path: 'user-settings',
+                    name: 'user-settings',
+                    component: () => import('@/views/settings/UserSetting.vue')
+                }
+            ]
         },
     ]
 });
