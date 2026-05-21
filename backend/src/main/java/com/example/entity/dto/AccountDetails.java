@@ -1,6 +1,7 @@
 package com.example.entity.dto;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.example.entity.BaseData;
@@ -17,9 +18,9 @@ import lombok.NoArgsConstructor;
 public class AccountDetails implements BaseData {
     @TableId
     private Integer id;
-    private Integer phone;
-    private Integer wx;
-    private Integer qq;
+    private String phone;
+    private String wx;
+    private String qq;
     private String description;
     private Integer sex;
 }

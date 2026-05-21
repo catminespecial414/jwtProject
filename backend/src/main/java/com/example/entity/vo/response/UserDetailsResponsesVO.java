@@ -10,12 +10,11 @@ public class UserDetailsResponsesVO {
     @Length(min= 3, max = 15)
     String name;
     @Length(min = 11, max= 11)
-    @Pattern(regexp = "^[0-9]")
-    int telephone;
+    String phone;
     @Length(max = 20)
-    int wx;
+    String wx;
     @Length(max = 13)
-    int qq;
+    String qq;
     @Length(max = 1000)
     String description;
     @Max(1) @Min(0)
