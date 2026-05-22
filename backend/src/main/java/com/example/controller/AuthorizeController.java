@@ -25,7 +25,7 @@ public class AuthorizeController {
 
     @GetMapping("ask-code")
     public RestBean<Void> askCode(@RequestParam("email") @Email String email,
-                                  @RequestParam("type") @Pattern(regexp = "register|login|reset") String type,
+                                  @RequestParam("type") @Pattern(regexp = "register|reset|modify") String type,
                                   HttpServletRequest request){
         return messageHandle(() ->
                 service.registerEmailVerifyCode(type, email, request.getRemoteAddr()));
@@ -39,7 +39,7 @@ public class AuthorizeController {
     public RestBean<Void> resetConfirm(@RequestBody @Valid ConformResetVO vo){
         return  messageHandle(vo, service::resetConfirm);
     }
-
+    //TODO:密码重置方式:
     @PostMapping("reset-password")
     public RestBean<Void> resetPassword(@RequestBody @Valid EmailResetVO vo){
         //先试验验证码方式

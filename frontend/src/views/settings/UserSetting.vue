@@ -20,11 +20,11 @@ const validateUsername = (rule, value, callback) => {
 
 const rule = {
   name: [
-    {required: true, validator: validateUsername, trigger: ["blur", "change"]},
+    {validator: validateUsername, trigger: ["blur", "change"]},
     {max: 15, min: 3, message: "the length must be in 3-15", trigger: ["blur", "change"]},
   ],
   email: [
-    {required: true, type: "email", trigger: ["blur", 'change']},
+    {type: "email", trigger: ["blur", 'change']},
   ],
   code: [
     {required: true, message: "input verify code", trigger: ["blur", "change"]},
@@ -41,14 +41,13 @@ const desc = ref()
 
 //用户信息相关
 const baseFormRef = ref()
-const emailFormRef = ref()
 const isChanged = ref(false);
 const store = useStore()
 const registerTime = computed(() => new Date(store.user.registerDate).toDateString())
 
 const baseForm = reactive({
   name: '',
-  tel: '',
+  phone: '',
   wx: '',
   qq: '',
   sex: 0,
@@ -57,7 +56,7 @@ const baseForm = reactive({
 
 const emailForm = reactive({
   email: '',
-  verificationCode: '',
+  code: '',
 })
 
 function saveDetails() {
@@ -82,14 +81,15 @@ function saveDetails() {
 
 get('api/user/get-details', (data) => {
   console.log(data)
+  desc.value = data.description
   baseForm.name = store.user.username
-  baseForm.email = store.user.email
-  baseForm.tel = data.tel
-  baseForm.desc = data.desc
+  baseForm.phone = data.phone
+  baseForm.description = data.description
   baseForm.wx = data.wx
   baseForm.qq = data.qq
   baseForm.sex = data.sex
   loading.form = false
+  emailForm.email = store.user.email
 })
 
 //修改设置(界面)相关
@@ -99,6 +99,45 @@ const loading = reactive({
   emailForm: false
 })
 
+//用户邮箱相关
+const emailFormRef = ref()
+const coldTime = ref(0)
+function askCode(){
+  if(isEmailValid.value) {
+    coldTime.value = 30
+    const coldTimeInterval = setInterval(() => {
+      coldTime.value -= 1; // 每秒递减
+      if (coldTime.value === 0) {
+        clearInterval(coldTimeInterval); // 倒计时结束，清除定时器
+      }
+    }, 1000);
+
+    get(
+        '/api/auth/ask-code?email=' + emailForm.email + '&type=modify',
+        () => {
+          ElMessage.success("验证码已发送,请查收!");
+        },
+        (msg) => {
+          ElMessage.error("发送验证码失败，请稍后再试！" + msg);
+          coldTime.value = 0; // 失败时重置倒计时
+          clearInterval(coldTimeInterval);
+        }
+    );
+  } else {
+    ElMessage.info("请输入正确的邮件名")
+  }
+}
+
+function modifyEmail() {
+  emailFormRef.value.validate(isValid => {
+    post("api/user/modify-email", emailForm, () => {
+      ElMessage.success("修改成功")
+      store.user.email = emailForm.email
+      emailForm.code = ''
+    },() => {})
+    ElMessage.error("内部错误")
+  })
+}
 </script>
 <template>
   <div style="display: flex" v-loading="loading.form">
@@ -111,8 +150,8 @@ const loading = reactive({
           <el-form-item label="Name" prop="name">
             <el-input placeholder="change your name" v-model="baseForm.name" maxlength="10"></el-input>
           </el-form-item>
-          <el-form-item label="Tel" prop="tel">
-            <el-input placeholder="add or change your tel" v-model="baseForm.tel" maxlength="11"
+          <el-form-item label="Tel" prop="phone">
+            <el-input placeholder="add or change your tel" v-model="baseForm.phone" maxlength="11"
                       minlength="11"></el-input>
           </el-form-item>
           <el-form-item label="Account">
@@ -131,8 +170,8 @@ const loading = reactive({
           </el-form-item>
           <el-form-item label="Sex" prop="sex">
             <el-radio-group v-model="baseForm.sex">
-              <el-radio value="0">male</el-radio>
-              <el-radio value="1">female</el-radio>
+              <el-radio :value="0">male</el-radio>
+              <el-radio :value="1">female</el-radio>
             </el-radio-group>
           </el-form-item>
           <el-form-item label="Introduce" prop="description">
@@ -151,18 +190,18 @@ const loading = reactive({
           <el-form-item label="Email" prop="email">
             <el-input placeholder="change your email" v-model="emailForm.email"></el-input>
           </el-form-item>
-          <el-form-item prop="verificationCode">
+          <el-form-item prop="code">
             <el-row style="width: 100%" :gutter="10">
               <el-col :span="18">
-                <el-input placeholder="verify code" v-model="emailForm.verificationCode"/>
+                <el-input placeholder="verify code" v-model="emailForm.code"/>
               </el-col>
               <el-col :span="6">
-                <el-button type="success" style="width: 100%" plain class="button-row">get code</el-button>
+                <el-button type="success" style="width: 100%" plain class="button-row" @click="askCode" :disabled="coldTime > 0 || !isEmailValid">{{ coldTime > 0 ? coldTime : 'send' }}</el-button>
               </el-col>
             </el-row>
           </el-form-item>
           <div>
-            <el-button :icon="RefreshRight" type="success" style="width: 30%" plain class="button-row" @click="">save
+            <el-button :icon="RefreshRight" type="success" style="width: 30%" plain class="button-row" @click="modifyEmail">save
             </el-button>
           </div>
         </el-form>

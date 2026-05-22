@@ -10,6 +10,7 @@ import com.example.service.AccountService;
 import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 
 @Service
@@ -23,6 +24,7 @@ public class AccountDetailsServiceImpl extends ServiceImpl<AccountDetailsMapper,
     }
 
     @Override
+    @Transactional
     public synchronized boolean saveAccountDetails(int id, UserDetailsOperateVO vo) {
         Account account = accountService.findAccountByUsernameOrEmail(vo.getName());
         if (account == null || account.getUsername().equals(vo.getName())) {

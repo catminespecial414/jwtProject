@@ -3,20 +3,21 @@ package com.example.entity.vo.response;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
+import lombok.Data;
 import org.hibernate.validator.constraints.Length;
 
+@Data
 public class UserDetailsResponsesVO {
-    @Pattern(regexp= "^[a-zA-Z\\u4e00-\\u9fa5]+$")
-    @Length(min= 3, max = 15)
-    String name;
-    @Length(min = 11, max= 11)
-    String phone;
-    @Length(max = 20)
-    String wx;
-    @Length(max = 13)
-    String qq;
-    @Length(max = 1000)
-    String description;
-    @Max(1) @Min(0)
-    int sex;
+
+    private String name;
+
+    private String phone;
+
+    private String wx;
+
+    private String qq;
+
+    private String description;
+
+    private Integer sex;
 }

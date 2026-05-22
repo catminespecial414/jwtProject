@@ -6,6 +6,7 @@ import com.example.Utils.Const;
 import com.example.Utils.FlowUtils;
 import com.example.entity.dto.Account;
 import com.example.entity.vo.request.ConformResetVO;
+import com.example.entity.vo.request.EmailModifyVO;
 import com.example.entity.vo.request.EmailRegisterVO;
 import com.example.entity.vo.request.EmailResetVO;
 import com.example.mapper.AccountMapper;
@@ -50,7 +51,6 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, Account> impl
                     sendCodeToEmail(type, email, ip);
                 }
                 else {
-                    System.out.println("the email has been registered");
                     return "the email has been registered";
                 }
             } else {
@@ -137,6 +137,29 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, Account> impl
     @Override
     public Account findUserDetailsByUserId(int id) {
         return this.query().eq("id", id).one();
+    }
+
+    @Override
+    public String modifyEmail(int id, EmailModifyVO emailModifyVO) {
+        String email = emailModifyVO.getEmail();
+        String code = stringRedisTemplate.opsForValue().get(Const.VERIFY_EMAIL_DATA + email);
+        if (code == null) {
+            return "请先获取验证码";
+        }
+        else if (!code.equals(emailModifyVO.getCode())) {
+            return "验证码错误";
+        }
+        //删除验证码
+
+        Account account = this.findAccountByUsernameOrEmail(email);
+        if (account != null && account.getId() != id) {
+            return "该邮箱已存在!, 请更换其他邮箱";
+        }
+        this.update()
+                .eq("id", id)
+                .set("email", email)
+                .update();
+        return null;
     }
 
 

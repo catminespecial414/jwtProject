@@ -32,6 +32,7 @@ public class MailListener {
             case "register" -> createSimpleMailMessage("欢迎来注册网站", "您的验证码为" + code.toString(), email);
             case "login" -> createSimpleMailMessage("登录", "您的登录验证码为: " + code.toString(), email);
             case "reset" -> createSimpleMailMessage("重置密码", "您的重置密码验证码为: " + code.toString(), email);
+            case "modify" -> createSimpleMailMessage("修改邮箱", "您的更换邮箱验证吗为: " + code.toString() + ", 已发送到您的新邮箱内, 如非本人操作,请无视", email);
             default -> throw new IllegalStateException("Unexpected value: " + type);
         };
         mailSender.send(message);

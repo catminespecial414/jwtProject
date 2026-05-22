@@ -5,6 +5,7 @@ import com.example.entity.RestBean;
 import com.example.entity.dto.Account;
 import com.example.entity.dto.AccountDetails;
 import com.example.entity.vo.request.AccountVO;
+import com.example.entity.vo.request.EmailModifyVO;
 import com.example.entity.vo.request.UserDetailsOperateVO;
 import com.example.entity.vo.response.UserDetailsResponsesVO;
 import com.example.service.AccountDetailsService;
@@ -44,5 +45,13 @@ public class AccountController {
                                         @RequestBody @Valid UserDetailsOperateVO userDetailsOperateVO) {
         return accountDetailsService.saveAccountDetails(id, userDetailsOperateVO) ?
                 RestBean.success("保存成功") : RestBean.failure(400, "保存失败,请检查用户名是否被占用!");
+    }
+
+    @PostMapping("/modify-email")
+    public RestBean<Void> modifyEmail(@RequestAttribute(Const.ATTR_USER_ID) int id,
+                                      @RequestBody @Valid EmailModifyVO emailModifyVO) {
+        String result = accountService.modifyEmail(id, emailModifyVO);
+        return result == null ?
+                RestBean.success() : RestBean.failure(400, "保存失败" + result);
     }
 }
