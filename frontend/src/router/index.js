@@ -35,6 +35,11 @@ const router = createRouter({
                     path: 'user-settings',
                     name: 'user-settings',
                     component: () => import('@/views/settings/UserSetting.vue')
+                },
+                {
+                    path: 'privacy-settings',
+                    name: 'privacy-settings',
+                    component: () => import('@/views/settings/privacySetting.vue')
                 }
             ]
         },

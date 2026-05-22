@@ -3,7 +3,17 @@ import router from "@/router/index.js";
 import {get, logout} from "@/net/index.js"
 import {useStore} from "@/store/index.js";
 import {reactive, ref} from "vue";
-import {ChatLineRound, Document} from "@element-plus/icons-vue";
+import {
+  Back,
+  ChatLineRound,
+  Comment,
+  DataAnalysis,
+  Document,
+  Download,
+  Operation,
+  Search,
+  Setting
+} from "@element-plus/icons-vue";
 import limaopic from "@/assets/limao.png"
 
 const store = useStore()
@@ -28,10 +38,8 @@ function UserLogout() {
 
 const isCollapse = ref(true)
 const handleOpen = (key, keyPath) => {
-  console.log(key, keyPath)
 }
 const handleClose = (key, keyPath) => {
-  console.log(key, keyPath)
 }
 
 //aside 展开按钮相关
@@ -124,13 +132,14 @@ const searchInput = reactive({
                 unique-opened
                 @close="handleClose"
                 @open="handleOpen"
+                router
+                collapse-transition
             >
               <!--收起展开按钮-->
               <el-menu-item
                   index="toggle"
                   @click="isCollapse = !isCollapse"
                   style="display:flex; justify-content:center;height: 30px"
-
               >
                 <el-icon>
                   <component :is="isCollapse ? ExpandIcon : CollapseIcon" />
@@ -361,6 +370,10 @@ const searchInput = reactive({
 
                 <el-menu-item index="/index/user-settings">
                   用户设置
+                </el-menu-item>
+
+                <el-menu-item index="/index/privacy-settings">
+                  账号安全
                 </el-menu-item>
 
                 <el-menu-item index="download_setting">

@@ -329,7 +329,6 @@ function modifyEmail() {
         </card>
       </div>
     </div>
-
   </div>
 </template>
 <style scoped>
@@ -339,7 +338,7 @@ function modifyEmail() {
 }
 
 .right-part {
-  width: 300px;
+  width: 500px;
   margin: 5px 5px 5px 0;
 }
 
