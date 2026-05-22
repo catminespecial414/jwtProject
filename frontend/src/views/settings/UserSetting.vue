@@ -38,6 +38,66 @@ const isEmailValid = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailForm.
 //右侧边栏相关
 
 const desc = ref()
+const formLoaded = ref(false)
+const originalForm = ref({})
+const changedList = computed(() => {
+
+  // 数据还没初始化
+  if(!formLoaded.value)
+    return []
+
+  const result = []
+  const fieldMap = {
+    name: '姓名',
+    phone: '电话',
+    wx: '微信',
+    qq: 'QQ',
+    sex: '性别',
+    description: '简介',
+    email: '邮件'
+  }
+  const current = {
+    ...baseForm,
+    email: emailForm.email
+  }
+
+  Object.keys(current).forEach(key => {
+    if (current[key] !== originalForm.value[key]) {
+      result.push({
+        field: key,
+        title: fieldMap[key],
+        before:
+            originalForm.value[key],
+        after:
+            current[key]
+      })
+    }
+  })
+  return result
+})
+
+const formatValue = (field, value) => {
+
+  // 性别转换
+  if(field === 'sex'){
+
+    switch (value){
+
+      case 0:
+        return 'male'
+
+      case 1:
+        return 'female'
+
+      default:
+        return 'empty'
+    }
+
+  }
+
+  // 普通字段
+  return value || 'empty'
+}
 
 //用户信息相关
 const baseFormRef = ref()
@@ -88,8 +148,18 @@ get('api/user/get-details', (data) => {
   baseForm.wx = data.wx
   baseForm.qq = data.qq
   baseForm.sex = data.sex
-  loading.form = false
   emailForm.email = store.user.email
+  // 保存原始状态
+  originalForm.value =
+      JSON.parse(
+          JSON.stringify(
+              {
+                ...baseForm,
+                email: emailForm.email
+              })
+      )
+  formLoaded.value = true
+  loading.form = false
 })
 
 //修改设置(界面)相关
@@ -102,8 +172,9 @@ const loading = reactive({
 //用户邮箱相关
 const emailFormRef = ref()
 const coldTime = ref(0)
-function askCode(){
-  if(isEmailValid.value) {
+
+function askCode() {
+  if (isEmailValid.value) {
     coldTime.value = 30
     const coldTimeInterval = setInterval(() => {
       coldTime.value -= 1; // 每秒递减
@@ -134,7 +205,8 @@ function modifyEmail() {
       ElMessage.success("修改成功")
       store.user.email = emailForm.email
       emailForm.code = ''
-    },() => {})
+    }, () => {
+    })
     ElMessage.error("内部错误")
   })
 }
@@ -178,7 +250,8 @@ function modifyEmail() {
             <el-input type="textarea" :rows="6" v-model="baseForm.description"/>
           </el-form-item>
           <div>
-            <el-button :icon="RefreshRight" type="success" style="width: 30%" plain class="button-row" :loading="loading.baseForm" @click="saveDetails">save
+            <el-button :icon="RefreshRight" type="success" style="width: 30%" plain class="button-row"
+                       :loading="loading.baseForm" @click="saveDetails">save
             </el-button>
           </div>
         </el-form>
@@ -196,12 +269,15 @@ function modifyEmail() {
                 <el-input placeholder="verify code" v-model="emailForm.code"/>
               </el-col>
               <el-col :span="6">
-                <el-button type="success" style="width: 100%" plain class="button-row" @click="askCode" :disabled="coldTime > 0 || !isEmailValid">{{ coldTime > 0 ? coldTime : 'send' }}</el-button>
+                <el-button type="success" style="width: 100%" plain class="button-row" @click="askCode"
+                           :disabled="coldTime > 0 || !isEmailValid">{{ coldTime > 0 ? coldTime : 'send' }}
+                </el-button>
               </el-col>
             </el-row>
           </el-form-item>
           <div>
-            <el-button :icon="RefreshRight" type="success" style="width: 30%" plain class="button-row" @click="modifyEmail">save
+            <el-button :icon="RefreshRight" type="success" style="width: 30%" plain class="button-row"
+                       @click="modifyEmail">save
             </el-button>
           </div>
         </el-form>
@@ -224,17 +300,32 @@ function modifyEmail() {
           <el-divider style="margin: 10px 0"/>
           <div>注册时间: {{ registerTime }}</div>
         </card>
-        <card :hidden="isChanged">
+        <card v-if="changedList.length > 0">
           <div style="font-weight: bold">
             修改或添加的信息:
           </div>
           <el-divider style="margin: 10px 0"/>
-          <card style="margin: 0 0 8px">
-            <div style="font-size: 14px">修改前</div>
-            <div style="font-size: 14px"> 修改后</div>
+          <card
+              v-for="item in changedList"
+              :key="item.field"
+              style="margin-bottom:8px"
+          >
+            <div style="font-weight:bold">
+              {{ item.title }}
+            </div>
+            <div
+                style="
+        font-size:13px;
+        color:gray"
+            >
+              修改前：
+              {{ formatValue(item.field,item.before) }}
+            </div>
+            <div style="font-size:13px;color:#67c23a">
+              修改后：
+              {{ formatValue(item.field,item.after) }}
+            </div>
           </card>
-          <card style="margin: 0 0 8px"></card>
-          <card style="margin: 0"></card>
         </card>
       </div>
     </div>
