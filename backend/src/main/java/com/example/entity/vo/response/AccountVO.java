@@ -1,6 +1,5 @@
-package com.example.entity.vo.request;
+package com.example.entity.vo.response;
 
-import lombok.Builder;
 import lombok.Data;
 
 import java.util.Date;

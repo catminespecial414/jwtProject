@@ -4,12 +4,13 @@ import com.example.Utils.Const;
 import com.example.entity.RestBean;
 import com.example.entity.dto.Account;
 import com.example.entity.dto.AccountDetails;
-import com.example.entity.vo.request.AccountVO;
-import com.example.entity.vo.request.ChangePasswordVO;
-import com.example.entity.vo.request.EmailModifyVO;
-import com.example.entity.vo.request.UserDetailsOperateVO;
+import com.example.entity.dto.AccountPrivacy;
+import com.example.entity.vo.request.*;
+import com.example.entity.vo.response.AccountPrivacyVO;
+import com.example.entity.vo.response.AccountVO;
 import com.example.entity.vo.response.UserDetailsResponsesVO;
 import com.example.service.AccountDetailsService;
+import com.example.service.AccountPrivacyService;
 import com.example.service.AccountService;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
@@ -30,6 +31,9 @@ public class AccountController {
     @Resource
     AccountDetailsService accountDetailsService;
 
+    @Resource
+    AccountPrivacyService accountPrivacyService;
+
     @GetMapping("/info")
     public RestBean<AccountVO> info(@RequestAttribute(Const.ATTR_USER_ID) int id) {
         Account userDetails = accountService.findUserDetailsByUserId(id);
@@ -40,6 +44,19 @@ public class AccountController {
     public RestBean<UserDetailsResponsesVO> getDetails(@RequestAttribute(Const.ATTR_USER_ID) int id) {
         AccountDetails details = Optional.ofNullable(accountDetailsService.findAccountDetailsById(id)).orElse(new AccountDetails());
         return RestBean.success(details.asViewObject(UserDetailsResponsesVO.class));
+    }
+
+    //TODO:
+    @PostMapping("/save-privacy")
+    public RestBean<String> savePrivacy(@RequestAttribute(Const.ATTR_USER_ID) int id,
+                                        @RequestBody @Valid PrivacySettingVO vo) {
+        accountPrivacyService.setPrivacy(id, vo);
+        return RestBean.success();
+    }
+
+    @GetMapping("privacy")
+    public RestBean<AccountPrivacyVO> privacy(@RequestAttribute(Const.ATTR_USER_ID) int id){
+        return RestBean.success(accountPrivacyService.getAccountPrivacy(id).asViewObject(AccountPrivacyVO.class));
     }
 
     @PostMapping("/save-details")
@@ -60,7 +77,6 @@ public class AccountController {
                                          @RequestBody @Valid ChangePasswordVO changePasswordVO) {
         return messageHandle(() -> accountService.changePassword(id, changePasswordVO));
     }
-
     private RestBean<Void> messageHandle(Supplier<String> action){
         String message = action.get();
         return message == null ? RestBean.success() : RestBean.failure(400, message);

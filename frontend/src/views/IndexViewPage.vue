@@ -14,7 +14,8 @@ import {
   Search,
   Setting
 } from "@element-plus/icons-vue";
-import limaopic from "@/assets/limao.png"
+import bilibili from "@/assets/bilibili.png"
+import limao from "@/assets/limao.png"
 
 const store = useStore()
 const loading = ref(true)
@@ -63,7 +64,7 @@ const searchInput = reactive({
   <div v-loading="loading" class="main-content" element-loading-text="Loading...">
     <el-container v-if="!loading" style="height: 100vh">
       <el-header class="main-content-header">
-        <el-image class="logo-image" :src="limaopic"/>
+        <el-image class="logo-image" :src="bilibili"/>
         <div class="search-box">
           <el-input v-model="searchInput.text" placeholder="search something..." style="width: 100%; max-width: 300px">
             <template #prefix>
@@ -96,7 +97,7 @@ const searchInput = reactive({
             <div>{{ store.user.email }}</div>
           </div>
           <el-dropdown>
-            <el-avatar :size="33" :src="limaopic"></el-avatar>
+            <el-avatar :size="33" :src="limao"></el-avatar>
             <template #dropdown>
               <el-dropdown-item>
                 <el-icon>

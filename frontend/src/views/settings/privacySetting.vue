@@ -5,6 +5,38 @@ import {get, post} from "@/net/index.js";
 import {ElMessage} from "element-plus";
 import {useStore} from "@/store";
 
+//隐私设置相关
+const privacyForm = reactive({
+  phone: '',
+  email: '',
+  wx: '',
+  qq: '',
+  sex: ''
+})
+
+const privacyFormRef = ref()
+const saving = ref(true)
+
+get("api/user/privacy", data => {
+  privacyForm.email = data.email
+  privacyForm.phone = data.phone
+  privacyForm.qq = data.phone
+  privacyForm.wx = data.wx
+  privacyForm.sex = data.sex
+  saving.value = false
+})
+
+function savePrivacy(type, status) {
+  saving.value = true
+  post('api/user/save-privacy', {
+    type: type,
+    status: Number(status)
+  }, () =>{
+    ElMessage.success("修改成功")
+    saving.value = false
+  })
+}
+
 const form = useStore().user;
 
 const ruleFormRef = ref()
@@ -106,11 +138,18 @@ const onValidate = (prop, isValid) => valid.value = isValid
 <template>
   <div style="margin: 5px 5px 5px 5px;">
     <div >
-      <card :icon="Setting" title="用户隐私信息设置" style="text-align: center">
+      <card :icon="Setting" title="用户隐私信息设置" style="text-align: center" v-loading="saving">
         <div class="checkbox-list">
-          <el-checkbox></el-checkbox>
-          <el-checkbox></el-checkbox>
-          <el-checkbox></el-checkbox>
+          <el-checkbox @change="savePrivacy('phone', privacyForm.phone)"
+                       v-model="privacyForm.phone">phone</el-checkbox>
+          <el-checkbox @change="savePrivacy('wx', privacyForm.wx)"
+                       v-model="privacyForm.wx">wx</el-checkbox>
+          <el-checkbox @change="savePrivacy('qq', privacyForm.qq)"
+                       v-model="privacyForm.qq">qq</el-checkbox>
+          <el-checkbox @change="savePrivacy('sex', privacyForm.sex)"
+                       v-model="privacyForm.sex">sex</el-checkbox>
+          <el-checkbox @change="savePrivacy('email', privacyForm.email)"
+                       v-model="privacyForm.email">email</el-checkbox>
         </div>
       </card>
       <card :icon="Lock" title="重置密码" class="reset-password-card">
