@@ -1,6 +1,11 @@
 <script setup>
-import {Setting, Lock} from "@element-plus/icons-vue";
-import {reactive, ref} from "vue";
+import {Setting, Lock, Message} from "@element-plus/icons-vue";
+import {computed, reactive, ref} from "vue";
+import {get, post} from "@/net/index.js";
+import {ElMessage} from "element-plus";
+import {useStore} from "@/store";
+
+const form = useStore().user;
 
 const ruleFormRef = ref()
 const ruleForm = reactive({
@@ -10,21 +15,92 @@ const ruleForm = reactive({
   code: ''
 })
 
+const SamePassword = (rule, value, callback) => {
+  if (!value) {
+    callback(new Error('input your password'))
+  } else if (value === ruleForm.prepass) {
+    callback(new Error('new password cannot be same as old password'))
+  } else {
+    callback()
+  }
+}
+const ConformPassword = (rule, value, callback) => {
+  if (value === "") {
+    callback(new Error("input confirm password"))
+  } else if (value !== ruleForm.pass) {
+    callback(new Error("passwords don't match"))
+  } else {
+    callback(); // 验证通过
+  }
+}
+
+const isEmailValid = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email));
 const rule = {
   code: [
-    {required: true, message: "input verify code", trigger: ["blur", "change"]},
+    {required: true, message: "input verify code", trigger: ["change"]},
     {min: 5, max: 5, message: "verify code must be 5 digits", trigger: ["blur", "change"], type: "string"},
     {pattern: /^[0-9]{5}$/, message: "verify code must be 5 digits", trigger: ["blur", "change"]}
+  ],
+  prepass: [
+    {required: true, message: "input your password" },
+    { max: 20, min: 6, message: "the length must be in 6-20", trigger: ["blur"] },
+  ]
+  ,pass : [
+    {required: true, message: "input your password"},
+    { max: 20, min: 6, message: "the length must be in 6-20", trigger: ["blur"] },
+    {validator: SamePassword}
+  ],
+  checkPass: [
+    {required: true, validator: ConformPassword},
+    { max: 20, min: 6, message: "the length must be in 6-20", trigger: ["blur", "change"] },
   ]
 }
 function submitForm(formRef) {
+  formRef.validate(valid => {
+    if (valid) {
+        post('api/user/change-password', ruleForm , () => {
+          ElMessage.success("密码修改成功")
+        }, () =>{
+          ElMessage.error("密码修改失败")
+        })
+    }
+  })
+}
 
+const coldTime = ref(0)
+function askCode(){
+  if(isEmailValid.value) {
+    coldTime.value = 30
+    const coldTimeInterval = setInterval(() => {
+      coldTime.value -= 1; // 每秒递减
+      if (coldTime.value === 0) {
+        clearInterval(coldTimeInterval); // 倒计时结束，清除定时器
+      }
+    }, 1000);
+
+    get(
+        '/api/auth/ask-code?email=' + form.email + '&type=reset',
+        () => {
+          ElMessage.success("验证码已发送,请查收!");
+        },
+        (msg) => {
+          ElMessage.error("发送验证码失败，请稍后再试！" + msg);
+          coldTime.value = 0; // 失败时重置倒计时
+          clearInterval(coldTimeInterval);
+        }
+    );
+  } else {
+    ElMessage.info("请输入正确的邮件名")
+  }
 }
 
 const resetForm = (formEl) => {
   if (!formEl) return
   formEl.resetFields()
 }
+
+const valid = ref()
+const onValidate = (prop, isValid) => valid.value = isValid
 
 </script>
 <template>
@@ -45,20 +121,32 @@ const resetForm = (formEl) => {
             status-icon
             :rules="rule"
             label-width="auto"
+            @validate="onValidate"
         >
-          <el-form-item label="Password" prop="pass">
-            <el-input v-model="ruleForm.pass" type="password" autocomplete="off" clearable show-password/>
+          <el-form-item label="PrePassword" prop="prepass">
+            <el-input v-model="ruleForm.prepass" type="password" autocomplete="current-password" clearable show-password/>
           </el-form-item>
           <el-form-item label="Password" prop="pass">
-            <el-input v-model="ruleForm.pass" type="password" autocomplete="off" clearable show-password/>
+            <el-input v-model="ruleForm.pass" type="password" autocomplete="new-password" clearable show-password/>
           </el-form-item>
           <el-form-item label="Confirm" prop="checkPass">
-            <el-input
-                v-model="ruleForm.checkPass"
-                type="password"
-                autocomplete="off"
-                clearable show-password
+            <el-input v-model="ruleForm.checkPass" type="password" autocomplete="new-password" clearable show-password
             />
+          </el-form-item>
+          <!-- 验证码 -->
+          <el-form-item prop="code">
+            <el-input v-model="ruleForm.code" placeholder="verify code">
+              <template #prefix>
+                <el-icon><Message /></el-icon>
+              </template>
+
+              <!-- 发送验证码按钮 -->
+              <template #suffix>
+                <el-button size="small" @click="askCode" :disabled="coldTime > 0 || !isEmailValid">
+                  {{ coldTime > 0 ? coldTime : 'send' }}
+                </el-button>
+              </template>
+            </el-input>
           </el-form-item>
           <el-form-item>
             <el-button type="primary" @click="submitForm(ruleFormRef)">

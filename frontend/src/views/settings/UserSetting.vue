@@ -335,6 +335,7 @@ function modifyEmail() {
 .left-part {
   flex: 1;
   margin: 5px 0 5px 5px;
+  min-width: 400px;
 }
 
 .right-part {

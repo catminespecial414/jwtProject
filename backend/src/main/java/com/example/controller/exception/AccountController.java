@@ -5,6 +5,7 @@ import com.example.entity.RestBean;
 import com.example.entity.dto.Account;
 import com.example.entity.dto.AccountDetails;
 import com.example.entity.vo.request.AccountVO;
+import com.example.entity.vo.request.ChangePasswordVO;
 import com.example.entity.vo.request.EmailModifyVO;
 import com.example.entity.vo.request.UserDetailsOperateVO;
 import com.example.entity.vo.response.UserDetailsResponsesVO;
@@ -15,6 +16,7 @@ import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
+import java.util.function.Supplier;
 
 /**
  * 用来给界面提供用户的个人信息
@@ -50,8 +52,17 @@ public class AccountController {
     @PostMapping("/modify-email")
     public RestBean<Void> modifyEmail(@RequestAttribute(Const.ATTR_USER_ID) int id,
                                       @RequestBody @Valid EmailModifyVO emailModifyVO) {
-        String result = accountService.modifyEmail(id, emailModifyVO);
-        return result == null ?
-                RestBean.success() : RestBean.failure(400, "保存失败" + result);
+        return this.messageHandle(() -> accountService.modifyEmail(id, emailModifyVO));
+    }
+
+    @PostMapping("/change-password")
+    public RestBean<Void> changePassword(@RequestAttribute(Const.ATTR_USER_ID) int id,
+                                         @RequestBody @Valid ChangePasswordVO changePasswordVO) {
+        return messageHandle(() -> accountService.changePassword(id, changePasswordVO));
+    }
+
+    private RestBean<Void> messageHandle(Supplier<String> action){
+        String message = action.get();
+        return message == null ? RestBean.success() : RestBean.failure(400, message);
     }
 }
