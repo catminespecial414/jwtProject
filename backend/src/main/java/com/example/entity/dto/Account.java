@@ -21,5 +21,6 @@ public class Account implements BaseData {
     private String password;
     private String email;
     private String role;
+    private String avatar;
     private Date registerDate;
 }

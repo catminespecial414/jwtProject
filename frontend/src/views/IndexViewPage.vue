@@ -121,8 +121,8 @@ const searchInput = reactive({
           </el-dropdown>
         </div>
       </el-header>
-<!--aside和main界面-->
-      <el-container >
+      <!--aside和main界面-->
+      <el-container>
         <el-aside :width="isCollapse ? '64px' : '230px'" style="transition: width 0.3s;">
           <el-scrollbar style="height: calc(100vh - 55px)">
             <el-menu

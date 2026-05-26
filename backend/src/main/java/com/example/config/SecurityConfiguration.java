@@ -42,6 +42,7 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(conf -> {
                     conf
                             .requestMatchers("/api/auth/**", "/error").permitAll()
+                            .requestMatchers("/image/**").permitAll()
                             .anyRequest().authenticated();
                 })
                 .formLogin(conf -> {

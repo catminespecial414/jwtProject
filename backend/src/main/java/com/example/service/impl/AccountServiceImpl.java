@@ -76,6 +76,7 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, Account> impl
                     .password(password)
                     .username(username)
                     .role("USER")   //默认USER
+                    .avatar(null)
                     .registerDate(new Date())
                     .build();
             if (this.save(account)) {
