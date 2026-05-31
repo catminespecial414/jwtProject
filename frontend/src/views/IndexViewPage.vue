@@ -15,7 +15,6 @@ import {
   Setting
 } from "@element-plus/icons-vue";
 import bilibili from "@/assets/bilibili.png"
-import limao from "@/assets/limao.png"
 
 const store = useStore()
 const loading = ref(true)
@@ -44,7 +43,7 @@ const handleClose = (key, keyPath) => {
 }
 
 //aside 展开按钮相关
-import { Fold, Expand } from '@element-plus/icons-vue'
+import {Fold, Expand} from '@element-plus/icons-vue'
 import {ElMessage} from "element-plus";
 import Router from "@/router/index.js";
 
@@ -97,7 +96,7 @@ const searchInput = reactive({
             <div>{{ store.user.email }}</div>
           </div>
           <el-dropdown>
-            <el-avatar :size="33" :src="limao"></el-avatar>
+            <el-avatar :size="33" :src="store.avatarUrl" @error="store.user.defaultAvatar"/>
             <template #dropdown>
               <el-dropdown-item>
                 <el-icon>
@@ -143,13 +142,13 @@ const searchInput = reactive({
                   style="display:flex; justify-content:center;height: 30px"
               >
                 <el-icon>
-                  <component :is="isCollapse ? ExpandIcon : CollapseIcon" />
+                  <component :is="isCollapse ? ExpandIcon : CollapseIcon"/>
                 </el-icon>
               </el-menu-item>
               <!-- 仪表盘 -->
               <el-menu-item index="dashboard">
                 <el-icon>
-                  <DataAnalysis />
+                  <DataAnalysis/>
                 </el-icon>
                 <template #title>
                   <span>仪表盘</span>
@@ -166,14 +165,20 @@ const searchInput = reactive({
               </el-menu-item>
 
               <!-- 帖子 -->
-              <el-menu-item index="forum">
-                <el-icon>
-                  <ChatLineRound />
-                </el-icon>
+              <el-sub-menu index="forum">
                 <template #title>
-                  <span>帖子广场</span>
+
+                  <el-icon>
+                    <ChatLineRound/>
+                  </el-icon>
+                  <span>论坛广场</span>
                 </template>
-              </el-menu-item>
+
+                <el-menu-item index="/index/">
+                  帖子广场
+                </el-menu-item>
+
+              </el-sub-menu>
 
 
               <!-- 下载中心 -->
@@ -469,10 +474,11 @@ const searchInput = reactive({
   background-color: #f7f8fa;
 }
 
-.dark .main-content-page{
+.dark .main-content-page {
   padding: 0;
   background-color: #1f1f21;
 }
+
 //el的aside模板样式
 
 .el-menu-vertical {

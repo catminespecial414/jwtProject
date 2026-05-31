@@ -2,9 +2,10 @@
 import {Message, RefreshRight, User} from "@element-plus/icons-vue";
 import {computed, reactive, ref} from "vue";
 import {useStore} from "@/store";
-import limaopic from "@/assets/limao.png"
-import {get, post} from "@/net/index.js";
+import {accessHeader, get, post} from "@/net/index.js";
 import {ElMessage} from "element-plus";
+import limao from "@/assets/limao.png";
+import axios from "axios";
 
 //验证相关
 
@@ -43,7 +44,7 @@ const originalForm = ref({})
 const changedList = computed(() => {
 
   // 数据还没初始化
-  if(!formLoaded.value)
+  if (!formLoaded.value)
     return []
 
   const result = []
@@ -79,9 +80,9 @@ const changedList = computed(() => {
 const formatValue = (field, value) => {
 
   // 性别转换
-  if(field === 'sex'){
+  if (field === 'sex') {
 
-    switch (value){
+    switch (value) {
 
       case 0:
         return 'male'
@@ -101,7 +102,6 @@ const formatValue = (field, value) => {
 
 //用户信息相关
 const baseFormRef = ref()
-const isChanged = ref(false);
 const store = useStore()
 const registerTime = computed(() => new Date(store.user.registerDate).toDateString())
 
@@ -140,7 +140,6 @@ function saveDetails() {
 
 
 get('api/user/get-details', (data) => {
-  console.log(data)
   desc.value = data.description
   baseForm.name = store.user.username
   baseForm.phone = data.phone
@@ -209,6 +208,23 @@ function modifyEmail() {
     })
     ElMessage.error("内部错误")
   })
+}
+
+//用户头像修改相关
+function beforeUploadAvatar(rawFile) {
+  if (!(rawFile.type === 'image/jpeg' || rawFile.type === 'image/png' || rawFile.type === 'image/jpg')) {
+    ElMessage.info("头像只能为jpeg/png/jpg格式")
+    return false
+  } else if (rawFile.size / (1024 * 1024 * 5) > 100) {
+    ElMessage.info("头像过大")
+    return false
+  }
+  return true
+}
+
+function uploadSuccess(response) {
+  ElMessage.success("头像上传成功")
+  store.user.avatar = response.data
 }
 </script>
 <template>
@@ -287,7 +303,25 @@ function modifyEmail() {
       <div style="position: sticky; top: 10px">
         <card>
           <div style="text-align: center; padding: 5px 15px 0 15px">
-            <el-avatar :size="70" :src="limaopic"/>
+            <el-dropdown trigger="contextmenu">
+              <el-avatar :size="70" :src="store.avatarUrl" @error="store.user.defaultAvatar"/>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-upload :action="axios.defaults.baseURL + '/api/image/avatar'"
+                             :show-file-list="false"
+                             :before-upload="beforeUploadAvatar"
+                             :on-success="uploadSuccess"
+                             :headers="accessHeader()">
+                    <el-dropdown-item @click="">
+                      修改头像
+                    </el-dropdown-item>
+                  </el-upload>
+                  <el-dropdown-item @click="">
+                    恢复上一个头像
+                  </el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
             <div style="font-weight: bold"> {{ store.user.username || "阿卡林" }}</div>
           </div>
           <el-divider style="margin: 10px 0"/>
@@ -319,11 +353,11 @@ function modifyEmail() {
         color:gray"
             >
               修改前：
-              {{ formatValue(item.field,item.before) }}
+              {{ formatValue(item.field, item.before) }}
             </div>
             <div style="font-size:13px;color:#67c23a">
               修改后：
-              {{ formatValue(item.field,item.after) }}
+              {{ formatValue(item.field, item.after) }}
             </div>
           </card>
         </card>

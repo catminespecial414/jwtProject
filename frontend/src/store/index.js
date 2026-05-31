@@ -1,4 +1,6 @@
 import {defineStore} from 'pinia'
+import axios from "axios";
+import limao from '@/assets/limao.png'
 
 export const useStore = defineStore('general', {
     state: () => ({
@@ -6,7 +8,9 @@ export const useStore = defineStore('general', {
             username: '',
             email: '',
             role: '',
-            registerDate: null
+            avatar: null,
+            registerDate: null,
+            defaultAvatar: limao
         }
     }),
 
@@ -16,6 +20,7 @@ export const useStore = defineStore('general', {
             this.user.email = user.email
             this.user.role = user.role
             this.user.registerDate = user.registerDate
+            this.user.avatar = user.avatar
         },
         clearUser(user) {
             this.user = {
@@ -24,6 +29,13 @@ export const useStore = defineStore('general', {
                 role: '',
                 registerTime: null
             }
+        }
+    },
+    getters: {
+        avatarUrl() {
+            return this.user.avatar
+                ? `${axios.defaults.baseURL}/image${this.user.avatar}`
+                : limao
         }
     }
 })

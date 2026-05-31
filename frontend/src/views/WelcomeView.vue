@@ -1,10 +1,5 @@
 <script setup>
-import { startLive2D} from "@/live2d/main.ts";
 import {onMounted} from "vue";
-onMounted(() => {
-  startLive2D()
-  console.log("Live2D init called")
-})
 </script>
 
 <template>

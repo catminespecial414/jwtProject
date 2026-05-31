@@ -1,0 +1,213 @@
+<script setup lang="js">
+
+import {Link, Paperclip, Search} from "@element-plus/icons-vue";
+import {computed, ref} from "vue";
+import bilibili from "@/assets/bilibili.png"
+
+const today = computed(() => {
+  const date = new Date();
+  return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()}`
+});
+
+//TODO
+function sendArticle() {
+
+}
+
+const mode = [{
+  name: 'search',
+  description: '搜索帖子内容',
+  icon: 'Search'
+}, {
+  name: 'edit',
+  description: '发表帖子内容',
+  icon: 'Edit'
+}]
+
+const currentMode = ref(mode[0])
+
+const type = ref('')
+
+const types = [
+  {label: '美食', value: 'food'},
+  {label: '编程', value: 'code'},
+  {label: '绘画', value: 'art'},
+  {label: '动漫', value: 'anime'}
+]
+
+const keyword = ref('')
+
+const changeMode = (item) => {
+  currentMode.value = item
+}
+
+const getTypeLabel = (value) => {
+  return types.find(t => t.value === value)?.label
+}
+
+</script>
+
+<template>
+  <div style="display: flex;margin: 10px auto; gap: 20px;max-width: 1000px;padding-left: 10px;padding-right: 10px;">
+    <div style="flex: 1">
+      <LightCard class="search-bar">
+        <el-input
+            v-model="keyword"
+            :placeholder=currentMode.description
+            size="large"
+            style="flex:1"
+        >
+          <template #prepend>
+            <el-dropdown @command="changeMode">
+              <el-icon>
+                <component :is="currentMode.icon"/>
+              </el-icon>
+
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item
+                      v-for="i in mode"
+                      :key="i.name"
+                      :command="i"
+                  >
+                    {{ i.name.toUpperCase() }}
+                  </el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+          </template>
+
+          <template #prefix>
+            <el-tag
+                v-if="type"
+                size="small"
+                closable
+                @close="type=''"
+                plain
+            >
+              {{ getTypeLabel(type) }}
+            </el-tag>
+          </template>
+        </el-input>
+
+        <el-select
+            v-model="type"
+            style="width:80px"
+            size="large"
+        >
+          <el-option
+              v-for="item in types"
+              :key="item.value"
+              :value="item.value"
+              :label="item.label"/>
+        </el-select>
+
+        <el-button type="primary" size="large" plain style="width: 90px">
+          {{currentMode.name.toUpperCase()}}
+        </el-button>
+      </LightCard>
+      <div style="margin-top: 10px;display: flex;flex-direction: column;gap: 10px">
+        <light-card style="height: 30px" v-for="item in 1"></light-card>
+      </div>
+      <div style="margin-top: 10px;display: flex;flex-direction: column;gap: 10px">
+        <LightCard style="height: 150px" v-for="item in 10">
+        </LightCard>
+      </div>
+    </div>
+    <div style="width: 280px">
+      <div style="position:sticky; top: 10px;">
+        <LightCard>
+          <div style="margin: 10px 0;">
+            <el-icon style="margin-right: 3px; translate:0 10%">
+              <Paperclip/>
+            </el-icon>
+            论坛公告
+          </div>
+          <el-divider style="margin: 10px 0;"/>
+          <div style="margin: 10px;font-size: 14px;color: gray">
+            balabala;
+          </div>
+        </LightCard>
+        <light-card style="margin-top: 10px;padding-bottom: 20px">
+          <div style="margin: 10px 0;">
+            <el-icon style="margin-right: 3px; translate:0 10%">
+              <Paperclip/>
+            </el-icon>
+            天气
+          </div>
+          <el-divider style="margin: 10px 0;"/>
+          <weather/>
+        </light-card>
+        <light-card style="margin-top: 10px;padding: 10px">
+          <div class="info_text">
+            <div>当前日期:</div>
+            <div>{{ today }}</div>
+          </div>
+          <div class="info_text">
+            <div>当前IP地址:</div>
+            <div>"127.0.0.1"</div>
+          </div>
+        </light-card>
+        <light-card style="margin-top: 10px;background-color: var(--el-datepicker-bg-color)">
+          <div style="margin: 10px 0;">
+            <el-icon style="margin-right: 3px; translate:0 10%">
+              <Link/>
+            </el-icon>
+            友情连接
+          </div>
+          <el-divider style="margin: 10px 0;"/>
+          <div
+              style="display: grid;grid-template-columns: repeat(2,1fr);grid-gap: 10px;margin-top: 10px;padding-bottom: 20px">
+            <div class="friend-link">
+              <a
+                  href="https://www.bilibili.com"
+                  target="_blank">
+                <el-image style="max-height: 30px;height: 100%" fit="contain"
+                          :src="bilibili"/>
+              </a>
+            </div>
+            <div class="friend_link">
+              <a
+                  href="https://element-plus.org/zh-CN/"
+                  target="_blank">
+                <el-image style="max-height: 30px;height: 100%" fit="contain"
+                          src="https://element-plus.org/images/element-plus-logo.svg"/>
+              </a>
+            </div>
+          </div>
+        </light-card>
+      </div>
+
+    </div>
+  </div>
+</template>
+
+<style scoped lang="less">
+.info_text {
+  display: flex;
+  justify-content: space-between;
+  color: gray;
+  font-size: 14px;
+}
+
+.friend-link {
+  text-align: center;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.search-bar {
+  display: flex;
+  gap: 12px;
+  padding: 15px;
+  align-items: center;
+
+  &:hover {
+    cursor: pointer;
+  }
+}
+
+.search-bar .el-input {
+  flex: 1;
+}
+</style>

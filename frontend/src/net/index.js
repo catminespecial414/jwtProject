@@ -22,7 +22,7 @@ function takeAccessToken() {
     }
     return authObj.token
 }
-function accessHeader(){
+export function accessHeader(){
     const token = takeAccessToken()
     return token ? {
         'Authorization': `Bearer ${token}`
