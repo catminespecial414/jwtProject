@@ -1,8 +1,10 @@
 <script setup lang="js">
 
 import {Link, Paperclip, Search} from "@element-plus/icons-vue";
-import {computed, ref} from "vue";
+import {computed, reactive, ref} from "vue";
 import bilibili from "@/assets/bilibili.png"
+import {post} from "@/net/index.js";
+import {ElMessage} from "element-plus";
 
 const today = computed(() => {
   const date = new Date();
@@ -45,6 +47,29 @@ const getTypeLabel = (value) => {
   return types.find(t => t.value === value)?.label
 }
 
+//天气相关
+
+const weatherMessage = reactive({
+  location: {},
+  now: {},
+  recents: {},
+  success: false
+})
+navigator.geolocation.getCurrentPosition(currentPosition => {
+  const longitude = currentPosition.coords.longitude;
+  const latitude = currentPosition.coords.latitude;
+  post("/api/forum/weather?latitude=" + latitude + "&longitude=" + longitude, (data) => {
+
+  }, (data) => {
+    Object.assign(weatherMessage, data)
+    weatherMessage.success = true;
+  })
+}, (error) => {
+  ElMessage.warning("获取地理位置信息失败!请稍后再试")
+}, {
+  timeout: 3000,
+  enableHighAccuracy: true
+})
 </script>
 
 <template>
@@ -103,7 +128,7 @@ const getTypeLabel = (value) => {
         </el-select>
 
         <el-button type="primary" size="large" plain style="width: 90px">
-          {{currentMode.name.toUpperCase()}}
+          {{ currentMode.name.toUpperCase() }}
         </el-button>
       </LightCard>
       <div style="margin-top: 10px;display: flex;flex-direction: column;gap: 10px">
@@ -128,7 +153,7 @@ const getTypeLabel = (value) => {
             balabala;
           </div>
         </LightCard>
-        <light-card style="margin-top: 10px;padding-bottom: 20px">
+        <light-card style="margin-top: 10px;">
           <div style="margin: 10px 0;">
             <el-icon style="margin-right: 3px; translate:0 10%">
               <Paperclip/>
@@ -136,7 +161,7 @@ const getTypeLabel = (value) => {
             天气
           </div>
           <el-divider style="margin: 10px 0;"/>
-          <weather/>
+          <weather :data="weatherMessage"/>
         </light-card>
         <light-card style="margin-top: 10px;padding: 10px">
           <div class="info_text">

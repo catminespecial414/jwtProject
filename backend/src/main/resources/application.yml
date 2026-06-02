@@ -11,8 +11,15 @@ spring:
     jwt:
       key: MikuMikuMi
       expire: 7
+  weather:
+    key: 7894afa102734edd9392e540180e6aaa
+    api-host: pm5n8nveyy.re.qweatherapi.com
+    weather-request-url: https://pm5n8nveyy.re.qweatherapi.com
 minio:
   endpoint: http://localhost:9000
-  accessKey: minioadmin
-  secretKey: minioadmin
+  accessKey: admin
+  secretKey: 12345678
   bucket: demo
+mybatis-plus:
+  global-config:
+    banner: false

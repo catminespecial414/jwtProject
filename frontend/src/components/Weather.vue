@@ -1,34 +1,42 @@
 <script setup>
+import {watch} from "vue";
+
+defineProps({
+  data: Object,
+})
 
 </script>
 
 <template>
-  <div>
-    <div style="display: flex;justify-content: space-between;margin: 10px 20px">
-      <div style="font-size: 45px;color: grey">
-        <i class="qi-100-fill"/>
+  <div style="height: 160px;" v-loading="!data.now" element-loading-text="加载天气信息中...">
+
+    <div style="display: flex;justify-content: space-between;margin: 10px 20px" v-if="data.now">
+      <div style="font-size: 45px;color: lightgray">
+        <i :class="`qi-${data.now.icon}-fill`"/>
       </div>
       <div style="font-weight: bold;text-align: center">
-        <div style="font-size: 25px">20°C</div>
-        <div style="font-size: 20px">晴</div>
+        <div style="font-size: 25px">{{ data.now.temp }}°C</div>
+        <div style="font-size: 20px">{{ data.now.text }}</div>
       </div>
       <div style="margin-top: 13px">
-        <div style="font-size: 15px">内蒙古</div>
-        <div style="font-size: 14px;color: grey">呼和浩特</div>
+        <div style="font-size: 15px">{{ data.location.country }}</div>
+        <div style="font-size: 14px;color: grey">{{ data.location.name }}</div>
       </div>
     </div>
-    <el-divider style="margin: 10px 0"/>
-    <div style="display: grid;grid-template-columns: repeat(5, 1fr);text-align: center">
-      <div v-for="item in 5">
-        <div style="font-size: 13px">{{ item }}时</div>
-        <div style="font-size: 23px">
-          <i class="qi-100-fill"/>
-        </div>
-        <div style="font-size: 12px">20°C</div>
-      </div>
-    </div>
-  </div>
 
+    <el-divider style="margin: 10px 0"/>
+
+    <div style="display: grid;grid-template-columns: repeat(5, 1fr);text-align: center">
+      <div v-for="item in data.recents" :key="item.fxTime">
+        <div style="font-size: 13px">{{ new Date(item.fxTime).getHours() }}时</div>
+        <div style="font-size: 23px;color: gray">
+          <i :class="`qi-${item.icon}-fill`"/>
+        </div>
+        <div style="font-size: 12px">{{ item.temp }}°C</div>
+      </div>
+    </div>
+
+  </div>
 </template>
 
 <style scoped>
