@@ -22,7 +22,7 @@ const mode = [{
   icon: 'Search'
 }, {
   name: 'edit',
-  description: '发表帖子内容',
+  description: '点击编辑帖子',
   icon: 'Edit'
 }]
 
@@ -70,6 +70,9 @@ navigator.geolocation.getCurrentPosition(currentPosition => {
   timeout: 3000,
   enableHighAccuracy: true
 })
+
+//editor相关
+const editor = ref(false)
 </script>
 
 <template>
@@ -81,6 +84,7 @@ navigator.geolocation.getCurrentPosition(currentPosition => {
             :placeholder=currentMode.description
             size="large"
             style="flex:1"
+            @click="currentMode.name === 'edit' ? editor = true : editor = false"
         >
           <template #prepend>
             <el-dropdown @command="changeMode">
@@ -203,6 +207,9 @@ navigator.geolocation.getCurrentPosition(currentPosition => {
         </light-card>
       </div>
 
+    </div>
+    <div >
+      <TopicEditor :show="editor" :types="types" @close="editor = false"/>
     </div>
   </div>
 </template>

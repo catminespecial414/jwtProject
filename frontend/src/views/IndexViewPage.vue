@@ -128,6 +128,7 @@ const searchInput = reactive({
                 :collapse="isCollapse"
                 class="el-menu-vertical"
                 :default-active="$route.path"
+                :default-openeds="['forum']"
                 style="height: calc(100vh - 55px)"
                 unique-opened
                 @close="handleClose"

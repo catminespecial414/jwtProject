@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.2",
+    "@vueup/vue-quill": "^1.5.3",
     "@vueuse/core": "^14.3.0",
     "axios": "^1.15.2",
     "element-plus": "^2.13.7",
@@ -19,6 +20,7 @@
     "qweather-icons": "^1.8.0",
     "tsc": "^2.0.4",
     "vue": "^3.5.30",
+    "vue-quill": "^1.5.1",
     "vue-router": "^5.0.6"
   },
   "devDependencies": {
