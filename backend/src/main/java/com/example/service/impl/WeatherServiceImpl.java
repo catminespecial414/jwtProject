@@ -2,6 +2,7 @@ package com.example.service.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import com.example.Utils.Const;
 import com.example.entity.vo.response.WeatherVO;
 import com.example.service.WeatherService;
 import jakarta.annotation.Resource;
@@ -52,7 +53,7 @@ public class WeatherServiceImpl implements WeatherService {
         if (jsonObject == null) return null;
         JSONObject location = jsonObject.getJSONArray("location").getJSONObject(0);
         int id = location.getInteger("id");
-        String key = "weather:" + id;
+        String key = Const.WEATHER_CACHE + id;
         String cache = stringRedisTemplate.opsForValue().get(key);
         if(cache != null) return JSONObject.parseObject(cache).to(WeatherVO.class);
         //如果没有,就新建一个:

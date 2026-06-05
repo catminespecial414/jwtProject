@@ -14,4 +14,8 @@ public class Const {
     public static final String FLOW_LIMIT_COUNTER =  "flow:limit:counter:";
 
     public static final String ATTR_USER_ID = "userId";
+
+    //论坛相关
+    public static final String FORUM_IMAGE = "forum:image:";
+    public static final String WEATHER_CACHE = "weather:cache:";
 }

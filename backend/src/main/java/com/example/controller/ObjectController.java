@@ -18,8 +18,9 @@ public class ObjectController {
     @Resource
     ImageService imageService;
 
-    @GetMapping("/image/avatar/**")
+    @GetMapping("/image/**")
     public void fetchImage(HttpServletRequest request, HttpServletResponse response) throws Exception {
+        response.setHeader("Content-Type", "image/jpeg");
         String imagePath = request.getServletPath().substring(7);
         ServletOutputStream stream = response.getOutputStream();
         if (imagePath.length() < 13){
