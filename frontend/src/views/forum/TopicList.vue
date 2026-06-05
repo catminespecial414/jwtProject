@@ -31,10 +31,6 @@ const currentMode = ref(mode[0])
 const type = ref('')
 
 const types = [
-  {label: '美食', value: 'food'},
-  {label: '编程', value: 'code'},
-  {label: '绘画', value: 'art'},
-  {label: '动漫', value: 'anime'}
 ]
 
 const keyword = ref('')
@@ -125,6 +121,7 @@ const editor = ref(false)
             size="large"
         >
           <el-option
+              :disabled="types.length === 0"
               v-for="item in types"
               :key="item.value"
               :value="item.value"

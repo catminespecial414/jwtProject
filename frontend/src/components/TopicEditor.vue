@@ -17,10 +17,16 @@ const editors = reactive({
   type: null,
   title: '',
   text: '',
-  current: 0
+  current: 0,
+  uploading: false,
 })
 
 const emit = defineEmits(["close"]);
+
+//发表话题相关
+function submitTopic(){
+  console.info(editors.text)
+}
 
 </script>
 
@@ -49,6 +55,7 @@ const emit = defineEmits(["close"]);
           <div style="width: auto">
             <el-select v-model="editors.type" placeholder="选择话题" style="width: 75px">
               <el-option
+                  :disabled="props.type.length === 0"
                   v-for="item in props.types"
                   :key="item.value"
                   :label="item.label"
@@ -61,16 +68,16 @@ const emit = defineEmits(["close"]);
           </div>
         </div>
 
-        <div style="margin-top: 10px;flex: 1;min-height: 0">
+        <div style="margin-top: 10px;flex: 1;min-height: 0" v-loading="editors.uploading" element-loading-text="uploading images... ">
           <MarkdownEditor :editors="editors"/>
         </div>
 
         <div style="display: flex;justify-content: space-between;margin-top: 10px;padding: 0 15px;">
           <div style="font-size: 14px;color: gray">
-            {{ 0 }}/30000
+            {{ editors.text?.length || 0}}/30000
           </div>
           <div>
-            <el-button type="success" plain>提交</el-button>
+            <el-button type="success" plain @click="submitTopic">提交</el-button>
           </div>
         </div>
       </div>
