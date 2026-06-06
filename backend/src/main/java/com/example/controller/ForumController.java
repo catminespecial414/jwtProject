@@ -1,14 +1,20 @@
 package com.example.controller;
 
 import com.example.Utils.Const;
+import com.example.Utils.ControllerUtils;
 import com.example.entity.RestBean;
+import com.example.entity.dto.Topic;
+import com.example.entity.vo.request.TopicCreateVO;
+import com.example.entity.vo.response.TopicTypeVO;
 import com.example.entity.vo.response.WeatherVO;
+import com.example.mapper.TopicTypeMapper;
+import com.example.service.TopicService;
 import com.example.service.WeatherService;
 import jakarta.annotation.Resource;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestAttribute;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/forum")
@@ -17,9 +23,30 @@ public class ForumController {
     @Resource
     private WeatherService weatherService;
 
+    @Resource
+    private TopicService topicService;
+
+    @Resource
+    ControllerUtils controllerUtils;
+
+    //应该用GET?
     @PostMapping("/weather")
     public RestBean<WeatherVO> weather(double longitude, double latitude){
         WeatherVO weatherVO = weatherService.fetchWeather(longitude, latitude);
         return weatherVO==null? RestBean.failure(400,"天气请求参数或内部错误!") :  RestBean.success(weatherVO);
+    }
+    //应该用GET?
+    @PostMapping("/type")
+    public RestBean<List<TopicTypeVO>> listType(){
+        return RestBean.success(topicService.listType().stream()
+                .map(type -> type.asViewObject(TopicTypeVO.class))
+                .toList());
+    }
+
+    @PostMapping("/create-topic")
+    public RestBean<Void> createTopic(@Valid @RequestBody TopicCreateVO vo,
+                                       @RequestAttribute(Const.ATTR_USER_ID)int id){
+
+        return controllerUtils.messageHandle(() -> topicService.createTopic(id, vo));
     }
 }

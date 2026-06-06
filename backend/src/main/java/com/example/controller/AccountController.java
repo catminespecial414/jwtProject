@@ -1,10 +1,10 @@
-package com.example.controller.exception;
+package com.example.controller;
 
 import com.example.Utils.Const;
+import com.example.Utils.ControllerUtils;
 import com.example.entity.RestBean;
 import com.example.entity.dto.Account;
 import com.example.entity.dto.AccountDetails;
-import com.example.entity.dto.AccountPrivacy;
 import com.example.entity.vo.request.*;
 import com.example.entity.vo.response.AccountPrivacyVO;
 import com.example.entity.vo.response.AccountVO;
@@ -33,6 +33,9 @@ public class AccountController {
 
     @Resource
     AccountPrivacyService accountPrivacyService;
+
+    @Resource
+    ControllerUtils utils;
 
     @GetMapping("/info")
     public RestBean<AccountVO> info(@RequestAttribute(Const.ATTR_USER_ID) int id) {
@@ -69,16 +72,13 @@ public class AccountController {
     @PostMapping("/modify-email")
     public RestBean<Void> modifyEmail(@RequestAttribute(Const.ATTR_USER_ID) int id,
                                       @RequestBody @Valid EmailModifyVO emailModifyVO) {
-        return this.messageHandle(() -> accountService.modifyEmail(id, emailModifyVO));
+        return utils.messageHandle(() -> accountService.modifyEmail(id, emailModifyVO));
     }
 
     @PostMapping("/change-password")
     public RestBean<Void> changePassword(@RequestAttribute(Const.ATTR_USER_ID) int id,
                                          @RequestBody @Valid ChangePasswordVO changePasswordVO) {
-        return messageHandle(() -> accountService.changePassword(id, changePasswordVO));
+        return utils.messageHandle(() -> accountService.changePassword(id, changePasswordVO));
     }
-    private RestBean<Void> messageHandle(Supplier<String> action){
-        String message = action.get();
-        return message == null ? RestBean.success() : RestBean.failure(400, message);
-    }
+
 }

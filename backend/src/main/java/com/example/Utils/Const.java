@@ -18,4 +18,6 @@ public class Const {
     //论坛相关
     public static final String FORUM_IMAGE = "forum:image:";
     public static final String WEATHER_CACHE = "weather:cache:";
+    public static final int TOPIC_CONTENT_MAX_LENGTH = 30000;
+    public static final String FORUM_TOPIC_CREATE_COUNTER  = "forum:topic:";
 }

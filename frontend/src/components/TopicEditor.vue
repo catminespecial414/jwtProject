@@ -1,8 +1,8 @@
 <script setup>
-import {reactive} from "vue";
+import {computed, nextTick, reactive, ref} from "vue";
 import MarkdownEditor from "@/components/MarkdownEditor.vue";
 import {Document} from "@element-plus/icons-vue" ;
-import {QuillEditor} from "@vueup/vue-quill";
+import {post} from "@/net/index.js";
 
 const props = defineProps({
   show: Boolean,
@@ -21,13 +21,52 @@ const editors = reactive({
   uploading: false,
 })
 
-const emit = defineEmits(["close"]);
+const emit = defineEmits(["close", "success"]);
 
 //发表话题相关
-function submitTopic(){
-  console.info(editors.text)
+function submitTopic() {
+  const text = deltaToText(editors.text)
+  if (text.length > 30000) {
+    ElMessage.error("字数超出限制!")
+    return
+  }
+  if (!editors.title) {
+    ElMessage.info("请输入标题!")
+    return
+  }
+  if (editors.type == null) {
+    ElMessage.info("请输入帖子类型!")
+    return
+  }
+  post("api/forum/create-topic", {
+    type: editors.type,
+    title: editors.title,
+    content: editors.text,
+  }, () => {
+    ElMessage.success("发表成功")
+    emit("success")
+  })
 }
 
+function deltaToText(delta) {
+  if (!delta.ops) return ""
+  let str = ""
+  for (let op of delta.ops) {
+    str += op.insert
+  }
+  return str.replace(/\s/g, "")
+}
+
+const countTextLength = computed(() => {
+  return deltaToText(editors.text).length || 0
+})
+
+const refEditor = ref()
+function initEditor() {
+  editors.type = null;
+  editors.title = '';
+  editors.text = '';
+}
 </script>
 
 <template>
@@ -36,8 +75,9 @@ function submitTopic(){
                :model-value="show"
                size="75vh"
                :close-on-press-escape="false"
-               @close="emit('close')"
+               @close="emit('close', 'success')"
                resizable
+               @open="initEditor"
     >
       <template #header>
         <div>
@@ -55,11 +95,11 @@ function submitTopic(){
           <div style="width: auto">
             <el-select v-model="editors.type" placeholder="选择话题" style="width: 75px">
               <el-option
-                  :disabled="props.type.length === 0"
+                  :disabled="props.types.length === 0"
                   v-for="item in props.types"
-                  :key="item.value"
+                  :key="item.id"
                   :label="item.label"
-                  :value="item.value"
+                  :value="item.id"
               ></el-option>
             </el-select>
           </div>
@@ -68,13 +108,14 @@ function submitTopic(){
           </div>
         </div>
 
-        <div style="margin-top: 10px;flex: 1;min-height: 0" v-loading="editors.uploading" element-loading-text="uploading images... ">
-          <MarkdownEditor :editors="editors"/>
+        <div style="margin-top: 10px;flex: 1;min-height: 0" v-loading="editors.uploading"
+             element-loading-text="uploading images... ">
+          <MarkdownEditor :editors="editors" />
         </div>
 
         <div style="display: flex;justify-content: space-between;margin-top: 10px;padding: 0 15px;">
           <div style="font-size: 14px;color: gray">
-            {{ editors.text?.length || 0}}/30000
+            {{ countTextLength }}/30000
           </div>
           <div>
             <el-button type="success" plain @click="submitTopic">提交</el-button>

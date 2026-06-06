@@ -1,5 +1,6 @@
 package com.example.controller;
 
+import com.example.Utils.ControllerUtils;
 import com.example.entity.RestBean;
 import com.example.entity.vo.request.ConformResetVO;
 import com.example.entity.vo.request.EmailRegisterVO;
@@ -23,11 +24,14 @@ public class AuthorizeController {
     @Resource
     AccountService service;
 
+    @Resource
+    ControllerUtils utils;
+
     @GetMapping("ask-code")
     public RestBean<Void> askCode(@RequestParam("email") @Email String email,
                                   @RequestParam("type") @Pattern(regexp = "register|reset|modify") String type,
                                   HttpServletRequest request){
-        return messageHandle(() ->
+        return utils.messageHandle(() ->
                 service.registerEmailVerifyCode(type, email, request.getRemoteAddr()));
     }
     @PostMapping("register")
@@ -43,15 +47,11 @@ public class AuthorizeController {
     @PostMapping("reset-password")
     public RestBean<Void> resetPassword(@RequestBody @Valid EmailResetVO vo){
         //先试验验证码方式
-        return this.messageHandle(() -> service.resetEmailPassword(vo, "1"));
+        return utils.messageHandle(() -> service.resetEmailPassword(vo, "1"));
     }
 
     private <T> RestBean<Void> messageHandle(T vo, Function<T, String> function){
-        return messageHandle(()-> function.apply(vo));
+        return utils.messageHandle(()-> function.apply(vo));
     }
 
-    private RestBean<Void> messageHandle(Supplier<String> action){
-        String message = action.get();
-        return message == null ? RestBean.success() : RestBean.failure(400, message);
-    }
 }

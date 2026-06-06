@@ -3,7 +3,7 @@
 import {Link, Paperclip, Search} from "@element-plus/icons-vue";
 import {computed, reactive, ref} from "vue";
 import bilibili from "@/assets/bilibili.png"
-import {post} from "@/net/index.js";
+import {get, post} from "@/net/index.js";
 import {ElMessage} from "element-plus";
 
 const today = computed(() => {
@@ -30,8 +30,7 @@ const currentMode = ref(mode[0])
 
 const type = ref('')
 
-const types = [
-]
+const types = reactive([])
 
 const keyword = ref('')
 
@@ -69,6 +68,13 @@ navigator.geolocation.getCurrentPosition(currentPosition => {
 
 //editor相关
 const editor = ref(false)
+
+//type相关
+
+post("api/forum/type", () => {} , (data) => {
+  Object.assign(types, data)
+}, (failure) => ElMessage.warning(failure))
+
 </script>
 
 <template>
@@ -206,7 +212,7 @@ const editor = ref(false)
 
     </div>
     <div >
-      <TopicEditor :show="editor" :types="types" @close="editor = false"/>
+      <topic-editor :show="editor" :types="types" @close="editor = false" @sucess="editor = false"/>
     </div>
   </div>
 </template>

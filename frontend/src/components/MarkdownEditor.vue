@@ -4,9 +4,10 @@ import ImageResize from "quill-image-resize-vue";
 import { ImageExtend, QuillWatch } from "quill-image-super-solution-module";
 import axios from "axios";
 import {accessHeader} from "@/net/index.js";
+import {ref} from "vue";
 
 const props = defineProps({
-  editors: Object
+  editors: Object,
 });
 
 Quill.register('modules/imageResize', ImageResize)

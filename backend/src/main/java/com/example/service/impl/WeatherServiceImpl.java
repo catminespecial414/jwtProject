@@ -43,13 +43,11 @@ public class WeatherServiceImpl implements WeatherService {
 
     private WeatherVO fetchForumCache(double longitude, double latitude) {
         //去前两位
-        log.info("{} {}", longitude, latitude);
         longitude = Math.round(longitude * 100.0) / 100.0;
         latitude = Math.round(latitude * 100.0) / 100.0;
 
         byte[] forObject = restTemplate.getForObject(url+"/geo/v2/city/lookup?location=" + longitude + "," + latitude + "&key=" + apiKey, byte[].class);
         JSONObject jsonObject = decompressToJson(forObject);
-        System.out.println("解压后" + jsonObject.toJSONString());
         if (jsonObject == null) return null;
         JSONObject location = jsonObject.getJSONArray("location").getJSONObject(0);
         int id = location.getInteger("id");
