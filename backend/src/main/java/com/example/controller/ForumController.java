@@ -3,15 +3,16 @@ package com.example.controller;
 import com.example.Utils.Const;
 import com.example.Utils.ControllerUtils;
 import com.example.entity.RestBean;
-import com.example.entity.dto.Topic;
 import com.example.entity.vo.request.TopicCreateVO;
+import com.example.entity.vo.response.TopicPreviewVO;
 import com.example.entity.vo.response.TopicTypeVO;
 import com.example.entity.vo.response.WeatherVO;
-import com.example.mapper.TopicTypeMapper;
 import com.example.service.TopicService;
 import com.example.service.WeatherService;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -31,13 +32,14 @@ public class ForumController {
 
     //应该用GET?
     @PostMapping("/weather")
-    public RestBean<WeatherVO> weather(double longitude, double latitude){
+    public RestBean<WeatherVO> weather(double longitude, double latitude) {
         WeatherVO weatherVO = weatherService.fetchWeather(longitude, latitude);
-        return weatherVO==null? RestBean.failure(400,"天气请求参数或内部错误!") :  RestBean.success(weatherVO);
+        return weatherVO == null ? RestBean.failure(400, "天气请求参数或内部错误!") : RestBean.success(weatherVO);
     }
+
     //应该用GET?
     @PostMapping("/type")
-    public RestBean<List<TopicTypeVO>> listType(){
+    public RestBean<List<TopicTypeVO>> listType() {
         return RestBean.success(topicService.listType().stream()
                 .map(type -> type.asViewObject(TopicTypeVO.class))
                 .toList());
@@ -45,8 +47,15 @@ public class ForumController {
 
     @PostMapping("/create-topic")
     public RestBean<Void> createTopic(@Valid @RequestBody TopicCreateVO vo,
-                                       @RequestAttribute(Const.ATTR_USER_ID)int id){
+                                      @RequestAttribute(Const.ATTR_USER_ID) int id) {
 
         return controllerUtils.messageHandle(() -> topicService.createTopic(id, vo));
+    }
+
+    @GetMapping("/list-topic")
+    public RestBean<List<TopicPreviewVO>> listTopic(
+                                                    @RequestParam @Min(0) @Max(2000) int page,
+                                                    @RequestParam @Min(0) int type, String filter) {
+        return RestBean.success(topicService.listTopicPreviewByPage(page, type, filter));
     }
 }

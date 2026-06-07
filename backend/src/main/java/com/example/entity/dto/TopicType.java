@@ -10,4 +10,5 @@ public class TopicType implements BaseData {
     private Integer id;
     private String label;
     private String value;
+    private String color;
 }

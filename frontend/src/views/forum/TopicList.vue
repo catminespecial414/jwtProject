@@ -6,15 +6,22 @@ import bilibili from "@/assets/bilibili.png"
 import {get, post} from "@/net/index.js";
 import {ElMessage} from "element-plus";
 
+const type = ref('')
+
+const types = reactive([])
+
+const keyword = ref('')
+
+const topicList = ref(null)
+
 const today = computed(() => {
   const date = new Date();
   return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()}`
 });
 
-//TODO
-function sendArticle() {
-
-}
+get("api/forum/list-topic?page=1&type=0&filter=time", (data) => {
+  topicList.value = data
+})
 
 const mode = [{
   name: 'search',
@@ -27,12 +34,6 @@ const mode = [{
 }]
 
 const currentMode = ref(mode[0])
-
-const type = ref('')
-
-const types = reactive([])
-
-const keyword = ref('')
 
 const changeMode = (item) => {
   currentMode.value = item
@@ -131,7 +132,12 @@ post("api/forum/type", () => {} , (data) => {
               v-for="item in types"
               :key="item.value"
               :value="item.value"
-              :label="item.label"/>
+              :label="item.label">
+            <div>
+              <color-dot :color="item.color" />
+              {{item.label}}
+            </div>
+          </el-option>
         </el-select>
 
         <el-button type="primary" size="large" plain style="width: 90px">
@@ -142,7 +148,9 @@ post("api/forum/type", () => {} , (data) => {
         <light-card style="height: 30px" v-for="item in 1"></light-card>
       </div>
       <div style="margin-top: 10px;display: flex;flex-direction: column;gap: 10px">
-        <LightCard style="height: 150px" v-for="item in 10">
+        <LightCard style="height: 150px" v-for="item in topicList">
+          <div>{{item.topicDescription}}</div>
+          <div>{{item.id}}</div>
         </LightCard>
       </div>
     </div>

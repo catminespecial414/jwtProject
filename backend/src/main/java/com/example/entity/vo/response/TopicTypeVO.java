@@ -7,4 +7,5 @@ public class TopicTypeVO {
     int id;
     String label;
     String value;
+    String color;
 }

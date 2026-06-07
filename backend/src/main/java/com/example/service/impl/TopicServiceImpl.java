@@ -1,12 +1,16 @@
 package com.example.service.impl;
 
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.example.Utils.CacheUtils;
 import com.example.Utils.Const;
 import com.example.Utils.FlowUtils;
 import com.example.entity.dto.Topic;
 import com.example.entity.dto.TopicType;
 import com.example.entity.vo.request.TopicCreateVO;
+import com.example.entity.vo.response.TopicPreviewVO;
 import com.example.mapper.TopicMapper;
 import com.example.mapper.TopicTypeMapper;
 import com.example.service.TopicService;
@@ -15,9 +19,7 @@ import jakarta.annotation.Resource;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
-import java.util.Date;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -29,6 +31,9 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
     private Set<Integer> types = null;
     @Resource
     private FlowUtils flowUtils;
+
+    @Resource
+    private CacheUtils cacheUtils;
 
     @PostConstruct
     private void initTypes() {
@@ -42,31 +47,73 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
 
     @Override
     public String createTopic(int uid, TopicCreateVO topicCreateVO) {
-        if(textLimitCheck(topicCreateVO.getContent())){
+        if (textLimitCheck(topicCreateVO.getContent())) {
             return "文章字数超出限制!";
         }
-        if(!types.contains(topicCreateVO.getType())){
+        if (!types.contains(topicCreateVO.getType())) {
             return "不包含该主题,换个主题呗";
         }
-        if(!flowUtils.limitPeriodCounterCheck(Const.FORUM_TOPIC_CREATE_COUNTER + uid, 5, 3600)){
+        if (!flowUtils.limitPeriodCounterCheck(Const.FORUM_TOPIC_CREATE_COUNTER + uid, 5, 3600)) {
             return "发的太多啦,慢点发";
         }
+        //清空cache
+        cacheUtils.delCache(Const.FORUM_TOPIC_PREVIEW_CACHE + "*", 0);
         Topic topic = new Topic();
         BeanUtils.copyProperties(topicCreateVO, topic);
         topic.setContent(topicCreateVO.getContent().toJSONString());
         topic.setType(topicCreateVO.getType());
         topic.setUid(uid);
         topic.setTime(new Date());
-        if(this.save(topic)){
+        if (this.save(topic)) {
             return null;
+        } else return "Topic服务内部错误,请联系管理员";
+    }
+
+    @Override
+    public List<TopicPreviewVO> listTopicPreviewByPage(int page, int type, String filter) {
+        String key = Const.FORUM_TOPIC_PREVIEW_CACHE + type;
+        List<TopicPreviewVO> topicCreateVOS = cacheUtils.takeCacheList(key, TopicPreviewVO.class);
+        if(!List.of("time","likes","comment").contains(filter)){
+            filter = "time";
         }
-        else return "Topic服务内部错误,请联系管理员";
+        if (!topicCreateVOS.equals(Collections.emptyList()))
+            return topicCreateVOS;
+        List<Topic> topics = type == 0 ?
+                baseMapper.TopicList(((page - 1) * 10), filter) :
+                baseMapper.TopicListByTypeAndFilter(0, 0, filter);
+        List<TopicPreviewVO> collect = Optional.ofNullable(topics)
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(this::resolveTopicPreview)
+                .collect(Collectors.toList());
+        cacheUtils.saveToCache(key, collect, 50);
+        return collect;
+    }
+
+    private TopicPreviewVO resolveTopicPreview(Topic topic) {
+        TopicPreviewVO topicPreviewVO = new TopicPreviewVO();
+        BeanUtils.copyProperties(topic, topicPreviewVO);
+        List<String> images = new ArrayList<>();
+        StringBuilder previewText = new StringBuilder();
+        JSONArray ops = JSON.parseObject(topic.getContent()).getJSONArray("ops");
+        for (Object o : ops) {
+            Object insert = JSONObject.from(o).get("insert");
+            if (insert instanceof String text) {
+                if (previewText.length() > 300) continue;
+                previewText.append(text);
+            } else if (insert instanceof Map<?, ?> map) {
+                Optional.ofNullable(map.get("image")).ifPresent(obj -> images.add(obj.toString()));
+            }
+        }
+        topicPreviewVO.setImages(images);
+        topicPreviewVO.setTopicDescription(previewText.toString());
+        return topicPreviewVO;
     }
 
     private boolean textLimitCheck(JSONObject jsonObject) {
-        if(jsonObject == null)return false;
+        if (jsonObject == null) return false;
         long length = 0;
-        for(Object op : jsonObject.getJSONArray("ops")) {
+        for (Object op : jsonObject.getJSONArray("ops")) {
             length += JSONObject.from(op).getString("insert").length();
         }
         return length > Const.TOPIC_CONTENT_MAX_LENGTH;

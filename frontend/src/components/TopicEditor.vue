@@ -39,7 +39,7 @@ function submitTopic() {
     return
   }
   post("api/forum/create-topic", {
-    type: editors.type,
+    type: editors.type.id,
     title: editors.title,
     content: editors.text,
   }, () => {
@@ -62,6 +62,7 @@ const countTextLength = computed(() => {
 })
 
 const refEditor = ref()
+
 function initEditor() {
   editors.type = null;
   editors.title = '';
@@ -93,24 +94,34 @@ function initEditor() {
         <div style="display: flex;gap: 10px;"
         >
           <div style="width: auto">
-            <el-select v-model="editors.type" placeholder="选择话题" style="width: 75px">
+            <el-select v-model="editors.type" value-key="id" placeholder="选择话题" style="width: 75px">
               <el-option
                   :disabled="props.types.length === 0"
                   v-for="item in props.types"
                   :key="item.id"
                   :label="item.label"
-                  :value="item.id"
-              ></el-option>
+                  :value="item"
+              >
+                <div>
+                  <color-dot :color="item.color ? item.color : '808080FF'"/>
+                  {{ item.label }}
+                </div>
+              </el-option>
             </el-select>
           </div>
           <div style="flex: 1;">
             <el-input :prefix-icon="Document" placeholder="请输入标题" v-model="editors.title"/>
           </div>
         </div>
-
-        <div style="margin-top: 10px;flex: 1;min-height: 0" v-loading="editors.uploading"
+        <div style="margin-left: 10px;padding: 3px">
+          <color-dot :color="editors.type ? editors.type.color : '808080FF'"></color-dot>
+          <span style="margin: 5px 0;color: gray;font-size: 14px">
+            {{ editors.type ? "选择了: " + editors.type.label : "选择一个标签" }}
+          </span>
+        </div>
+        <div style="flex: 1;min-height: 0" v-loading="editors.uploading"
              element-loading-text="uploading images... ">
-          <MarkdownEditor :editors="editors" />
+          <MarkdownEditor :editors="editors"/>
         </div>
 
         <div style="display: flex;justify-content: space-between;margin-top: 10px;padding: 0 15px;">

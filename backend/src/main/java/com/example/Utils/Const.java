@@ -20,4 +20,5 @@ public class Const {
     public static final String WEATHER_CACHE = "weather:cache:";
     public static final int TOPIC_CONTENT_MAX_LENGTH = 30000;
     public static final String FORUM_TOPIC_CREATE_COUNTER  = "forum:topic:";
+    public static final String FORUM_TOPIC_PREVIEW_CACHE = "forum:preview:cache:";
 }
