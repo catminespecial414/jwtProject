@@ -15,13 +15,17 @@ spring:
     key: 7894afa102734edd9392e540180e6aaa
     api-host: pm5n8nveyy.re.qweatherapi.com
     weather-request-url: https://pm5n8nveyy.re.qweatherapi.com
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 20MB
 minio:
   endpoint: http://localhost:9000
   accessKey: admin
   secretKey: 12345678
   bucket: demo
 mybatis-plus:
-  configuration:
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+#  configuration:
+#    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
   global-config:
     banner: false

@@ -21,4 +21,7 @@ public class Const {
     public static final int TOPIC_CONTENT_MAX_LENGTH = 30000;
     public static final String FORUM_TOPIC_CREATE_COUNTER  = "forum:topic:";
     public static final String FORUM_TOPIC_PREVIEW_CACHE = "forum:preview:cache:";
+
+    //图片相关
+    public static final int PICTURE_MAX_LENGTH = 1024*1024*20;
 }

@@ -11,6 +11,9 @@ export const useStore = defineStore('general', {
             avatar: null,
             registerDate: null,
             defaultAvatar: limao
+        },
+        forum: {
+            types: []
         }
     }),
 
@@ -29,6 +32,15 @@ export const useStore = defineStore('general', {
                 role: '',
                 registerTime: null
             }
+        },
+        parseIdToType(id) {
+            return this.forum.types.find(item => item.id === id)?.label ?? '默认'
+        },
+        parseIdToTypeColor(id) {
+            return this.forum.types.find(item => item.id === id)?.color ?? 'green'
+        },
+        avatarUserUrl(avatar) {
+            return avatar ? `${axios.defaults.baseURL}/image${avatar}` : limao
         }
     },
     getters: {

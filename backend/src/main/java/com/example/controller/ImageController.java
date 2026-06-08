@@ -38,7 +38,7 @@ public class ImageController {
     @PostMapping("/cache")
     public RestBean<String> uploadCacheImage(@RequestParam("file")MultipartFile file,
                                              @RequestAttribute(Const.ATTR_USER_ID)int id, HttpServletResponse response) throws IOException {
-        if(file.getSize() > 1024*1024*5){
+        if(file.getSize() > Const.PICTURE_MAX_LENGTH){
             return RestBean.failure(400, "the image size is to large!");
         }
         String image = imageService.uploadCacheImage(file, id);
@@ -56,7 +56,7 @@ public class ImageController {
     @PostMapping("/image")
     public RestBean<String> uploadImage(@RequestParam("file")MultipartFile file,
                                         @RequestAttribute(Const.ATTR_USER_ID)int id) throws IOException {
-        if(file.getSize() > 1024*1024*5){
+        if(file.getSize() > Const.PICTURE_MAX_LENGTH){
             return RestBean.failure(400, "the image size is to large!");
         }
         String avatar = imageService.uploadImage(file, id);

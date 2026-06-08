@@ -1,14 +1,16 @@
 <script setup lang="js">
 
-import {Link, Paperclip, Search} from "@element-plus/icons-vue";
+import {Clock, Link, Paperclip, Search} from "@element-plus/icons-vue";
 import {computed, reactive, ref} from "vue";
 import bilibili from "@/assets/bilibili.png"
 import {get, post} from "@/net/index.js";
 import {ElMessage} from "element-plus";
+import {useStore} from "@/store/index.js";
 
 const type = ref('')
 
-const types = reactive([])
+// const types = reactive([])
+const store = useStore()
 
 const keyword = ref('')
 
@@ -19,9 +21,16 @@ const today = computed(() => {
   return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()}`
 });
 
-get("api/forum/list-topic?page=1&type=0&filter=time", (data) => {
-  topicList.value = data
-})
+post("api/forum/type", () => {
+}, (data) => store.forum.types = data)
+
+function getTopicList() {
+  get("api/forum/list-topic?page=1&type=0&filter=time", (data) => {
+    topicList.value = data
+  })
+}
+
+getTopicList()
 
 const mode = [{
   name: 'search',
@@ -40,7 +49,7 @@ const changeMode = (item) => {
 }
 
 const getTypeLabel = (value) => {
-  return types.find(t => t.value === value)?.label
+  return store.forum.types.find(t => t.value === value)?.label
 }
 
 //天气相关
@@ -71,10 +80,6 @@ navigator.geolocation.getCurrentPosition(currentPosition => {
 const editor = ref(false)
 
 //type相关
-
-post("api/forum/type", () => {} , (data) => {
-  Object.assign(types, data)
-}, (failure) => ElMessage.warning(failure))
 
 </script>
 
@@ -128,14 +133,15 @@ post("api/forum/type", () => {} , (data) => {
             size="large"
         >
           <el-option
-              :disabled="types.length === 0"
-              v-for="item in types"
+              :disabled="store.forum.types.length === 0"
+              v-for="item in store.forum.types"
               :key="item.value"
               :value="item.value"
-              :label="item.label">
+              :label="item.label"
+              >
             <div>
-              <color-dot :color="item.color" />
-              {{item.label}}
+              <color-dot :color="item.color"/>
+              {{ item.label }}
             </div>
           </el-option>
         </el-select>
@@ -143,14 +149,39 @@ post("api/forum/type", () => {} , (data) => {
         <el-button type="primary" size="large" plain style="width: 90px">
           {{ currentMode.name.toUpperCase() }}
         </el-button>
+        <!--首项话题-->
       </LightCard>
       <div style="margin-top: 10px;display: flex;flex-direction: column;gap: 10px">
-        <light-card style="height: 30px" v-for="item in 1"></light-card>
-      </div>
-      <div style="margin-top: 10px;display: flex;flex-direction: column;gap: 10px">
-        <LightCard style="height: 150px" v-for="item in topicList">
-          <div>{{item.topicDescription}}</div>
-          <div>{{item.id}}</div>
+        <light-card class="topic-card" v-for="item in 1"></light-card>
+
+        <!--一般话题-->
+        <LightCard class="topic-card" v-for="item in topicList">
+          <div style="display: flex; margin: 10px 0 0 0">
+            <div>
+              <el-avatar :size="30" :src="store.avatarUserUrl(item.avatar)"/>
+            </div>
+            <div style="margin-left: 7px;transform: translateY(1px)">
+              <div style="font-size: 13px;font-weight: bold">{{item.username}}</div>
+              <div style="font-size: 12px;color: grey">
+                <el-icon><Clock/></el-icon>
+                <div style="margin-left: 2px;display: inline-block;transform: translateY(-2px)">
+                  {{new Date(item.time).toLocaleString()}}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div style="display: flex;margin-top: 5px">
+            <div class="topic-type" :style="{color: store.parseIdToTypeColor(item.type) + 'AA',
+             borderColor: store.parseIdToTypeColor(item.type) + 'FF ',
+             backgroundColor: store.parseIdToTypeColor(item.type) + '11',}">
+              {{ store.parseIdToType(item.type) }}
+            </div>
+            <span style="font-weight: bold;font-size: 15px; margin-left: 5px">{{ item.title }}</span>
+          </div>
+          <div class="topic-content">{{ item.topicDescription }}</div>
+          <div style="display: grid;grid-template-columns: repeat(3, 1fr);grid-gap: 10px;">
+            <el-image class="topic-image" v-for="img in item.images" :src="img" fit="cover"/>
+          </div>
         </LightCard>
       </div>
     </div>
@@ -219,8 +250,8 @@ post("api/forum/type", () => {} , (data) => {
       </div>
 
     </div>
-    <div >
-      <topic-editor :show="editor" :types="types" @close="editor = false" @sucess="editor = false"/>
+    <div>
+      <topic-editor :show="editor" :types="store.forum.types" @close="editor = false" @sucess="editor = false; getTopicList()"/>
     </div>
   </div>
 </template>
@@ -252,5 +283,40 @@ post("api/forum/type", () => {} , (data) => {
 
 .search-bar .el-input {
   flex: 1;
+}
+
+.topic-card {
+  padding: 10px;
+  transition: all .2s ease;
+
+  &:hover {
+    transform: translateY(-2px) scale(1.015);
+    cursor: pointer;
+  }
+
+  .topic-content {
+    font-size: 15px;
+    color: gray;
+    margin: 5px 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.topic-type {
+  padding: 0 10px;
+  display: inline-block;
+  border-radius: 10px;
+  border: 0.5px solid grey;
+  font-size: 10px;
+}
+
+.topic-image{
+  border-radius: 5px;
+  max-height: 80px;
+  overflow: hidden;
 }
 </style>
