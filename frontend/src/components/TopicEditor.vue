@@ -97,7 +97,7 @@ function initEditor() {
             <el-select v-model="editors.type" value-key="id" placeholder="选择话题" style="width: 75px">
               <el-option
                   :disabled="props.types.length === 0"
-                  v-for="item in props.types"
+                  v-for="item in props.types.filter(type => type.id > 0)"
                   :key="item.id"
                   :label="item.label"
                   :value="item"

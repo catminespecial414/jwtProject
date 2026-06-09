@@ -36,6 +36,11 @@ public class CacheUtils {
                 .orElse(Collections.emptyList());
     }
 
+    /**
+     *
+     * @param key redis缓存中的key
+     * @param expire 存在时间,默认为0时删除所有
+     */
     public void delCache(String key, long expire){
         //删除掉所有缓存时间大于expire的缓存
         if (stringRedisTemplate.hasKey(key)){

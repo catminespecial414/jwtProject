@@ -6,6 +6,7 @@ import bilibili from "@/assets/bilibili.png"
 import {get, post} from "@/net/index.js";
 import {ElMessage} from "element-plus";
 import {useStore} from "@/store/index.js";
+import router from "@/router/index.js";
 
 // const types = reactive([])
 const store = useStore()
@@ -178,14 +179,13 @@ watch(() => topic.type, () => {
       </LightCard>
 
       <!--首项帖子-->
-      <light-card style="display: flex;flex-direction: column;gap: 10px;margin-top: 15px">
+      <light-card style="display: flex;flex-direction: column;gap: 10px;margin-top: 10px;padding: 10px 10px">
         <div class="top-topic-card" v-for="item in topic.top" >
           <el-tag type="info" size="small"> {{ getTypeLabel(item.type) }}</el-tag>
           <div>{{item.title}}</div>
           <div> {{ new Date(item.time).toLocaleTimeString() }}</div>
         </div>
       </light-card>
-      <el-divider style="margin: 10px 0 3px 0"></el-divider>
 
       <!--帖子分类-->
       <light-card style="display: flex;margin-top: 10px;grid-gap: 7px">
@@ -198,14 +198,14 @@ watch(() => topic.type, () => {
         </div>
       </light-card>
 
-      <div style="margin-top: 10px;display: flex;flex-direction: column;gap: 10px">
-
+      <div style="display: flex;flex-direction: column;gap: 10px">
         <!--一般话题-->
         <transition name="el-fade-in" mode="out-in">
           <div v-if="topic.topicList?.length">
             <div v-infinite-scroll="getTopicList">
               <div style="display: flex; margin: 10px 0 0 0;flex-direction: column; gap: 10px">
-                <LightCard class="topic-card" v-for="item in topic.topicList">
+                <LightCard class="topic-card" v-for="item in topic.topicList"
+                @click="router.push('/index/topic-detail/' + item.id)">
                   <div class="topic-header" >
                     <el-avatar :size="30" :src="store.avatarUserUrl(item.avatar)"/>
                     <div style="margin-left: 7px;transform: translateY(1px)">
@@ -327,7 +327,7 @@ watch(() => topic.type, () => {
 
 .search-bar {
   padding: 14px;
-  border-radius: 18px;
+  border-radius: 5px;
   transition: all .25s ease;
 
   &:hover {
@@ -395,7 +395,7 @@ watch(() => topic.type, () => {
 }
 .topic-card {
   padding: 16px;
-  border-radius: 10px;
+  border-radius: 5px;
 
   &:hover {
     transform: translateY(-2px);

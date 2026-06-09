@@ -37,6 +37,11 @@ const router = createRouter({
                     component: () => import('@/views/forum/TopicList.vue')
                 },
                 {
+                  path: 'topic-detail/:tid',
+                  name: 'topic-detail',
+                  component: () => import('@/views/forum/TopicDetails.vue')
+                },
+                {
                     path: 'user-settings',
                     name: 'user-settings',
                     component: () => import('@/views/settings/UserSetting.vue')

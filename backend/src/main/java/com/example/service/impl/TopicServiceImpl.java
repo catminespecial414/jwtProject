@@ -4,17 +4,17 @@ import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.Utils.CacheUtils;
 import com.example.Utils.Const;
 import com.example.Utils.FlowUtils;
-import com.example.entity.dto.Topic;
-import com.example.entity.dto.TopicType;
+import com.example.entity.dto.*;
 import com.example.entity.vo.request.TopicCreateVO;
+import com.example.entity.vo.response.TopicDetailsVO;
 import com.example.entity.vo.response.TopicPreviewVO;
 import com.example.entity.vo.response.TopicTopVO;
-import com.example.mapper.TopicMapper;
-import com.example.mapper.TopicTypeMapper;
+import com.example.mapper.*;
 import com.example.service.TopicService;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
@@ -36,6 +36,15 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
 
     @Resource
     private CacheUtils cacheUtils;
+
+    @Resource
+    AccountMapper accountMapper;
+
+    @Resource
+    AccountPrivacyMapper accountPrivacyMapper;
+
+    @Resource
+    AccountDetailsMapper accountDetailsMapper;
 
     @PostConstruct
     private void initTypes() {
@@ -72,17 +81,20 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
     }
 
     @Override
-    public List<TopicPreviewVO> listTopicPreviewByPage(int page, int type, String filter) {
+    public List<TopicPreviewVO> listTopicPreviewByPage(int pageNumber, int type, String filter) {
         String key = Const.FORUM_TOPIC_PREVIEW_CACHE + type;
         List<TopicPreviewVO> topicCreateVOS = cacheUtils.takeCacheList(key, TopicPreviewVO.class);
-        if(!List.of("time","likes","comment").contains(filter)){
+        if (!List.of("time", "likes", "comment").contains(filter)) {
             filter = "time";
         }
         if (!topicCreateVOS.equals(Collections.emptyList()))
             return topicCreateVOS;
-        List<Topic> topics = type == 0 ?
-                baseMapper.TopicList(((page - 1) * 10), filter) :
-                baseMapper.TopicListByTypeAndFilter((page - 1) * 10 , type, filter);
+        Page<Topic> page = Page.of(pageNumber, 10);
+        if (type == 0) {
+            baseMapper.selectPage(page, Wrappers.<Topic>query().orderByDesc(filter));
+        } else
+            baseMapper.selectPage(page, Wrappers.<Topic>query().eq("type", type).orderByDesc(filter));
+        List<Topic> topics = page.getRecords();
         List<TopicPreviewVO> collect = Optional.ofNullable(topics)
                 .orElse(Collections.emptyList())
                 .stream()
@@ -101,11 +113,32 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
             TopicTopVO topicTopVO = new TopicTopVO();
             BeanUtils.copyProperties(t, topicTopVO);
             return topicTopVO;
-        } ).toList();
+        }).toList();
+    }
+
+    @Override
+    public TopicDetailsVO getTopic(int tid) {
+        TopicDetailsVO topicDetailsVO = new TopicDetailsVO();
+        Topic topic = baseMapper.selectById(tid);
+        BeanUtils.copyProperties(topic, topicDetailsVO);
+        TopicDetailsVO.User user = new TopicDetailsVO.User();
+        topicDetailsVO.setUser(fillUserDetailsByPrivacy(user, topic.getUid()));
+        return topicDetailsVO;
+    }
+
+    private <T> T fillUserDetailsByPrivacy(T target, int uid) {
+        AccountDetails accountDetails = accountDetailsMapper.selectById(uid);
+        AccountPrivacy accountPrivacy = accountPrivacyMapper.selectById(uid);
+        Account account = accountMapper.selectById(uid);
+        String[] ignores = accountPrivacy.hiddenFields();
+        BeanUtils.copyProperties(account, target, ignores);
+        BeanUtils.copyProperties(accountDetails, target, ignores);
+        return target;
     }
 
     private TopicPreviewVO resolveTopicPreview(Topic topic) {
         TopicPreviewVO topicPreviewVO = new TopicPreviewVO();
+        BeanUtils.copyProperties(accountMapper.selectById(topic.getUid()), topicPreviewVO);
         BeanUtils.copyProperties(topic, topicPreviewVO);
         List<String> images = new ArrayList<>();
         StringBuilder previewText = new StringBuilder();

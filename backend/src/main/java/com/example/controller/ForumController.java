@@ -4,10 +4,7 @@ import com.example.Utils.Const;
 import com.example.Utils.ControllerUtils;
 import com.example.entity.RestBean;
 import com.example.entity.vo.request.TopicCreateVO;
-import com.example.entity.vo.response.TopicPreviewVO;
-import com.example.entity.vo.response.TopicTopVO;
-import com.example.entity.vo.response.TopicTypeVO;
-import com.example.entity.vo.response.WeatherVO;
+import com.example.entity.vo.response.*;
 import com.example.service.TopicService;
 import com.example.service.WeatherService;
 import jakarta.annotation.Resource;
@@ -55,13 +52,19 @@ public class ForumController {
 
     @GetMapping("/list-topic")
     public RestBean<List<TopicPreviewVO>> listTopic(
-                                                    @RequestParam @Min(0) @Max(2000) int page,
-                                                    @RequestParam @Min(0) int type, String filter) {
+            @RequestParam @Min(0) @Max(2000) int page,
+            @RequestParam @Min(0) int type, String filter) {
         return RestBean.success(topicService.listTopicPreviewByPage(page, type, filter));
     }
 
     @GetMapping("/top-list-topic")
-    public RestBean<List<TopicTopVO>> listTopTopic(){
+    public RestBean<List<TopicTopVO>> listTopTopic() {
         return RestBean.success(topicService.listTopTopic());
+    }
+
+    @GetMapping("/topic")
+    public RestBean<TopicDetailsVO> topic(
+            @RequestParam int tid) {
+        return RestBean.success(topicService.getTopic(tid));
     }
 }
