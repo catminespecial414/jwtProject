@@ -56,6 +56,7 @@ declare module 'vue' {
     Weather: typeof import('./src/components/Weather.vue')['default']
   }
   export interface GlobalDirectives {
+    vInfiniteScroll: typeof import('element-plus/es')['ElInfiniteScroll']
     vLoading: typeof import('element-plus/es')['ElLoadingDirective']
   }
 }

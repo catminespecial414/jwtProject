@@ -18,7 +18,7 @@ import java.util.concurrent.TimeUnit;
 
 import static com.example.Utils.Const.ORDER_LIMIT;
 
-@Component
+//@Component
 @Order(value = ORDER_LIMIT)
 public class FlowLimitFilter extends HttpFilter {
     @Resource

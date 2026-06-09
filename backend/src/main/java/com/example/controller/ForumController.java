@@ -5,6 +5,7 @@ import com.example.Utils.ControllerUtils;
 import com.example.entity.RestBean;
 import com.example.entity.vo.request.TopicCreateVO;
 import com.example.entity.vo.response.TopicPreviewVO;
+import com.example.entity.vo.response.TopicTopVO;
 import com.example.entity.vo.response.TopicTypeVO;
 import com.example.entity.vo.response.WeatherVO;
 import com.example.service.TopicService;
@@ -57,5 +58,10 @@ public class ForumController {
                                                     @RequestParam @Min(0) @Max(2000) int page,
                                                     @RequestParam @Min(0) int type, String filter) {
         return RestBean.success(topicService.listTopicPreviewByPage(page, type, filter));
+    }
+
+    @GetMapping("/top-list-topic")
+    public RestBean<List<TopicTopVO>> listTopTopic(){
+        return RestBean.success(topicService.listTopTopic());
     }
 }

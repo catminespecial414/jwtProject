@@ -1,20 +1,24 @@
 <script setup lang="js">
 
-import {Clock, Link, Paperclip, Search} from "@element-plus/icons-vue";
-import {computed, reactive, ref} from "vue";
+import {Clock, Compass, Document, Edit, Link, Microphone, Paperclip, Picture} from "@element-plus/icons-vue";
+import {computed, reactive, ref, watch} from "vue";
 import bilibili from "@/assets/bilibili.png"
 import {get, post} from "@/net/index.js";
 import {ElMessage} from "element-plus";
 import {useStore} from "@/store/index.js";
-
-const type = ref('')
 
 // const types = reactive([])
 const store = useStore()
 
 const keyword = ref('')
 
-const topicList = ref(null)
+const topic = reactive({
+  topicList: [],
+  page: 1,
+  type: 0,
+  end: false,
+  top: []
+})
 
 const today = computed(() => {
   const date = new Date();
@@ -22,15 +26,47 @@ const today = computed(() => {
 });
 
 post("api/forum/type", () => {
-}, (data) => store.forum.types = data)
+}, (data) => {
+  const array = []
+  array.push({
+    label: '全部',
+    value: 'all',
+    id: 0,
+    color: 'linear-gradient(45deg, white, red, blue, gold, green, orange)'
+  })
+  data.forEach((item) => {
+    array.push(item)
+  })
+  store.forum.types = array
+})
 
 function getTopicList() {
-  get("api/forum/list-topic?page=1&type=0&filter=time", (data) => {
-    topicList.value = data
+  if(topic.end) return
+  get(`api/forum/list-topic?page=${topic.page}&type=${topic.type}&filter=time`, (data) => {
+    if(data) {
+      data.forEach((item) => {topic.topicList.push(item)})
+      topic.page++
+    }
+    if(!data || data.length < 10)
+      topic.end = true
   })
 }
 
+function onTopicCreate(){
+  editor.value = false
+  resetTopicList()
+}
+
+function resetTopicList(){
+  topic.topicList = []
+  topic.page = 1
+  topic.end = false
+  getTopicList()
+}
+
 getTopicList()
+get("api/forum/top-list-topic", (data) => { topic.top = data}, {
+})
 
 const mode = [{
   name: 'search',
@@ -49,7 +85,7 @@ const changeMode = (item) => {
 }
 
 const getTypeLabel = (value) => {
-  return store.forum.types.find(t => t.value === value)?.label
+  return store.forum.types.find(t => t.id === value)?.label
 }
 
 //天气相关
@@ -63,13 +99,13 @@ const weatherMessage = reactive({
 navigator.geolocation.getCurrentPosition(currentPosition => {
   const longitude = currentPosition.coords.longitude;
   const latitude = currentPosition.coords.latitude;
-  post("/api/forum/weather?latitude=" + latitude + "&longitude=" + longitude, (data) => {
+  post("/api/forum/weather?latitude=" + latitude + "&longitude=" + longitude, () => {
 
   }, (data) => {
     Object.assign(weatherMessage, data)
     weatherMessage.success = true;
   })
-}, (error) => {
+}, () => {
   ElMessage.warning("获取地理位置信息失败!请稍后再试")
 }, {
   timeout: 3000,
@@ -81,108 +117,126 @@ const editor = ref(false)
 
 //type相关
 
+watch(() => topic.type, () => {
+  resetTopicList()
+}, {
+  immediate: true
+})
+
 </script>
 
 <template>
   <div style="display: flex;margin: 10px auto; gap: 20px;max-width: 1000px;padding-left: 10px;padding-right: 10px;">
     <div style="flex: 1">
+
+      <!--搜索栏-->
       <LightCard class="search-bar">
-        <el-input
-            v-model="keyword"
-            :placeholder=currentMode.description
-            size="large"
-            style="flex:1"
+        <div
+            class="search-input"
             @click="currentMode.name === 'edit' ? editor = true : editor = false"
         >
-          <template #prepend>
-            <el-dropdown @command="changeMode">
-              <el-icon>
-                <component :is="currentMode.icon"/>
-              </el-icon>
+          <el-icon class="search-icon">
+            <component :is="currentMode.icon"/>
+          </el-icon>
 
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item
-                      v-for="i in mode"
-                      :key="i.name"
-                      :command="i"
-                  >
-                    {{ i.name.toUpperCase() }}
-                  </el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
-          </template>
+          <span class="placeholder">
+      {{ currentMode.description }}
+    </span>
 
-          <template #prefix>
-            <el-tag
-                v-if="type"
-                size="small"
-                closable
-                @close="type=''"
-                plain
-            >
-              {{ getTypeLabel(type) }}
-            </el-tag>
-          </template>
-        </el-input>
+          <el-tag
+              v-if="topic.type"
+              size="small"
+              closable
+              @close.stop="topic.type = 0"
+          >
+            {{ getTypeLabel(topic.type) }}
+          </el-tag>
+        </div>
 
-        <el-select
-            v-model="type"
-            style="width:80px"
-            size="large"
-        >
-          <el-option
-              :disabled="store.forum.types.length === 0"
-              v-for="item in store.forum.types"
-              :key="item.value"
-              :value="item.value"
-              :label="item.label"
-              >
-            <div>
-              <color-dot :color="item.color"/>
-              {{ item.label }}
-            </div>
-          </el-option>
-        </el-select>
+        <div class="search-toolbar">
+          <el-dropdown @command="changeMode">
+            <el-icon><Edit /></el-icon>
 
-        <el-button type="primary" size="large" plain style="width: 90px">
-          {{ currentMode.name.toUpperCase() }}
-        </el-button>
-        <!--首项话题-->
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item
+                    v-for="i in mode"
+                    :key="i.name"
+                    :command="i"
+                >
+                  {{ i.name.toUpperCase() }}
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+
+          <el-icon><Document /></el-icon>
+          <el-icon><Compass /></el-icon>
+          <el-icon><Picture /></el-icon>
+          <el-icon><Microphone /></el-icon>
+        </div>
       </LightCard>
+
+      <!--首项帖子-->
+      <light-card style="display: flex;flex-direction: column;gap: 10px;margin-top: 15px">
+        <div class="top-topic-card" v-for="item in topic.top" >
+          <el-tag type="info" size="small"> {{ getTypeLabel(item.type) }}</el-tag>
+          <div>{{item.title}}</div>
+          <div> {{ new Date(item.time).toLocaleTimeString() }}</div>
+        </div>
+      </light-card>
+      <el-divider style="margin: 10px 0 3px 0"></el-divider>
+
+      <!--帖子分类-->
+      <light-card style="display: flex;margin-top: 10px;grid-gap: 7px">
+        <div :class="`select-topic-type ${topic.type === item.id ? 'active' : ''}`"
+             v-for="item in store.forum.types"
+             :key="item.id"
+             @click="topic.type = item.id">
+          <color-dot :color="item.color"/>
+          <span style="">{{ item.label }}</span>
+        </div>
+      </light-card>
+
       <div style="margin-top: 10px;display: flex;flex-direction: column;gap: 10px">
-        <light-card class="topic-card" v-for="item in 1"></light-card>
 
         <!--一般话题-->
-        <LightCard class="topic-card" v-for="item in topicList">
-          <div style="display: flex; margin: 10px 0 0 0">
-            <div>
-              <el-avatar :size="30" :src="store.avatarUserUrl(item.avatar)"/>
-            </div>
-            <div style="margin-left: 7px;transform: translateY(1px)">
-              <div style="font-size: 13px;font-weight: bold">{{item.username}}</div>
-              <div style="font-size: 12px;color: grey">
-                <el-icon><Clock/></el-icon>
-                <div style="margin-left: 2px;display: inline-block;transform: translateY(-2px)">
-                  {{new Date(item.time).toLocaleString()}}
-                </div>
+        <transition name="el-fade-in" mode="out-in">
+          <div v-if="topic.topicList?.length">
+            <div v-infinite-scroll="getTopicList">
+              <div style="display: flex; margin: 10px 0 0 0;flex-direction: column; gap: 10px">
+                <LightCard class="topic-card" v-for="item in topic.topicList">
+                  <div class="topic-header" >
+                    <el-avatar :size="30" :src="store.avatarUserUrl(item.avatar)"/>
+                    <div style="margin-left: 7px;transform: translateY(1px)">
+                      <div style="font-size: 13px;font-weight: bold">{{ item.username }}</div>
+                      <div style="font-size: 12px;color: grey">
+                        <el-icon>
+                          <Clock/>
+                        </el-icon>
+                        <div style="margin-left: 2px;display: inline-block;transform: translateY(-2px)">
+                          {{ new Date(item.time).toLocaleString() }}
+                        </div>
+                      </div>
+                    </div>
+                    <div style="display: flex;margin-top: 5px">
+                      <div class="topic-type" :style="{color: store.parseIdToTypeColor(item.type) + 'AA',
+             borderColor: store.parseIdToTypeColor(item.type) + 'FF ',
+             backgroundColor: store.parseIdToTypeColor(item.type) + '11',}">
+                        {{ store.parseIdToType(item.type) }}
+                      </div>
+                      <span style="font-weight: bold;font-size: 15px; margin-left: 5px">{{ item.title }}</span>
+                    </div>
+                  </div>
+                  <div class="topic-content">{{ item.topicDescription }}</div>
+                  <div style="display: grid;grid-template-columns: repeat(3, 1fr);grid-gap: 10px;">
+                    <el-image class="topic-image" v-for="img in item.images" :src="img" fit="cover"/>
+                  </div>
+                </LightCard>
               </div>
             </div>
           </div>
-          <div style="display: flex;margin-top: 5px">
-            <div class="topic-type" :style="{color: store.parseIdToTypeColor(item.type) + 'AA',
-             borderColor: store.parseIdToTypeColor(item.type) + 'FF ',
-             backgroundColor: store.parseIdToTypeColor(item.type) + '11',}">
-              {{ store.parseIdToType(item.type) }}
-            </div>
-            <span style="font-weight: bold;font-size: 15px; margin-left: 5px">{{ item.title }}</span>
-          </div>
-          <div class="topic-content">{{ item.topicDescription }}</div>
-          <div style="display: grid;grid-template-columns: repeat(3, 1fr);grid-gap: 10px;">
-            <el-image class="topic-image" v-for="img in item.images" :src="img" fit="cover"/>
-          </div>
-        </LightCard>
+        </transition>
       </div>
     </div>
     <div style="width: 280px">
@@ -251,7 +305,8 @@ const editor = ref(false)
 
     </div>
     <div>
-      <topic-editor :show="editor" :types="store.forum.types" @close="editor = false" @sucess="editor = false; getTopicList()"/>
+      <topic-editor :show="editor" :types="store.forum.types" @close="editor = false"
+                    @sucess="onTopicCreate"/>
     </div>
   </div>
 </template>
@@ -271,27 +326,80 @@ const editor = ref(false)
 }
 
 .search-bar {
-  display: flex;
-  gap: 12px;
-  padding: 15px;
-  align-items: center;
+  padding: 14px;
+  border-radius: 18px;
+  transition: all .25s ease;
 
   &:hover {
-    cursor: pointer;
+    transform: translateY(-2px);
   }
 }
 
-.search-bar .el-input {
-  flex: 1;
+.search-input {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  font-size: 15px;
+
+  color: var(--el-text-color-secondary);
+
+  cursor: pointer;
+
+  .search-icon {
+    font-size: 18px;
+    opacity: .8;
+  }
+
+  .placeholder {
+    flex: 1;
+    opacity: .8;
+  }
 }
 
+.search-toolbar {
+  margin-top: 10px;
+
+  display: flex;
+  align-items: center;
+  gap: 18px;
+
+  color: var(--el-text-color-secondary);
+
+  .el-icon {
+    font-size: 18px;
+    cursor: pointer;
+    transition: all .2s;
+
+    &:hover {
+      color: var(--el-color-primary);
+      transform: translateY(-1px);
+    }
+  }
+}
+.top-topic-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  div:nth-child(2) {
+    flex: 1;
+    font-weight: 600;
+  }
+
+  div:last-child {
+    color: gray;
+    font-size: 13px;
+  }
+}
 .topic-card {
-  padding: 10px;
-  transition: all .2s ease;
+  padding: 16px;
+  border-radius: 10px;
 
   &:hover {
-    transform: translateY(-2px) scale(1.015);
-    cursor: pointer;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,0,0,.08);
   }
 
   .topic-content {
@@ -300,10 +408,13 @@ const editor = ref(false)
     margin: 5px 0;
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
+    //-webkit-line-clamp: 3;
     overflow: hidden;
     text-overflow: ellipsis;
   }
+}
+.topic-header {
+
 }
 
 .topic-type {
@@ -314,9 +425,42 @@ const editor = ref(false)
   font-size: 10px;
 }
 
-.topic-image{
+.topic-image {
   border-radius: 5px;
   max-height: 80px;
   overflow: hidden;
+}
+
+.select-topic-type {
+  margin: 5px 0;
+  background-color: #f5f5f5;
+  padding: 2px 7px;
+  font-size: 14px;
+  border-radius: 3px;
+  box-sizing: border-box;
+  transition: background-color .3s;
+
+  &.active {
+    border: 1px #ead4c4 solid;
+  }
+
+  &:hover {
+    background-color: #dadada;
+    cursor: pointer;
+  }
+}
+
+.dark {
+  .select-topic-type {
+    background-color: #282828;
+  }
+
+  &.active {
+    border: solid 1px #64594b;
+  }
+
+  &:hover {
+    background-color: #5e5e5e;
+  }
 }
 </style>

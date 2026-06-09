@@ -3,6 +3,7 @@ package com.example.service.impl;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.Utils.CacheUtils;
 import com.example.Utils.Const;
@@ -11,6 +12,7 @@ import com.example.entity.dto.Topic;
 import com.example.entity.dto.TopicType;
 import com.example.entity.vo.request.TopicCreateVO;
 import com.example.entity.vo.response.TopicPreviewVO;
+import com.example.entity.vo.response.TopicTopVO;
 import com.example.mapper.TopicMapper;
 import com.example.mapper.TopicTypeMapper;
 import com.example.service.TopicService;
@@ -80,7 +82,7 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
             return topicCreateVOS;
         List<Topic> topics = type == 0 ?
                 baseMapper.TopicList(((page - 1) * 10), filter) :
-                baseMapper.TopicListByTypeAndFilter(0, 0, filter);
+                baseMapper.TopicListByTypeAndFilter((page - 1) * 10 , type, filter);
         List<TopicPreviewVO> collect = Optional.ofNullable(topics)
                 .orElse(Collections.emptyList())
                 .stream()
@@ -88,6 +90,18 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
                 .collect(Collectors.toList());
         cacheUtils.saveToCache(key, collect, 50);
         return collect;
+    }
+
+    @Override
+    public List<TopicTopVO> listTopTopic() {
+        List<Topic> topics = baseMapper.selectList(Wrappers.<Topic>query()
+                .select("type", "title", "time")
+                .eq("top", 1));
+        return topics.stream().map(t -> {
+            TopicTopVO topicTopVO = new TopicTopVO();
+            BeanUtils.copyProperties(t, topicTopVO);
+            return topicTopVO;
+        } ).toList();
     }
 
     private TopicPreviewVO resolveTopicPreview(Topic topic) {
