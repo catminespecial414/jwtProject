@@ -17,6 +17,7 @@
     "pinia": "^3.0.4",
     "pixi-live2d-display": "^0.4.0",
     "pixi.js": "^8.18.1",
+    "quill-delta-to-html": "^0.12.1",
     "quill-image-resize-vue": "^1.0.4",
     "quill-image-super-solution-module": "^2.0.1",
     "qweather-icons": "^1.8.0",

@@ -1,16 +1,342 @@
-
 <script setup>
-import { useRoute } from "vue-router";
-import { get } from "@/net/index.js";
+import {useRoute} from "vue-router";
+import {get} from "@/net/index.js";
+import {useStore} from "@/store/index.js";
+import {Aim, ChatDotRound, Collection, Female, Male, Plus, Refresh} from "@element-plus/icons-vue";
+import {computed, onMounted, onUnmounted, reactive, ref} from "vue";
+import {QuillDeltaToHtmlConverter} from 'quill-delta-to-html'
+
+const store = useStore();
 
 const route = useRoute();
 const tid = route.params.tid;
 
+const topic = reactive({
+  data: null,
+  comments: []
+})
+
 get('api/forum/topic?tid=' + tid, (data) => {
-  console.log(data)
+  store.articles = data
+  topic.data = data;
+  console.log(topic.data);
+})
+
+const content = computed(() => {
+  const ops = JSON.parse(topic.data.content).ops
+  const converter = new QuillDeltaToHtmlConverter(ops, {inlineStyles: true})
+  return converter.convert()
+})
+
+//滚动监听
+const isSticky = ref(false)
+
+const handleScroll = () => {
+  isSticky.value = window.scrollY > 10
+}
+
+onMounted(() => {
+  window.addEventListener('scroll', handleScroll)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll)
 })
 </script>
 <template>
+  <div style="display: flex;margin: 10px auto; gap: 10px;max-width: 1000px;padding: 0 10px" v-if="topic.data">
+    <div class="content-left">
+      <light-card class="topic-header" :class="{ sticky: isSticky }">
+        <h1 class="title">{{ store.articles.title }}</h1>
+        <div style="display: flex; align-items: center;">
+          <div class="tags" style="margin-top: 10px; display: flex; align-items: center;">
+            <el-icon>
+              <Collection/>
+            </el-icon>
+            <span style="margin-left: 4px;">收录于 ></span>
+          </div>
+          <topic-tag
+              :type="topic.data.type"
+              style="margin-left: 8px;margin-top: 10px"
+          />
+        </div>
+        <div class="likes">
+          5人赞同了该文章
+        </div>
+      </light-card>
+
+      <light-card class="topic-content">
+        <div v-html="content"></div>
+      </light-card>
+
+      <light-card class="component">
+
+      </light-card>
+
+      <light-card class="rewards"></light-card>
+      <div class="editor-details"></div>
+
+      <light-card class="comments"></light-card>
+    </div>
+    <div class="content-right">
+      <div style="position: sticky;top: 10px">
+        <light-card class="author-card">
+          <div style="padding: 5px;font-size: 20px;font-weight: bold">About author</div>
+          <el-divider style="margin-bottom: 10px;margin-top: 5px;"/>
+          <div class="authorCard-user">
+            <el-popover
+                :title="`Author: ${topic.data.user.username}`"
+                width="200"
+            >
+              <template #default>
+                <div v-if="topic.data.user.description">
+                  简介：{{ topic.data.user.description }}
+                </div>
+
+                <div v-if="topic.data.user.email">
+                  邮箱：{{ topic.data.user.email }}
+                </div>
+
+                <div v-if="topic.data.user.phone">
+                  电话：{{ topic.data.user.phone }}
+                </div>
+
+                <div v-if="topic.data.user.qq">
+                  QQ：{{ topic.data.user.qq }}
+                </div>
+
+                <div v-if="topic.data.user.wx">
+                  微信：{{ topic.data.user.wx }}
+                </div>
+
+                <div v-if="topic.data.user.sex !== null">
+                  性别：{{ topic.data.user.sex === 1 ? '男' : '女' }}
+                </div>
+              </template>
+              <template #reference>
+                <el-avatar style="margin-right: 10px;margin-top: 5px" :src="store.avatarUrl"/>
+              </template>
+            </el-popover>
+            <div style="flex: 1;overflow: hidden">
+              <div style="font-size: 15px;font-weight: bold;line-height: normal">
+                作者名
+                <span style="color: hotpink" v-if="topic.data.user.sex === 1">
+                <el-icon><Female/></el-icon>
+              </span>
+                <span style="color: dodgerblue" v-if="topic.data.user.sex === 0">
+                <el-icon><Male/></el-icon>
+              </span>
+              </div>
+              <div style="font-size: 14px;line-height: 20px;color: grey;text-overflow: ellipsis">
+                {{ topic.data.user.description }}
+              </div>
+            </div>
+          </div>
+          <el-divider style="margin: 10px 0"/>
+          <div class="authorCard-counts">
+            <div class="NumberBoard">
+              <el-link class="NumberBoard-item">
+                <div style="line-height: 1.6;text-align: center;">
+                  <div style="font-size: 14px;">replay</div>
+                  <strong style="font-size: 18px;">1</strong>
+                </div>
+              </el-link>
+              <el-link class="NumberBoard-item">
+                <div style="line-height: 1.6;text-align: center;">
+                  <div style="font-size: 14px;">replay</div>
+                  <strong style="font-size: 18px;">1</strong>
+                </div>
+              </el-link>
+              <el-link class="NumberBoard-item">
+                <div style="line-height: 1.6;text-align: center;">
+                  <div style="font-size: 14px;">replay</div>
+                  <strong style="font-size: 18px;">1</strong>
+                </div>
+              </el-link>
+            </div>
+            <div style="display: flex;justify-content: space-between;padding: 0 10px;margin: 10px 0">
+              <el-button style="width: 120px;display: flex" color="#1772f6">
+                <el-icon style="margin-right: 10px">
+                  <Plus/>
+                </el-icon>
+                关注
+              </el-button>
+              <el-button style="width: 120px" plain>
+                <el-icon style="margin-right: 10px">
+                  <ChatDotRound/>
+                </el-icon>
+                发私信
+              </el-button>
+            </div>
+          </div>
+        </light-card>
+        <light-card class="hot-search-card">
+          <div class="HotSearchCard-header">
+            <div>
+              <el-icon style="margin-right: 5px">
+                <Aim/>
+              </el-icon>
+              最新热点
+            </div>
+            <div style="cursor:pointer;">
+              <el-icon style="margin-right: 5px">
+                <Refresh/>
+              </el-icon>
+              换一换
+            </div>
+          </div>
+          <div class="HotSearchCard-list">
+            <div class="HotSearchCard-listItem" v-for="i in 10">
+              <div>
+                <color-dot color="#1772f6"/>
+                热点新闻100
+              </div>
+              <el-tag type="danger" style="height: 20px;width: 5px">热</el-tag>
+            </div>
+          </div>
+        </light-card>
+      </div>
+    </div>
+  </div>
 
 </template>
-<style scoped></style>
+<style scoped lang="less">
+.content-left {
+  max-width: 600px;
+  flex: 1;
+  gap: 10px;
+  flex-direction: column;
+  display: flex;
+
+  .topic-header {
+
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+
+    .extra {
+      opacity: 1;
+      max-height: 100px;
+      transition: all .3s;
+    }
+
+    &.sticky {
+      .extra {
+        opacity: 0;
+        max-height: 0;
+        overflow: hidden;
+        margin: 0;
+      }
+    }
+
+    .title {
+      word-wrap: break-word;
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.22;
+      margin-bottom: 0;
+      margin-top: 8px;
+    }
+
+    .tags {
+      background-color: #1772f6AA;
+      flex-wrap: wrap;
+      padding: 3px 0 3px 10px;
+      border-radius: 25px;
+      width: 90px;
+      border: 1px solid #ddd;
+      font-size: 10px;
+      font-weight: bold;
+    }
+
+    .likes {
+      box-sizing: border-box;
+      margin: 10px 0;
+      min-width: 0;
+      font-size: 12px;
+      font-weight: normal;
+      color: rgb(132, 145, 165);
+      display: -webkit-box;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+    }
+
+  }
+
+  .topic-content {
+    overflow: visible;
+    padding: 10px 20px;
+    font-size: 15px;
+    line-height: 22px;
+    opacity: 0.8;
+
+    :deep(img) {
+      max-width: calc(100% - 80px);
+    }
+  }
+}
+
+.content-right {
+  width: 280px;
+
+  .author-card {
+
+    .authorCard-user {
+      display: flex;
+      padding: 0 10px;
+      position: relative;
+    }
+
+    .authorCard-counts {
+      font-size: 14px;
+      text-align: center;
+
+      .NumberBoard {
+        display: -webkit-box;
+        display: -ms-flexbox;
+        display: flex;
+      }
+
+      .NumberBoard-item {
+        -webkit-box-flex: 1;
+        -ms-flex: 1 1;
+        flex: 1 1;
+      }
+
+    }
+  }
+
+  .hot-search-card {
+    margin-top: 10px;
+
+    .HotSearchCard-header {
+      font-size: 10px;
+      color: grey;
+      padding: 8px 8px 0;
+      justify-content: space-between;
+      display: flex;
+      align-items: center;
+    }
+
+    .HotSearchCard-list {
+      padding: 5px 7px;
+    }
+
+    .HotSearchCard-listItem {
+      justify-content: space-between;
+      -webkit-box-align: center;
+      -ms-flex-align: center;
+      align-items: center;
+      cursor: pointer;
+      display: -webkit-box;
+      display: -ms-flexbox;
+      display: flex;
+      margin: 7px 0;
+      overflow: hidden;
+      -webkit-transition: opacity .2s ease;
+      transition: opacity .2s ease;
+    }
+  }
+}
+</style>

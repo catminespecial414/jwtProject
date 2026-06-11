@@ -14,6 +14,13 @@ export const useStore = defineStore('general', {
         },
         forum: {
             types: []
+        },
+        articles: {
+            title: '',
+            content: '',
+            user: {},
+            type: 0,
+            time: ''
         }
     }),
 

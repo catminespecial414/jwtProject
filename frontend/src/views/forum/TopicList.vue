@@ -5,10 +5,9 @@ import {computed, reactive, ref, watch} from "vue";
 import bilibili from "@/assets/bilibili.png"
 import {get, post} from "@/net/index.js";
 import {ElMessage} from "element-plus";
-import {useStore} from "@/store/index.js";
 import router from "@/router/index.js";
+import {useStore} from "@/store/index.js";
 
-// const types = reactive([])
 const store = useStore()
 
 const keyword = ref('')
@@ -26,20 +25,6 @@ const today = computed(() => {
   return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()}`
 });
 
-post("api/forum/type", () => {
-}, (data) => {
-  const array = []
-  array.push({
-    label: '全部',
-    value: 'all',
-    id: 0,
-    color: 'linear-gradient(45deg, white, red, blue, gold, green, orange)'
-  })
-  data.forEach((item) => {
-    array.push(item)
-  })
-  store.forum.types = array
-})
 
 function getTopicList() {
   if(topic.end) return
@@ -180,7 +165,7 @@ watch(() => topic.type, () => {
 
       <!--首项帖子-->
       <light-card style="display: flex;flex-direction: column;gap: 10px;margin-top: 10px;padding: 10px 10px">
-        <div class="top-topic-card" v-for="item in topic.top" >
+        <div class="top-topic-card" v-for="item in topic.top" @click="console.log(item); router.push('/index/topic-detail/' + item.id)">
           <el-tag type="info" size="small"> {{ getTypeLabel(item.type) }}</el-tag>
           <div>{{item.title}}</div>
           <div> {{ new Date(item.time).toLocaleTimeString() }}</div>
@@ -220,11 +205,7 @@ watch(() => topic.type, () => {
                       </div>
                     </div>
                     <div style="display: flex;margin-top: 5px">
-                      <div class="topic-type" :style="{color: store.parseIdToTypeColor(item.type) + 'AA',
-             borderColor: store.parseIdToTypeColor(item.type) + 'FF ',
-             backgroundColor: store.parseIdToTypeColor(item.type) + '11',}">
-                        {{ store.parseIdToType(item.type) }}
-                      </div>
+                      <TopicTag :type="item.type"/>
                       <span style="font-weight: bold;font-size: 15px; margin-left: 5px">{{ item.title }}</span>
                     </div>
                   </div>
@@ -415,14 +396,6 @@ watch(() => topic.type, () => {
 }
 .topic-header {
 
-}
-
-.topic-type {
-  padding: 0 10px;
-  display: inline-block;
-  border-radius: 10px;
-  border: 0.5px solid grey;
-  font-size: 10px;
 }
 
 .topic-image {

@@ -33,13 +33,20 @@ const router = createRouter({
             children: [
                 {
                     path: '',
-                    name: 'topic-list',
-                    component: () => import('@/views/forum/TopicList.vue')
-                },
-                {
-                  path: 'topic-detail/:tid',
-                  name: 'topic-detail',
-                  component: () => import('@/views/forum/TopicDetails.vue')
+                    name: 'topic',
+                    component: () => import('@/views/forum/Forum.vue'),
+                    children: [
+                        {
+                            path: '',
+                            name: 'topic-list',
+                            component: () => import('@/views/forum/TopicList.vue')
+                        },
+                        {
+                            path: 'topic-detail/:tid',
+                            name: 'topic-detail',
+                            component: () => import('@/views/forum/TopicDetails.vue')
+                        },
+                    ]
                 },
                 {
                     path: 'user-settings',
@@ -63,11 +70,11 @@ const router = createRouter({
 
 router.beforeEach((to, from) => {
     const isAuthenticated = unauthorized()
-    if(to.name.startsWith('welcome') && !isAuthenticated){
+    if (to.name.startsWith('welcome') && !isAuthenticated) {
         return 'index'
-    }else if(to.fullPath.startsWith('/index') && isAuthenticated){
+    } else if (to.fullPath.startsWith('/index') && isAuthenticated) {
         return '/'
-    }else {
+    } else {
         return true
     }
 })

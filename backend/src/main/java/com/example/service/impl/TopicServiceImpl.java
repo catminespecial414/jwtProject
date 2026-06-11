@@ -107,7 +107,7 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
     @Override
     public List<TopicTopVO> listTopTopic() {
         List<Topic> topics = baseMapper.selectList(Wrappers.<Topic>query()
-                .select("type", "title", "time")
+                .select("type", "title", "time", "id")
                 .eq("top", 1));
         return topics.stream().map(t -> {
             TopicTopVO topicTopVO = new TopicTopVO();

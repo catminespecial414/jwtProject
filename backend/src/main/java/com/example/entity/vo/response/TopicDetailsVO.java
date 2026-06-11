@@ -22,6 +22,6 @@ public class TopicDetailsVO {
         String wx;
         String qq;
         String description;
-        boolean sex;
+        Integer sex;
     }
 }
