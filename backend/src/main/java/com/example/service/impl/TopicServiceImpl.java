@@ -19,9 +19,13 @@ import com.example.service.TopicService;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.beans.BeanUtils;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Service
@@ -45,6 +49,9 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
 
     @Resource
     AccountDetailsMapper accountDetailsMapper;
+
+    @Resource
+    StringRedisTemplate template;
 
     @PostConstruct
     private void initTypes() {
@@ -124,6 +131,57 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         TopicDetailsVO.User user = new TopicDetailsVO.User();
         topicDetailsVO.setUser(fillUserDetailsByPrivacy(user, topic.getUid()));
         return topicDetailsVO;
+    }
+
+    @Override
+    public void interact(Interact interact) {
+        String type = interact.getType();
+        Boolean state = interact.getState();
+        synchronized (type.intern()) {
+            template.opsForHash().put(type, interact.toKey(), state.toString());
+            saveInteractSchedule(type);
+        }
+    }
+
+    private final Map<String, Boolean> state = new HashMap<>();
+    ScheduledExecutorService service = Executors.newScheduledThreadPool(2);
+
+    //3秒存一次
+    private void saveInteractSchedule(String type) {
+        if (!state.getOrDefault(type, false)) {
+            state.put(type, true);
+            service.schedule(() -> {
+                this.saveInteract(type);
+                state.put(type, false);
+            }, 3, TimeUnit.SECONDS);
+        }
+    }
+
+    private void saveInteract(String type) {
+
+        synchronized (type.intern()) {
+            List<Interact> check = new ArrayList<>();
+            List<Interact> uncheck = new ArrayList<>();
+            template.opsForHash().entries(type).forEach((key, value) -> {
+                boolean checked = Boolean.parseBoolean(value.toString());
+                if (checked) {
+                    check.add(
+                            Interact.parseRedisToInteract(
+                                    key.toString(), type, true));
+                } else {
+                    uncheck.add(
+                            Interact.parseRedisToInteract(
+                                    key.toString(), type, false));
+                }
+            });
+            if (!check.isEmpty()) {
+                baseMapper.addInteract(check);
+            }
+            if (!uncheck.isEmpty()) {
+                baseMapper.deleteInteract(uncheck);
+            }
+            template.delete(type);
+        }
     }
 
     private <T> T fillUserDetailsByPrivacy(T target, int uid) {

@@ -1,28 +1,35 @@
 package com.example.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.example.entity.dto.Interact;
 import com.example.entity.dto.Topic;
+import org.apache.ibatis.annotations.Delete;
+import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
 @Mapper
 public interface TopicMapper extends BaseMapper<Topic> {
-//    @Select("""
-//                select * from db_topic
-//                    left join account on db_topic.uid = account.id
-//                     where type= #{type}
-//                         order by db_topic.${filter} desc
-//                         limit #{start} , 10
-//            """)
-//    List<Topic> TopicListByTypeAndFilter(int start, int type ,String filter);
-//
-//    @Select("""
-//                select * from db_topic
-//                    left join account on db_topic.uid = account.id
-//                         order by db_topic.${filter} desc
-//                         limit #{start} , 10
-//            """)
-//    List<Topic> TopicList(int start, String filter);
+
+    @Insert("""
+                <script>
+                insert ignore into db_topic_interact values 
+                <foreach collection = "interacts" item="item" seperator = ",">
+                 (#{item.tid}, #{item.uid},  #{item.state}, #{item.type}, #{item.time})
+                 </foreach>
+               </script> 
+            """)
+    void addInteract(List<Interact> interacts);
+
+    @Delete("""
+                <script>
+                delete from db_topic_interact where 
+                <foreach collection = "interacts" item="item" sperator = " or ">
+                 (tid = #{item.tid} and uid = #{item.uid} and type = #{item.type})
+                 </foreach>
+               </script> 
+            """)
+    void deleteInteract(List<Interact> interacts);
+
 }

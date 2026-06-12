@@ -1,0 +1,106 @@
+<script setup>
+import {
+  CaretBottom,
+  ChatDotRound,
+  Star,
+  Share,
+} from '@element-plus/icons-vue'
+
+const props = defineProps({
+  interact: Object
+})
+
+const emit = defineEmits(['interact'])
+
+function handleCollect() {
+  emit('interact', 'collect', '收藏')
+}
+
+function handleLike() {
+  emit('interact', 'like', '点赞')
+}
+
+function handleFavourite(){
+  emit('interact', 'favourite', '喜欢')
+}
+</script>
+
+<template>
+  <div class="interact-bar">
+
+    <!-- 赞同 -->
+    <div class="vote-group">
+      <el-button type="primary" class="vote-btn" :plain="props.interact.favourite.active" @click="handleFavourite">
+        ▲ 赞同 {{ props.interact.favourite.count }}
+      </el-button>
+
+      <el-button type="primary" class="vote-arrow">
+        <el-icon>
+          <CaretBottom/>
+        </el-icon>
+      </el-button>
+    </div>
+
+    <!-- 评论 -->
+    <el-button text class="action-btn">
+      <el-icon><ChatDotRound/></el-icon>
+      <span>149 条评论</span>
+    </el-button>
+
+    <!-- 收藏 -->
+    <el-button text class="action-btn" :plain="props.interact.collect.active" @click="handleCollect">
+      <el-icon><Star/></el-icon>
+      <span>{{ props.interact.collect.count }}</span>
+    </el-button>
+
+    <!-- 喜欢 -->
+    <el-button text class="action-btn" :plain="props.interact.like.active" @click="handleLike">
+      ❤
+      <span>{{props.interact.like.count}}</span>
+    </el-button>
+
+    <!-- 分享 -->
+    <el-button text class="action-btn">
+      <el-icon><Share/></el-icon>
+      <span>分享</span>
+    </el-button>
+  </div>
+</template>
+
+<style scoped lang="less">
+.interact-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vote-group {
+  display: flex;
+  align-items: center;
+}
+
+.vote-btn {
+  border-radius: 6px 0 0 6px;
+}
+
+.vote-arrow {
+  width: 40px;
+  border-radius: 0 6px 6px 0;
+  margin-left: 1px;
+}
+
+.action-btn {
+  color: #8590a6;
+  font-size: 15px;
+  padding: 8px 10px;
+
+  :deep(.el-icon) {
+    margin-right: 5px;
+  }
+
+  &:hover {
+    color: #1772f6;
+  }
+}
+</style>

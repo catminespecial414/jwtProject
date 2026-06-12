@@ -3,6 +3,7 @@ package com.example.controller;
 import com.example.Utils.Const;
 import com.example.Utils.ControllerUtils;
 import com.example.entity.RestBean;
+import com.example.entity.dto.Interact;
 import com.example.entity.vo.request.TopicCreateVO;
 import com.example.entity.vo.response.*;
 import com.example.service.TopicService;
@@ -11,8 +12,10 @@ import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Date;
 import java.util.List;
 
 @RestController
@@ -66,5 +69,20 @@ public class ForumController {
     public RestBean<TopicDetailsVO> topic(
             @RequestParam int tid) {
         return RestBean.success(topicService.getTopic(tid));
+    }
+
+    @GetMapping("/interact")
+    public RestBean<Void> interact(@RequestParam int tid,
+                                   @RequestParam @Pattern(regexp = "(like|collect)") String type,
+                                   @RequestParam Boolean state,
+                                   @RequestAttribute(Const.ATTR_USER_ID) int id) {
+        topicService.interact(Interact.builder()
+                .uid(id)
+                .tid(tid)
+                .time(new Date())
+                .type(type)
+                .state(state)
+                .build());
+        return RestBean.success();
     }
 }

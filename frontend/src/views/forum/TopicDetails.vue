@@ -16,6 +16,47 @@ const topic = reactive({
   comments: []
 })
 
+const interactList = reactive({
+  like: {
+    name: 'like',
+    active: false,
+    count: 0
+  },
+  collect: {
+    name: 'collect',
+    active: false,
+    count: 0
+  },
+  favourite: {
+    name: 'favourite',
+    active: false,
+    count: 0
+  },
+  commentCount: 0
+})
+
+function interact(type, message) {
+  const item = interactList[type]
+  const state = !item.active
+  get(
+      `api/forum/interact?tid=${tid}&type=${item.name}&state=${state}`,
+      () => {
+        item.active = !item.active
+        if (state) {
+          ElMessage.success(`已${message}`)
+        } else {
+          ElMessage.success(`已取消${message}`)
+        }
+      },
+      () => {
+        ElMessage.warning('操作失败')
+      }
+  )
+}
+
+//开始先获取一下点赞信息:
+//TODO:
+
 get('api/forum/topic?tid=' + tid, (data) => {
   store.articles = data
   topic.data = data;
@@ -70,7 +111,10 @@ onUnmounted(() => {
       </light-card>
 
       <light-card class="component">
-
+        <InteractButton
+            :interact="interactList"
+            @interact="interact"
+        />
       </light-card>
 
       <light-card class="rewards"></light-card>
@@ -274,6 +318,10 @@ onUnmounted(() => {
     :deep(img) {
       max-width: calc(100% - 80px);
     }
+  }
+
+  .component {
+    padding: 6px;
   }
 }
 

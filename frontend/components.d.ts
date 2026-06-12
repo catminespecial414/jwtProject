@@ -48,6 +48,7 @@ declare module 'vue' {
     ElSubMenu: typeof import('element-plus/es')['ElSubMenu']
     ElTag: typeof import('element-plus/es')['ElTag']
     ElUpload: typeof import('element-plus/es')['ElUpload']
+    InteractButton: typeof import('./src/components/InteractButton.vue')['default']
     LightCard: typeof import('./src/components/LightCard.vue')['default']
     MarkdownEditor: typeof import('./src/components/MarkdownEditor.vue')['default']
     MarkdownEditors: typeof import('./src/components/MarkdownEditors.vue')['default']

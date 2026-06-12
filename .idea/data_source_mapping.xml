@@ -3,6 +3,7 @@
   <component name="DataSourcePerFileMappings">
     <file url="file://$APPLICATION_CONFIG_DIR$/consoles/db/119ec959-8713-4c36-be2f-864097cc1b04/console.sql" value="119ec959-8713-4c36-be2f-864097cc1b04" />
     <file url="file://$APPLICATION_CONFIG_DIR$/consoles/db/4b827bd9-6bbf-4921-859b-69cfe6c1b501/console.sql" value="4b827bd9-6bbf-4921-859b-69cfe6c1b501" />
+    <file url="file://$APPLICATION_CONFIG_DIR$/consoles/db/4b827bd9-6bbf-4921-859b-69cfe6c1b501/console_1.sql" value="4b827bd9-6bbf-4921-859b-69cfe6c1b501" />
     <file url="file://$PROJECT_DIR$/backend/src/main/java/com/example/mapper/TopicMapper.java" value="4b827bd9-6bbf-4921-859b-69cfe6c1b501" />
   </component>
 </project>

@@ -50,7 +50,6 @@ function resetTopicList(){
   getTopicList()
 }
 
-getTopicList()
 get("api/forum/top-list-topic", (data) => { topic.top = data}, {
 })
 
