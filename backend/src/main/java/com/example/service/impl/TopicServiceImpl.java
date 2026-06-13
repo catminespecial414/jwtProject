@@ -130,6 +130,11 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         BeanUtils.copyProperties(topic, topicDetailsVO);
         TopicDetailsVO.User user = new TopicDetailsVO.User();
         topicDetailsVO.setUser(fillUserDetailsByPrivacy(user, topic.getUid()));
+        TopicDetailsVO.Interact interact = new TopicDetailsVO.Interact(
+                hasInteract(tid, user.getId(), "like"),
+                hasInteract(tid, user.getId(), "collect")
+        );
+        topicDetailsVO.setInteract(interact);
         return topicDetailsVO;
     }
 
@@ -184,6 +189,14 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         }
     }
 
+    private boolean hasInteract(int tid, int uid, String type){
+        String key = uid+":"+tid;
+        if(template.hasKey(key)){
+            return Boolean.parseBoolean(template.opsForHash().entries(type).get(key).toString());
+        }
+        return baseMapper.userInteractCount(tid, uid) != 0;
+    }
+
     private <T> T fillUserDetailsByPrivacy(T target, int uid) {
         AccountDetails accountDetails = accountDetailsMapper.selectById(uid);
         AccountPrivacy accountPrivacy = accountPrivacyMapper.selectById(uid);
@@ -201,6 +214,8 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         List<String> images = new ArrayList<>();
         StringBuilder previewText = new StringBuilder();
         JSONArray ops = JSON.parseObject(topic.getContent()).getJSONArray("ops");
+        topicPreviewVO.setLike(baseMapper.interactCount(topic.getId(), "like"));
+        topicPreviewVO.setCollect(baseMapper.interactCount(topic.getId(), "collect"));
         for (Object o : ops) {
             Object insert = JSONObject.from(o).get("insert");
             if (insert instanceof String text) {

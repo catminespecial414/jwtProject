@@ -3,9 +3,7 @@ package com.example.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.example.entity.dto.Interact;
 import com.example.entity.dto.Topic;
-import org.apache.ibatis.annotations.Delete;
-import org.apache.ibatis.annotations.Insert;
-import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.*;
 
 import java.util.List;
 
@@ -31,5 +29,11 @@ public interface TopicMapper extends BaseMapper<Topic> {
                </script> 
             """)
     void deleteInteract(List<Interact> interacts);
+
+    @Select("select count(*) from db_topic_interact where tid = ${tid} and type = #{type}")
+    int interactCount(@Param("tid") int tid, @Param("type") String type);
+
+    @Select("select count(*) from db_topic_interact where tid = ${tid} and uid = ${uid};")
+    int userInteractCount(@Param("tid") int tid, @Param("uid") int uid);
 
 }

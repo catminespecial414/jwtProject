@@ -10,7 +10,7 @@ const props = defineProps({
   interact: Object
 })
 
-const emit = defineEmits(['interact'])
+const emit = defineEmits(['interact'], ['hidden'])
 
 function handleCollect() {
   emit('interact', 'collect', '收藏')
@@ -48,19 +48,19 @@ function handleFavourite(){
     </el-button>
 
     <!-- 收藏 -->
-    <el-button text class="action-btn" :plain="props.interact.collect.active" @click="handleCollect">
+    <el-button text class="action-btn" @click="handleCollect" :color="props.interact.collect.active? '#f7b500' : '#909399'">
       <el-icon><Star/></el-icon>
       <span>{{ props.interact.collect.count }}</span>
     </el-button>
 
     <!-- 喜欢 -->
-    <el-button text class="action-btn" :plain="props.interact.like.active" @click="handleLike">
+    <el-button text class="action-btn" @click="handleLike" :color="props.interact.like.active? '#ff6b6b' : '#909399' " >
       ❤
       <span>{{props.interact.like.count}}</span>
     </el-button>
 
     <!-- 分享 -->
-    <el-button text class="action-btn">
+    <el-button text class="action-btn" >
       <el-icon><Share/></el-icon>
       <span>分享</span>
     </el-button>
@@ -91,7 +91,7 @@ function handleFavourite(){
 }
 
 .action-btn {
-  color: #8590a6;
+  //color: #8590a6;
   font-size: 15px;
   padding: 8px 10px;
 

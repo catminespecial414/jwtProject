@@ -10,8 +10,6 @@ import {useStore} from "@/store/index.js";
 
 const store = useStore()
 
-const keyword = ref('')
-
 const topic = reactive({
   topicList: [],
   page: 1,
@@ -30,7 +28,24 @@ function getTopicList() {
   if(topic.end) return
   get(`api/forum/list-topic?page=${topic.page}&type=${topic.type}&filter=time`, (data) => {
     if(data) {
-      data.forEach((item) => {topic.topicList.push(item)})
+      data.forEach((item) => {
+
+        item.interact = {
+          favourite: {
+            active: true,
+            count: 666
+          },
+          like: {
+            active: item.like > 0,
+            count: item.like
+          },
+          collect: {
+            active: item.collect > 0,
+            count: item.collect
+          }
+        }
+        topic.topicList.push(item);
+      })
       topic.page++
     }
     if(!data || data.length < 10)
@@ -50,7 +65,9 @@ function resetTopicList(){
   getTopicList()
 }
 
-get("api/forum/top-list-topic", (data) => { topic.top = data}, {
+get("api/forum/top-list-topic", (data) => {
+  topic.top = data
+}, {
 })
 
 const mode = [{
@@ -107,7 +124,6 @@ watch(() => topic.type, () => {
 }, {
   immediate: true
 })
-
 </script>
 
 <template>
@@ -211,6 +227,9 @@ watch(() => topic.type, () => {
                   <div class="topic-content">{{ item.topicDescription }}</div>
                   <div style="display: grid;grid-template-columns: repeat(3, 1fr);grid-gap: 10px;">
                     <el-image class="topic-image" v-for="img in item.images" :src="img" fit="cover"/>
+                  </div>
+                  <div style="margin: 10px 0 0 0 ">
+                    <interact-button :interact="item.interact"></interact-button>
                   </div>
                 </LightCard>
               </div>
@@ -374,7 +393,7 @@ watch(() => topic.type, () => {
   }
 }
 .topic-card {
-  padding: 16px;
+  padding: 14px;
   border-radius: 5px;
 
   &:hover {

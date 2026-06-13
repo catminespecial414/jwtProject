@@ -54,13 +54,15 @@ function interact(type, message) {
   )
 }
 
-//开始先获取一下点赞信息:
-//TODO:
 
 get('api/forum/topic?tid=' + tid, (data) => {
   store.articles = data
   topic.data = data;
-  console.log(topic.data);
+  // console.log(topic.data);
+  console.log(data.interact.like + '?????')
+  interactList['like'].active = data.interact.like
+  interactList['collect'].active = data.interact.collect
+
 })
 
 const content = computed(() => {
@@ -102,8 +104,11 @@ onUnmounted(() => {
           />
         </div>
         <div class="likes">
-          5人赞同了该文章
+          {{ interactList.favourite.count }}人赞同了该文章
         </div>
+        <span style="color: grey;font-size: 10px;margin-top: 0">
+          发布于: {{ new Date(topic.data.time).toLocaleTimeString() }}
+        </span>
       </light-card>
 
       <light-card class="topic-content">
@@ -295,7 +300,7 @@ onUnmounted(() => {
 
     .likes {
       box-sizing: border-box;
-      margin: 10px 0;
+      margin: 10px 0 0 0;
       min-width: 0;
       font-size: 12px;
       font-weight: normal;

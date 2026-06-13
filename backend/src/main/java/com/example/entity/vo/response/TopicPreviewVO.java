@@ -16,4 +16,6 @@ public class TopicPreviewVO {
     String username;
     String avatar;
     Date time;
+    int like;
+    int collect;
 }
