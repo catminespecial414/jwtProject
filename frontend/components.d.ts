@@ -54,6 +54,7 @@ declare module 'vue' {
     MarkdownEditors: typeof import('./src/components/MarkdownEditors.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    TopicCollect: typeof import('./src/components/TopicCollect.vue')['default']
     TopicEditor: typeof import('./src/components/TopicEditor.vue')['default']
     TopicTag: typeof import('./src/components/TopicTag.vue')['default']
     Weather: typeof import('./src/components/Weather.vue')['default']

@@ -11,7 +11,7 @@ defineProps({
 <template>
   <div class="topic-type" :style="{color: store.parseIdToTypeColor(type) + 'AA',
              borderColor: store.parseIdToTypeColor(type) + 'FF ',
-             backgroundColor: store.parseIdToTypeColor(type) + '11',}">
+             backgroundColor: store.parseIdToTypeColor(type) + '11'}">
     {{ store.parseIdToType(type) }}
   </div>
 </template>
@@ -21,7 +21,7 @@ defineProps({
   padding: 0 10px;
   display: inline-block;
   border-radius: 10px;
-  border: 0.5px solid grey;
+  border: 1px solid grey;
   font-size: 10px;
 }
 

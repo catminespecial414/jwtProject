@@ -1,6 +1,16 @@
 <script setup lang="js">
 
-import {Clock, Compass, Document, Edit, Link, Microphone, Paperclip, Picture} from "@element-plus/icons-vue";
+import {
+  Clock,
+  CollectionTag,
+  Compass,
+  Document,
+  Edit,
+  Link,
+  Microphone,
+  Paperclip,
+  Picture
+} from "@element-plus/icons-vue";
 import {computed, reactive, ref, watch} from "vue";
 import bilibili from "@/assets/bilibili.png"
 import {get, post} from "@/net/index.js";
@@ -124,6 +134,9 @@ watch(() => topic.type, () => {
 }, {
   immediate: true
 })
+
+//我的收藏列表相关
+const collect = ref(false)
 </script>
 
 <template>
@@ -240,7 +253,14 @@ watch(() => topic.type, () => {
     </div>
     <div style="width: 280px">
       <div style="position:sticky; top: 10px;">
-        <LightCard>
+        <div @click="collect = true" class="collect-list-button">
+
+          <light-card style="width: calc(100%); padding-bottom:10px">
+            <el-icon style="transform: translateY(3px)"><CollectionTag /></el-icon>
+            查看我的收藏
+          </light-card>
+        </div>
+        <LightCard style="margin-top: 10px">
           <div style="margin: 10px 0;">
             <el-icon style="margin-right: 3px; translate:0 10%">
               <Paperclip/>
@@ -304,8 +324,8 @@ watch(() => topic.type, () => {
 
     </div>
     <div>
-      <topic-editor :show="editor" :types="store.forum.types" @close="editor = false"
-                    @sucess="onTopicCreate"/>
+      <topic-editor :show="editor" :types="store.forum.types" @close="editor = false" @sucess="onTopicCreate"/>
+      <TopicCollect :show="collect" @close="collect = false" />
     </div>
   </div>
 </template>
@@ -452,6 +472,18 @@ watch(() => topic.type, () => {
 
   &:hover {
     background-color: #5e5e5e;
+  }
+}
+
+.collect-list-button {
+  display: flex;
+  font-size: 14px;
+  justify-content: space-between;
+  transition: .2s;
+
+  &:hover {
+    cursor: pointer;
+    opacity: 0.8;
   }
 }
 </style>

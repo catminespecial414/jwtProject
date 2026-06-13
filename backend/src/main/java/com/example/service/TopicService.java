@@ -22,4 +22,6 @@ public interface TopicService extends IService<Topic> {
     TopicDetailsVO getTopic(int tid);
 
     void interact(Interact interact);
+
+    List<TopicPreviewVO> getCollects(int id);
 }

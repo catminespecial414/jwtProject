@@ -195,7 +195,7 @@ const searchInput = reactive({
 
                 </template>
 
-                <el-menu-item index="bt">
+                <el-menu-item index="/index/bt-manage">
                   BT 下载
                 </el-menu-item>
 

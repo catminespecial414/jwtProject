@@ -59,7 +59,7 @@ const router = createRouter({
                     component: () => import('@/views/settings/privacySetting.vue')
                 },
                 {
-                    path: 'BT',
+                    path: 'bt-manage',
                     name: 'bt-manage',
                     component: () => import('@/views/download/BTManage.vue')
                 }

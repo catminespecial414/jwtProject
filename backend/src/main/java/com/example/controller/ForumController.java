@@ -85,4 +85,9 @@ public class ForumController {
                 .build());
         return RestBean.success();
     }
+
+    @GetMapping("/collects")
+    public RestBean<List<TopicPreviewVO>> collects(@RequestAttribute(Const.ATTR_USER_ID) int id){
+        return RestBean.success(topicService.getCollects(id));
+    }
 }

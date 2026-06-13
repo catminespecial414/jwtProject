@@ -148,6 +148,16 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         }
     }
 
+    @Override
+    public List<TopicPreviewVO> getCollects(int id) {
+        return baseMapper.getCollects(id).stream()
+                .map(topic -> {
+                    TopicPreviewVO topicPreviewVO = new TopicPreviewVO();
+                    BeanUtils.copyProperties(topic, topicPreviewVO);
+                    return topicPreviewVO;
+                }).toList();
+    }
+
     private final Map<String, Boolean> state = new HashMap<>();
     ScheduledExecutorService service = Executors.newScheduledThreadPool(2);
 
