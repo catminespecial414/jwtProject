@@ -3,19 +3,25 @@ import {
   CaretBottom,
   ChatDotRound,
   Star,
-  Share, Edit,
+  Share, Edit
 } from '@element-plus/icons-vue'
 import {useStore} from "@/store/index.js";
-import {onMounted} from "vue";
-
 const props = defineProps({
   interact: Object,
-  editable: Number
+  editable: Number,
+  commentable: Boolean,
+  showComment: Boolean,
+  tid: Number,
+  quote: Number,
 })
 
 const store = useStore()
 
-const emit = defineEmits(['interact','hidden','edit'])
+const emit = defineEmits(['interact', 'hidden', 'edit','update:showComment'])
+
+function toggleComment() {
+  emit('update:showComment', !props.showComment)
+}
 
 function handleCollect() {
   emit('interact', 'collect', '收藏')
@@ -51,7 +57,7 @@ function handleEdit() {
     </div>
 
     <!-- 评论 -->
-    <el-button text class="action-btn">
+    <el-button text class="action-btn" @click="toggleComment" v-if="commentable">
       <el-icon>
         <ChatDotRound/>
       </el-icon>
@@ -82,17 +88,23 @@ function handleEdit() {
     </el-button>
 
     <!-- 编辑 -->
-    <el-button text class="action-btn" v-if="handleEdit()" @click="emit('edit')">
+    <el-button text class="action-btn" v-if="handleEdit()" @click="emit('edit');">
       <el-icon>
         <Edit/>
       </el-icon>
       <span>编辑</span>
     </el-button>
   </div>
+  <!-- 评论区 -->
+  <div class="comments-wrapper" v-show="props.showComment"
+  >
+    <comments-bar :tid="props.tid" :quote="props.quote"/>
+  </div>
 </template>
 
 <style scoped lang="less">
 .interact-bar {
+  margin: 5px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -126,5 +138,9 @@ function handleEdit() {
   &:hover {
     color: #1772f6;
   }
+}
+
+.comments-wrapper {
+  margin-top: 12px;
 }
 </style>

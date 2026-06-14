@@ -22,6 +22,8 @@ public class Const {
     public static final String FORUM_TOPIC_CREATE_COUNTER  = "forum:topic:";
     public static final String FORUM_TOPIC_PREVIEW_CACHE = "forum:preview:cache:";
 
+    public static final String FORUM_TOPIC_COMMENT_COUNTER = "forum:comment:counter:";
+
     //图片相关
     public static final int PICTURE_MAX_LENGTH = 1024*1024*20;
 }

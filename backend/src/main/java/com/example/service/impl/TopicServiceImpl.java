@@ -10,6 +10,7 @@ import com.example.Utils.CacheUtils;
 import com.example.Utils.Const;
 import com.example.Utils.FlowUtils;
 import com.example.entity.dto.*;
+import com.example.entity.vo.request.AddCommentsVO;
 import com.example.entity.vo.request.TopicCreateVO;
 import com.example.entity.vo.request.TopicUpdateVO;
 import com.example.entity.vo.response.TopicDetailsVO;
@@ -46,6 +47,9 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
     AccountMapper accountMapper;
 
     @Resource
+    TopicCommentsMapper topicCommentsMapper;
+
+    @Resource
     AccountPrivacyMapper accountPrivacyMapper;
 
     @Resource
@@ -66,7 +70,7 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
 
     @Override
     public String createTopic(int uid, TopicCreateVO topicCreateVO) {
-        if (textLimitCheck(topicCreateVO.getContent())) {
+        if (textLimitCheck(topicCreateVO.getContent(), 30000)) {
             return "文章字数超出限制!";
         }
         if (!types.contains(topicCreateVO.getType())) {
@@ -90,7 +94,7 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
 
     @Override
     public String updateTopic(TopicUpdateVO vo, int uid) {
-        if (textLimitCheck(vo.getContent())) {
+        if (textLimitCheck(vo.getContent(), 30000)) {
             return "文章字数超出限制!";
         }
         if (!types.contains(vo.getType())) {
@@ -104,6 +108,24 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
                 .set("type", vo.getType()));
         if (update > 0) {return null;}
         return "更新错误";
+    }
+
+    @Override
+    public String addComments(int uid, AddCommentsVO vo) {
+        String key = Const.FORUM_TOPIC_COMMENT_COUNTER + uid;
+        //两分钟内发5条
+        if(!flowUtils.limitPeriodCounterCheck(key, 5, 120)) {
+            return "发送频繁!";
+        }
+//        if(textLimitCheck(JSONObject.parseObject(vo.getContent()), 500)){
+//            return "评论内容过长!";
+//        }
+        TopicComments topicComments = new TopicComments();
+        topicComments.setUid(uid);
+        BeanUtils.copyProperties(vo, topicComments);
+        topicComments.setDate(new Date());
+        topicCommentsMapper.insert(topicComments);
+        return null;
     }
 
     @Override
@@ -259,7 +281,7 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         return topicPreviewVO;
     }
 
-    private boolean textLimitCheck(JSONObject jsonObject) {
+    private boolean textLimitCheck(JSONObject jsonObject, int max) {
         if (jsonObject == null) return false;
         long length = 0;
         for (Object op : jsonObject.getJSONArray("ops")) {

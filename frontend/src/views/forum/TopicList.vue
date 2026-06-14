@@ -242,7 +242,7 @@ const collect = ref(false)
                     <el-image class="topic-image" v-for="img in item.images" :src="img" fit="cover"/>
                   </div>
                   <div style="margin: 10px 0 0 0 ">
-                    <interact-button :interact="item.interact" aria-readonly="true" style="pointer-events: none"></interact-button>
+                    <interact-button :interact="item.interact" aria-readonly="true" style="pointer-events: none" :commentable="false"></interact-button>
                   </div>
                 </LightCard>
               </div>
@@ -324,8 +324,8 @@ const collect = ref(false)
 
     </div>
     <div>
-      <topic-editor :show="editor" :types="store.forum.types" @close="editor = false" @sucess="onTopicCreate"/>
-      <TopicCollect :show="collect" @close="collect = false" />
+      <topic-editor :show="editor" :types="store.forum.types" @close="editor = false" @success="onTopicCreate"/>
+      <TopicCollect :show="collect" @close="collect = false"/>
     </div>
   </div>
 </template>

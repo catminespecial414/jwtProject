@@ -14,22 +14,13 @@ const props = defineProps({
     default: () => [],
   }, //话题类型
   defaultContent: {
-    defaultTitle: {
-      default: "",
-      type: String
-    },
-    defaultText: {
-      default: "",
-      type: String
-    },
-    defaultType: {
-      default: "0",
-      type: Number
-    },
-    defaultButton: {
-      default: "立即发布",
-      type: String
-    }
+    type: Object,
+    default: () => ({
+      defaultTitle: "",
+      defaultText: "",
+      defaultType: 0,
+      defaultButton: "立即发布"
+    })
   },
   submit: {
     default: (editors, success) => {
@@ -161,7 +152,7 @@ function initEditor() {
             {{ countTextLength }}/30000
           </div>
           <div>
-            <el-button type="success" plain @click="submitTopic">{{props.defaultContent.defaultButton}}</el-button>
+            <el-button type="success" plain @click="submitTopic">{{ props.defaultContent.defaultButton }}</el-button>
           </div>
         </div>
       </div>

@@ -100,6 +100,9 @@ function updateTopic(editors) {
     init()
   })
 }
+
+//评论
+const showComment = ref(false)
 </script>
 <template>
   <div style="display: flex;margin: 10px auto; gap: 10px;max-width: 1000px;padding: 0 10px" v-if="topic.data">
@@ -136,23 +139,21 @@ function updateTopic(editors) {
             @interact="interact"
             :editable="topic.data.user.id"
             @edit="edit = true"
+            :commentable="true"
+            v-model:showComment="showComment"
+            :tid="tid"
+            :quote="-1"
         />
       </light-card>
 
+      <!--      //TODO:-->
       <light-card class="rewards"></light-card>
-      <div class="editor-details"></div>
+      <!--      //TODO:-->
+      <light-card class="comments">
 
-      <light-card class="comments"></light-card>
+      </light-card>
 
-      <topic-editor :show="edit" @close="edit=false" v-if="topic.data"
-                    :types="store.forum.types"
 
-                    :submit="updateTopic"
-                    :default-content="{
-        defaultTitle: topic.data.title,
-        defaultText: topic.data.content,
-        defaultType: topic.data.type,
-        defaultButton: '立即修改'}"/>
     </div>
     <div class="content-right">
       <div style="position: sticky;top: 10px">
@@ -273,6 +274,21 @@ function updateTopic(editors) {
         </light-card>
       </div>
     </div>
+    <!--其他组件-->
+    <div >
+      <topic-editor :show="edit" @close="edit=false" v-if="topic.data"
+                    :types="store.forum.types"
+
+                    :submit="updateTopic"
+                    :default-content="{
+        defaultTitle: topic.data.title,
+        defaultText: topic.data.content,
+        defaultType: topic.data.type,
+        defaultButton: '立即修改'}"/>
+      <div class="add-comment" @click="showComment=!showComment">
+        <el-icon><Plus/></el-icon>
+      </div>
+    </div>
   </div>
 
 </template>
@@ -336,6 +352,10 @@ function updateTopic(editors) {
       text-overflow: ellipsis;
       overflow: hidden;
       -webkit-box-orient: vertical;
+    }
+
+    .comments {
+
     }
 
   }
@@ -417,6 +437,24 @@ function updateTopic(editors) {
       -webkit-transition: opacity .2s ease;
       transition: opacity .2s ease;
     }
+  }
+}
+
+.add-comment{
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  height: 40px;
+  width: 40px;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 45px;
+  background: var(--el-bg-color);
+  box-shadow: var(--el-box-shadow-lighter);
+
+  &:hover{
+    background: var(--el-bg-hover);
+    cursor: pointer;
   }
 }
 </style>

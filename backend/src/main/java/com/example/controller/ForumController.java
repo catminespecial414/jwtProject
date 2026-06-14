@@ -4,6 +4,7 @@ import com.example.Utils.Const;
 import com.example.Utils.ControllerUtils;
 import com.example.entity.RestBean;
 import com.example.entity.dto.Interact;
+import com.example.entity.vo.request.AddCommentsVO;
 import com.example.entity.vo.request.TopicCreateVO;
 import com.example.entity.vo.request.TopicUpdateVO;
 import com.example.entity.vo.response.*;
@@ -79,7 +80,14 @@ public class ForumController {
 
     @PostMapping("/update-topic")
     public RestBean<Void> updateTopic(@RequestBody TopicUpdateVO vo, @RequestAttribute(Const.ATTR_USER_ID) int id) {
-        topicService.updateTopic(vo, id);
+        String message = topicService.updateTopic(vo, id);
+        return RestBean.success();
+    }
+
+    @PostMapping("/add-comment")
+    public RestBean<Void> addComments(@RequestAttribute(Const.ATTR_USER_ID) int id,
+                                      @Valid @RequestBody AddCommentsVO addCommentsVO){
+        topicService.addComments(id, addCommentsVO);
         return RestBean.success();
     }
 }
