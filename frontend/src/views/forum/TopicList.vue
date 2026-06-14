@@ -193,7 +193,7 @@ const collect = ref(false)
 
       <!--首项帖子-->
       <light-card style="display: flex;flex-direction: column;gap: 10px;margin-top: 10px;padding: 10px 10px">
-        <div class="top-topic-card" v-for="item in topic.top" @click="console.log(item); router.push('/index/topic-detail/' + item.id)">
+        <div class="top-topic-card" v-for="item in topic.top" @click="router.push('/index/topic-detail/' + item.id)">
           <el-tag type="info" size="small"> {{ getTypeLabel(item.type) }}</el-tag>
           <div>{{item.title}}</div>
           <div> {{ new Date(item.time).toLocaleTimeString() }}</div>
@@ -242,7 +242,7 @@ const collect = ref(false)
                     <el-image class="topic-image" v-for="img in item.images" :src="img" fit="cover"/>
                   </div>
                   <div style="margin: 10px 0 0 0 ">
-                    <interact-button :interact="item.interact"></interact-button>
+                    <interact-button :interact="item.interact" aria-readonly="true" style="pointer-events: none"></interact-button>
                   </div>
                 </LightCard>
               </div>

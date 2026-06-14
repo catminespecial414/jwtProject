@@ -3,6 +3,8 @@ import {computed, nextTick, reactive, ref} from "vue";
 import MarkdownEditor from "@/components/MarkdownEditor.vue";
 import {Document} from "@element-plus/icons-vue" ;
 import {post} from "@/net/index.js";
+import {Delta} from "@vueup/vue-quill";
+import {useStore} from "@/store/index.js";
 
 const props = defineProps({
   show: Boolean,
@@ -10,7 +12,39 @@ const props = defineProps({
   types: {
     type: Array,
     default: () => [],
-  } //话题类型
+  }, //话题类型
+  defaultContent: {
+    defaultTitle: {
+      default: "",
+      type: String
+    },
+    defaultText: {
+      default: "",
+      type: String
+    },
+    defaultType: {
+      default: "0",
+      type: Number
+    },
+    defaultButton: {
+      default: "立即发布",
+      type: String
+    }
+  },
+  submit: {
+    default: (editors, success) => {
+      console.log(editors);
+      post("api/forum/create-topic", {
+        type: editors.type.id,
+        title: editors.title,
+        content: editors.text,
+      }, () => {
+        ElMessage.success("发表成功")
+        success();
+      })
+    },
+    type: Function,
+  }
 });
 
 const editors = reactive({
@@ -38,14 +72,7 @@ function submitTopic() {
     ElMessage.info("请输入帖子类型!")
     return
   }
-  post("api/forum/create-topic", {
-    type: editors.type.id,
-    title: editors.title,
-    content: editors.text,
-  }, () => {
-    ElMessage.success("发表成功")
-    emit("success")
-  })
+  props.submit(editors, () => emit("success"))
 }
 
 function deltaToText(delta) {
@@ -63,10 +90,15 @@ const countTextLength = computed(() => {
 
 const refEditor = ref()
 
+const store = useStore()
+
 function initEditor() {
-  editors.type = null;
-  editors.title = '';
-  editors.text = '';
+  if (props.defaultContent.defaultText) {
+    editors.text = new Delta(JSON.parse(props.defaultContent.defaultText));
+  }
+  editors.type = store.parseIdToType(props.defaultContent.defaultType);
+  editors.title = props.defaultContent.defaultTitle;
+
 }
 </script>
 
@@ -129,7 +161,7 @@ function initEditor() {
             {{ countTextLength }}/30000
           </div>
           <div>
-            <el-button type="success" plain @click="submitTopic">提交</el-button>
+            <el-button type="success" plain @click="submitTopic">{{props.defaultContent.defaultButton}}</el-button>
           </div>
         </div>
       </div>

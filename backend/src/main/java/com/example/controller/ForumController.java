@@ -5,6 +5,7 @@ import com.example.Utils.ControllerUtils;
 import com.example.entity.RestBean;
 import com.example.entity.dto.Interact;
 import com.example.entity.vo.request.TopicCreateVO;
+import com.example.entity.vo.request.TopicUpdateVO;
 import com.example.entity.vo.response.*;
 import com.example.service.TopicService;
 import com.example.service.WeatherService;
@@ -41,22 +42,17 @@ public class ForumController {
     //应该用GET?
     @PostMapping("/type")
     public RestBean<List<TopicTypeVO>> listType() {
-        return RestBean.success(topicService.listType().stream()
-                .map(type -> type.asViewObject(TopicTypeVO.class))
-                .toList());
+        return RestBean.success(topicService.listType().stream().map(type -> type.asViewObject(TopicTypeVO.class)).toList());
     }
 
     @PostMapping("/create-topic")
-    public RestBean<Void> createTopic(@Valid @RequestBody TopicCreateVO vo,
-                                      @RequestAttribute(Const.ATTR_USER_ID) int id) {
+    public RestBean<Void> createTopic(@Valid @RequestBody TopicCreateVO vo, @RequestAttribute(Const.ATTR_USER_ID) int id) {
 
         return controllerUtils.messageHandle(() -> topicService.createTopic(id, vo));
     }
 
     @GetMapping("/list-topic")
-    public RestBean<List<TopicPreviewVO>> listTopic(
-            @RequestParam @Min(0) @Max(2000) int page,
-            @RequestParam @Min(0) int type, String filter) {
+    public RestBean<List<TopicPreviewVO>> listTopic(@RequestParam @Min(0) @Max(2000) int page, @RequestParam @Min(0) int type, String filter) {
         return RestBean.success(topicService.listTopicPreviewByPage(page, type, filter));
     }
 
@@ -66,28 +62,24 @@ public class ForumController {
     }
 
     @GetMapping("/topic")
-    public RestBean<TopicDetailsVO> topic(
-            @RequestParam int tid) {
-        return RestBean.success(topicService.getTopic(tid));
+    public RestBean<TopicDetailsVO> topic(@RequestAttribute(Const.ATTR_USER_ID) int id, @RequestParam int tid) {
+        return RestBean.success(topicService.getTopic(tid, id));
     }
 
     @GetMapping("/interact")
-    public RestBean<Void> interact(@RequestParam int tid,
-                                   @RequestParam @Pattern(regexp = "(like|collect)") String type,
-                                   @RequestParam Boolean state,
-                                   @RequestAttribute(Const.ATTR_USER_ID) int id) {
-        topicService.interact(Interact.builder()
-                .uid(id)
-                .tid(tid)
-                .time(new Date())
-                .type(type)
-                .state(state)
-                .build());
+    public RestBean<Void> interact(@RequestParam int tid, @RequestParam @Pattern(regexp = "(like|collect)") String type, @RequestParam Boolean state, @RequestAttribute(Const.ATTR_USER_ID) int id) {
+        topicService.interact(Interact.builder().uid(id).tid(tid).time(new Date()).type(type).state(state).build());
         return RestBean.success();
     }
 
     @GetMapping("/collects")
-    public RestBean<List<TopicPreviewVO>> collects(@RequestAttribute(Const.ATTR_USER_ID) int id){
+    public RestBean<List<TopicPreviewVO>> collects(@RequestAttribute(Const.ATTR_USER_ID) int id) {
         return RestBean.success(topicService.getCollects(id));
+    }
+
+    @PostMapping("/update-topic")
+    public RestBean<Void> updateTopic(@RequestBody TopicUpdateVO vo, @RequestAttribute(Const.ATTR_USER_ID) int id) {
+        topicService.updateTopic(vo, id);
+        return RestBean.success();
     }
 }

@@ -5,12 +5,13 @@ import limao from '@/assets/limao.png'
 export const useStore = defineStore('general', {
     state: () => ({
         user: {
+            id: -1,
             username: '',
             email: '',
             role: '',
             avatar: null,
             registerDate: null,
-            defaultAvatar: limao
+            defaultAvatar: limao,
         },
         forum: {
             types: []
@@ -26,6 +27,7 @@ export const useStore = defineStore('general', {
 
     actions: {
         setUser(user) {
+            this.user.id = user.id;
             this.user.username = user.username
             this.user.email = user.email
             this.user.role = user.role
@@ -34,6 +36,7 @@ export const useStore = defineStore('general', {
         },
         clearUser(user) {
             this.user = {
+                id: -1,
                 username: '',
                 email: '',
                 role: '',

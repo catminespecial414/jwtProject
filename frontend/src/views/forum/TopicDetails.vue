@@ -1,6 +1,6 @@
 <script setup>
 import {useRoute} from "vue-router";
-import {get} from "@/net/index.js";
+import {get, post} from "@/net/index.js";
 import {useStore} from "@/store/index.js";
 import {Aim, ChatDotRound, Collection, Female, Male, Plus, Refresh} from "@element-plus/icons-vue";
 import {computed, onMounted, onUnmounted, reactive, ref} from "vue";
@@ -55,15 +55,14 @@ function interact(type, message) {
 }
 
 
-get('api/forum/topic?tid=' + tid, (data) => {
+const init = () => get('api/forum/topic?tid=' + tid, (data) => {
   store.articles = data
   topic.data = data;
-  // console.log(topic.data);
-  console.log(data.interact.like + '?????')
   interactList['like'].active = data.interact.like
   interactList['collect'].active = data.interact.collect
-
 })
+
+init()
 
 const content = computed(() => {
   const ops = JSON.parse(topic.data.content).ops
@@ -85,6 +84,22 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
 })
+
+//编辑
+const edit = ref(false)
+
+function updateTopic(editors) {
+  post("api/forum/update-topic", {
+    id: topic.data.id,
+    type: editors.type.id,
+    title: editors.title,
+    content: editors.text,
+  }, () => {
+    ElMessage.success("修改成功")
+    edit.value = false
+    init()
+  })
+}
 </script>
 <template>
   <div style="display: flex;margin: 10px auto; gap: 10px;max-width: 1000px;padding: 0 10px" v-if="topic.data">
@@ -119,6 +134,8 @@ onUnmounted(() => {
         <InteractButton
             :interact="interactList"
             @interact="interact"
+            :editable="topic.data.user.id"
+            @edit="edit = true"
         />
       </light-card>
 
@@ -126,6 +143,16 @@ onUnmounted(() => {
       <div class="editor-details"></div>
 
       <light-card class="comments"></light-card>
+
+      <topic-editor :show="edit" @close="edit=false" v-if="topic.data"
+                    :types="store.forum.types"
+
+                    :submit="updateTopic"
+                    :default-content="{
+        defaultTitle: topic.data.title,
+        defaultText: topic.data.content,
+        defaultType: topic.data.type,
+        defaultButton: '立即修改'}"/>
     </div>
     <div class="content-right">
       <div style="position: sticky;top: 10px">
@@ -168,7 +195,7 @@ onUnmounted(() => {
             </el-popover>
             <div style="flex: 1;overflow: hidden">
               <div style="font-size: 15px;font-weight: bold;line-height: normal">
-                作者名
+                {{ topic.data.user.username }}
                 <span style="color: hotpink" v-if="topic.data.user.sex === 1">
                 <el-icon><Female/></el-icon>
               </span>

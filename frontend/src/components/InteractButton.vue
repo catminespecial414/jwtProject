@@ -3,14 +3,19 @@ import {
   CaretBottom,
   ChatDotRound,
   Star,
-  Share,
+  Share, Edit,
 } from '@element-plus/icons-vue'
+import {useStore} from "@/store/index.js";
+import {onMounted} from "vue";
 
 const props = defineProps({
-  interact: Object
+  interact: Object,
+  editable: Number
 })
 
-const emit = defineEmits(['interact'], ['hidden'])
+const store = useStore()
+
+const emit = defineEmits(['interact','hidden','edit'])
 
 function handleCollect() {
   emit('interact', 'collect', '收藏')
@@ -20,8 +25,12 @@ function handleLike() {
   emit('interact', 'like', '点赞')
 }
 
-function handleFavourite(){
+function handleFavourite() {
   emit('interact', 'favourite', '喜欢')
+}
+
+function handleEdit() {
+  return store.user.id === props.editable
 }
 </script>
 
@@ -43,26 +52,41 @@ function handleFavourite(){
 
     <!-- 评论 -->
     <el-button text class="action-btn">
-      <el-icon><ChatDotRound/></el-icon>
+      <el-icon>
+        <ChatDotRound/>
+      </el-icon>
       <span>149 条评论</span>
     </el-button>
 
     <!-- 收藏 -->
-    <el-button text class="action-btn" @click="handleCollect" :color="props.interact.collect.active? '#f7b500' : '#909399'">
-      <el-icon><Star/></el-icon>
+    <el-button text class="action-btn" @click="handleCollect"
+               :color="props.interact.collect.active? '#f7b500' : '#909399'">
+      <el-icon>
+        <Star/>
+      </el-icon>
       <span>{{ props.interact.collect.count }}</span>
     </el-button>
 
     <!-- 喜欢 -->
-    <el-button text class="action-btn" @click="handleLike" :color="props.interact.like.active? '#ff6b6b' : '#909399' " >
+    <el-button text class="action-btn" @click="handleLike" :color="props.interact.like.active? '#ff6b6b' : '#909399' ">
       ❤
-      <span>{{props.interact.like.count}}</span>
+      <span>{{ props.interact.like.count }}</span>
     </el-button>
 
     <!-- 分享 -->
-    <el-button text class="action-btn" >
-      <el-icon><Share/></el-icon>
+    <el-button text class="action-btn">
+      <el-icon>
+        <Share/>
+      </el-icon>
       <span>分享</span>
+    </el-button>
+
+    <!-- 编辑 -->
+    <el-button text class="action-btn" v-if="handleEdit()" @click="emit('edit')">
+      <el-icon>
+        <Edit/>
+      </el-icon>
+      <span>编辑</span>
     </el-button>
   </div>
 </template>

@@ -11,6 +11,7 @@ import com.example.Utils.Const;
 import com.example.Utils.FlowUtils;
 import com.example.entity.dto.*;
 import com.example.entity.vo.request.TopicCreateVO;
+import com.example.entity.vo.request.TopicUpdateVO;
 import com.example.entity.vo.response.TopicDetailsVO;
 import com.example.entity.vo.response.TopicPreviewVO;
 import com.example.entity.vo.response.TopicTopVO;
@@ -88,6 +89,24 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
     }
 
     @Override
+    public String updateTopic(TopicUpdateVO vo, int uid) {
+        if (textLimitCheck(vo.getContent())) {
+            return "文章字数超出限制!";
+        }
+        if (!types.contains(vo.getType())) {
+            return "不包含该主题,换个主题呗";
+        }
+        int update = baseMapper.update(null, Wrappers.<Topic>update()
+                .eq("id", vo.getId())
+                .eq("uid", uid)
+                .set("title", vo.getTitle())
+                .set("content", vo.getContent().toJSONString())
+                .set("type", vo.getType()));
+        if (update > 0) {return null;}
+        return "更新错误";
+    }
+
+    @Override
     public List<TopicPreviewVO> listTopicPreviewByPage(int pageNumber, int type, String filter) {
         String key = Const.FORUM_TOPIC_PREVIEW_CACHE + type;
         List<TopicPreviewVO> topicCreateVOS = cacheUtils.takeCacheList(key, TopicPreviewVO.class);
@@ -124,15 +143,15 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
     }
 
     @Override
-    public TopicDetailsVO getTopic(int tid) {
+    public TopicDetailsVO getTopic(int tid, int uid) {
         TopicDetailsVO topicDetailsVO = new TopicDetailsVO();
         Topic topic = baseMapper.selectById(tid);
         BeanUtils.copyProperties(topic, topicDetailsVO);
         TopicDetailsVO.User user = new TopicDetailsVO.User();
         topicDetailsVO.setUser(fillUserDetailsByPrivacy(user, topic.getUid()));
         TopicDetailsVO.Interact interact = new TopicDetailsVO.Interact(
-                hasInteract(tid, user.getId(), "like"),
-                hasInteract(tid, user.getId(), "collect")
+                hasInteract(tid, uid, "like"),
+                hasInteract(tid, uid, "collect")
         );
         topicDetailsVO.setInteract(interact);
         return topicDetailsVO;
@@ -199,9 +218,9 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         }
     }
 
-    private boolean hasInteract(int tid, int uid, String type){
-        String key = uid+":"+tid;
-        if(template.hasKey(key)){
+    private boolean hasInteract(int tid, int uid, String type) {
+        String key = uid + ":" + tid;
+        if (template.hasKey(key)) {
             return Boolean.parseBoolean(template.opsForHash().entries(type).get(key).toString());
         }
         return baseMapper.userInteractCount(tid, uid) != 0;

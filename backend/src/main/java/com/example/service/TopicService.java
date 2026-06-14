@@ -5,6 +5,7 @@ import com.example.entity.dto.Interact;
 import com.example.entity.dto.Topic;
 import com.example.entity.dto.TopicType;
 import com.example.entity.vo.request.TopicCreateVO;
+import com.example.entity.vo.request.TopicUpdateVO;
 import com.example.entity.vo.response.TopicDetailsVO;
 import com.example.entity.vo.response.TopicPreviewVO;
 import com.example.entity.vo.response.TopicTopVO;
@@ -19,9 +20,11 @@ public interface TopicService extends IService<Topic> {
 
     List<TopicTopVO> listTopTopic();
 
-    TopicDetailsVO getTopic(int tid);
+    TopicDetailsVO getTopic(int tid, int id);
 
     void interact(Interact interact);
 
     List<TopicPreviewVO> getCollects(int id);
+
+    String updateTopic(TopicUpdateVO topicUpdateVO, int uid);
 }
