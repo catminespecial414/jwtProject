@@ -7,6 +7,7 @@ import com.example.entity.dto.TopicType;
 import com.example.entity.vo.request.AddCommentsVO;
 import com.example.entity.vo.request.TopicCreateVO;
 import com.example.entity.vo.request.TopicUpdateVO;
+import com.example.entity.vo.response.CommentVO;
 import com.example.entity.vo.response.TopicDetailsVO;
 import com.example.entity.vo.response.TopicPreviewVO;
 import com.example.entity.vo.response.TopicTopVO;
@@ -30,4 +31,6 @@ public interface TopicService extends IService<Topic> {
     String updateTopic(TopicUpdateVO topicUpdateVO, int uid);
 
     String addComments(int uid, AddCommentsVO addCommentsVO);
+
+    List<CommentVO> getComments(int tid, int page);
 }

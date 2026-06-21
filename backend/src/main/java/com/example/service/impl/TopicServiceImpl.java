@@ -13,6 +13,7 @@ import com.example.entity.dto.*;
 import com.example.entity.vo.request.AddCommentsVO;
 import com.example.entity.vo.request.TopicCreateVO;
 import com.example.entity.vo.request.TopicUpdateVO;
+import com.example.entity.vo.response.CommentVO;
 import com.example.entity.vo.response.TopicDetailsVO;
 import com.example.entity.vo.response.TopicPreviewVO;
 import com.example.entity.vo.response.TopicTopVO;
@@ -28,6 +29,7 @@ import java.util.*;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 @Service
@@ -126,6 +128,50 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         topicComments.setDate(new Date());
         topicCommentsMapper.insert(topicComments);
         return null;
+    }
+
+    /**
+     *
+     * @param tid title of the topic
+     * @param page, default 0
+     * @return List<CommentVO>
+     */
+    @Override
+    public List<CommentVO> getComments(int tid, int page) {
+        Page<TopicComments> comments = Page.of(page + 1, 10);
+        topicCommentsMapper.selectPage(comments, Wrappers.<TopicComments>query().eq("tid", tid));
+
+        List<CommentVO> list = comments.getRecords().stream().map(tp -> {
+            CommentVO commentVO = new CommentVO();
+            BeanUtils.copyProperties(tp, commentVO);
+            if (tp.getQuote() > 0) {
+//                JSONObject object = JSONObject.parseObject(
+//                        topicCommentsMapper.selectOne(Wrappers.<TopicComments>query().eq("id", tp.getId())).getContent()
+//                );
+//                StringBuilder stringBuilder = new StringBuilder();
+//                this.shortContent(object.getJSONArray("ops"),stringBuilder, ignore -> {});
+//                commentVO.setQuote(Integer.parseInt(stringBuilder.toString()));
+                commentVO.setQuote(tp.getQuote());
+                commentVO.setContent(tp.getContent());
+            }
+            CommentVO.User user = fillUserDetailsByPrivacy(new CommentVO.User(), tp.getUid());
+            commentVO.setUser(user);
+            commentVO.setComments(topicCommentsMapper.selectCount(Wrappers.<TopicComments>query().eq("tid", tp.getTid()).orderByDesc("date")));
+            return commentVO;
+        }).toList();
+        return list;
+    }
+
+    private void shortContent(JSONArray ops, StringBuilder previewText, Consumer<Object> imageHandler){
+        for (Object o : ops) {
+            Object insert = JSONObject.from(o).get("insert");
+            if (insert instanceof String text) {
+                if (previewText.length() > 300) continue;
+                previewText.append(text);
+            } else if (insert instanceof Map<?, ?> map) {
+                Optional.ofNullable(map.get("image")).ifPresent(imageHandler);
+            }
+        }
     }
 
     @Override
@@ -267,15 +313,7 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         JSONArray ops = JSON.parseObject(topic.getContent()).getJSONArray("ops");
         topicPreviewVO.setLike(baseMapper.interactCount(topic.getId(), "like"));
         topicPreviewVO.setCollect(baseMapper.interactCount(topic.getId(), "collect"));
-        for (Object o : ops) {
-            Object insert = JSONObject.from(o).get("insert");
-            if (insert instanceof String text) {
-                if (previewText.length() > 300) continue;
-                previewText.append(text);
-            } else if (insert instanceof Map<?, ?> map) {
-                Optional.ofNullable(map.get("image")).ifPresent(obj -> images.add(obj.toString()));
-            }
-        }
+        shortContent(ops, previewText, (obj) -> images.add(obj.toString()));
         topicPreviewVO.setImages(images);
         topicPreviewVO.setTopicDescription(previewText.toString());
         return topicPreviewVO;

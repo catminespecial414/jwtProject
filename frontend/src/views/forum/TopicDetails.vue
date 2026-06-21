@@ -13,7 +13,8 @@ const tid = route.params.tid;
 
 const topic = reactive({
   data: null,
-  comments: []
+  comments: [],
+  page: 1
 })
 
 const interactList = reactive({
@@ -57,7 +58,8 @@ function interact(type, message) {
 
 const init = () => get('api/forum/topic?tid=' + tid, (data) => {
   store.articles = data
-  topic.data = data;
+  topic.data = data
+  comment(0)
   interactList['like'].active = data.interact.like
   interactList['collect'].active = data.interact.collect
 })
@@ -103,6 +105,17 @@ function updateTopic(editors) {
 
 //评论
 const showComment = ref(false)
+
+function comment(page) {
+  topic.page = page || 1
+  get(`api/forum/comments?tid=${tid}&page=${topic.page}`, (data) => {
+    topic.comments = data || []
+  })
+}
+
+function handleReply(tid) {
+
+}
 </script>
 <template>
   <div style="display: flex;margin: 10px auto; gap: 10px;max-width: 1000px;padding: 0 10px" v-if="topic.data">
@@ -149,9 +162,85 @@ const showComment = ref(false)
       <!--      //TODO:-->
       <light-card class="rewards"></light-card>
       <!--      //TODO:-->
-      <light-card class="comments">
-
-      </light-card>
+      <transition name="el-fade-in-linear" , mode="in-out">
+        <light-card style="padding: 0 10px">
+          <!--标题-->
+          <div style="margin:10px 0;padding: 0 0 0 10px">
+            <h3 style="color: #5e5e5e;font-size: 20px">评论</h3>
+          </div>
+          <div
+              style="    box-sizing: border-box;margin: 0px;min-width: 0px;padding-left: 10px;padding-right: 10px;"
+              v-if="topic.comments && topic.comments.length > 0">
+            <div v-for="(comment, index) in topic.comments"
+                 :key="comment.tid"
+                 style="overflow: inherit">
+              <div style="box-sizing: border-box;display: flex;margin:0;padding: 10px 0">
+                <!-- 左侧头像 -->
+                <div style="flex: 0 0 auto;box-sizing: border-box;">
+                  <el-avatar :src="store.avatarUserUrl(comment.user.avatar)" :size="45"
+                             style="display: block;position: relative"/>
+                </div>
+                <!-- 右侧内容 -->
+                <div style="width:calc(100% - 75px);margin-left: 10px;flex: 0 0 auto">
+                  <div
+                      style="box-sizing: border-box;margin: 0px;min-width: 0px;-webkit-box-pack: justify;justify-content: space-between;color: rgb(145, 150, 161);display: flex;">
+                    <span style="position: relative;font-size: 15px">
+                      {{ comment.user.username }}
+                    </span>
+                    <div></div>
+                  </div>
+                  <div
+                      style="box-sizing: border-box; margin: 4px 0px 0px; min-width: 0px; overflow: hidden; overflow-wrap: break-word; font-size: 15px; line-height: 21px;">
+                    {{ comment.content }}
+                  </div>
+                  <div
+                      style="box-sizing: border-box;margin: 4px 0px 0px;min-width: 0px;-webkit-box-align: center;align-items: center;display: flex;">
+                    <div
+                        style="box-sizing: border-box;margin: 0px;min-width: 0px;-webkit-box-align: center;align-items: center;flex: 1 1 auto;font-size: 14px;color: rgb(145, 150, 161);display: flex;">
+                      {{ new Date(comment.date).toLocaleString() }}
+                    </div>
+                    <div>
+                      <el-button
+                          type="text"
+                          @click="handleReply(comment.tid)"
+                          style="color: grey;font-size: 12px;"
+                      >
+                        回复
+                      </el-button>
+                      <el-button
+                          type="text"
+                          @click="handleReply(comment.tid)"
+                          style="color: grey;font-size: 12px;">
+                        点赞
+                      </el-button>
+                      <el-button
+                          type="text"
+                          @click=";comment.quote = comment"
+                          v-if="comment.user.id === store.user.id"
+                          style="color: grey;font-size: 12px;">
+                        删除
+                      </el-button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <el-divider style="margin: 3px 0"/>
+            </div>
+          </div>
+          <div v-else class="no-comments">
+            <el-empty description="暂无评论"/>
+          </div>
+          <el-pagination
+              background
+              layout="prev, pager, next"
+              v-model:current-page="topic.page"
+              @current-change="comment"
+              :total="topic.data.comments"
+              :page-size="10"
+              hide-on-single-page
+              style="margin-top: 20px; display: flex; justify-content: center;"/>
+        </light-card>
+      </transition>
 
 
     </div>
@@ -275,7 +364,7 @@ const showComment = ref(false)
       </div>
     </div>
     <!--其他组件-->
-    <div >
+    <div>
       <topic-editor :show="edit" @close="edit=false" v-if="topic.data"
                     :types="store.forum.types"
 
@@ -286,8 +375,19 @@ const showComment = ref(false)
         defaultType: topic.data.type,
         defaultButton: '立即修改'}"/>
       <div class="add-comment" @click="showComment=!showComment">
-        <el-icon><Plus/></el-icon>
+        <el-icon>
+          <Plus/>
+        </el-icon>
       </div>
+      <!--      <InteractButton-->
+      <!--          :interact="{like: {name: 'like', active: false, count: 0}}"-->
+      <!--          @interact="(type) => {}"-->
+      <!--          :editable="-1"-->
+      <!--          :commentable="true"-->
+      <!--          v-model:showComment="showComment"-->
+      <!--          :tid="tid"-->
+      <!--          :quote="replyQuote"-->
+      <!--      />-->
     </div>
   </div>
 
@@ -353,11 +453,6 @@ const showComment = ref(false)
       overflow: hidden;
       -webkit-box-orient: vertical;
     }
-
-    .comments {
-
-    }
-
   }
 
   .topic-content {
@@ -440,7 +535,7 @@ const showComment = ref(false)
   }
 }
 
-.add-comment{
+.add-comment {
   position: fixed;
   bottom: 20px;
   right: 20px;
@@ -452,7 +547,7 @@ const showComment = ref(false)
   background: var(--el-bg-color);
   box-shadow: var(--el-box-shadow-lighter);
 
-  &:hover{
+  &:hover {
     background: var(--el-bg-hover);
     cursor: pointer;
   }

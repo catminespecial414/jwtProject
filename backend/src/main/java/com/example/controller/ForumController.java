@@ -90,4 +90,9 @@ public class ForumController {
         topicService.addComments(id, addCommentsVO);
         return RestBean.success();
     }
+
+    @GetMapping("comments")
+    public RestBean<List<CommentVO>> comment(@RequestParam int tid, @RequestParam @Min(0) int page){
+        return RestBean.success(topicService.getComments(tid, page));
+    }
 }
