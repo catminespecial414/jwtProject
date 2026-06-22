@@ -12,12 +12,12 @@ const props = defineProps({
   commentable: Boolean,
   showComment: Boolean,
   tid: Number,
-  quote: Number,
+  quote: Object,
 })
 
 const store = useStore()
 
-const emit = defineEmits(['interact', 'hidden', 'edit','update:showComment'])
+const emit = defineEmits(['interact', 'hidden', 'edit','comment', 'update:showComment','title'])
 
 function toggleComment() {
   emit('update:showComment', !props.showComment)
@@ -98,7 +98,7 @@ function handleEdit() {
   <!-- 评论区 -->
   <div class="comments-wrapper" v-show="props.showComment"
   >
-    <comments-bar :tid="props.tid" :quote="props.quote"/>
+    <comments-bar :tid="props.tid" :quote="props.quote" :clear="!props.showComment"/>
   </div>
 </template>
 

@@ -17,4 +17,5 @@ public class TopicComments {
     Date date;
     Integer quote;
     String content;
+    Integer likes;
 }

@@ -13,8 +13,14 @@ const tid = route.params.tid;
 
 const topic = reactive({
   data: null,
-  comments: [],
+  comments: null,
   page: 1
+})
+
+const comment = reactive({
+  show: false,
+  text: '',
+  quote: null
 })
 
 const interactList = reactive({
@@ -59,7 +65,7 @@ function interact(type, message) {
 const init = () => get('api/forum/topic?tid=' + tid, (data) => {
   store.articles = data
   topic.data = data
-  comment(0)
+  loadComment(0)
   interactList['like'].active = data.interact.like
   interactList['collect'].active = data.interact.collect
 })
@@ -106,15 +112,35 @@ function updateTopic(editors) {
 //评论
 const showComment = ref(false)
 
-function comment(page) {
+function loadComment(page) {
+  topic.comments = null
+  // page 是从1开始的页码，后端需要的是从0开始的索引
+  const pageIndex = (page || 1) - 1
   topic.page = page || 1
-  get(`api/forum/comments?tid=${tid}&page=${topic.page}`, (data) => {
+  get(`api/forum/comments?tid=${tid}&page=${pageIndex}`, (data) => {
     topic.comments = data || []
   })
 }
 
-function handleReply(tid) {
+function handleReply(quote) {
+  showComment.value = true;
 
+
+}
+
+function onCommentAdd() {
+  comment.show = false
+  // 重新加载第一页评论
+  loadComment(0)
+}
+
+function deleteComment(id){
+  get(`api/forum/delete-comment?cid=${id}`, data => {
+    if(data){
+      ElMessage.success("删除成功")
+      loadComment(topic.page)
+    }
+  })
 }
 </script>
 <template>
@@ -123,7 +149,7 @@ function handleReply(tid) {
       <light-card class="topic-header" :class="{ sticky: isSticky }">
         <h1 class="title">{{ store.articles.title }}</h1>
         <div style="display: flex; align-items: center;">
-          <div class="tags" style="margin-top: 10px; display: flex; align-items: center;">
+          <div class="tags" style="margin-top: 10px; display: flex; align-items: center;width: 70px">
             <el-icon>
               <Collection/>
             </el-icon>
@@ -153,9 +179,11 @@ function handleReply(tid) {
             :editable="topic.data.user.id"
             @edit="edit = true"
             :commentable="true"
-            v-model:showComment="showComment"
             :tid="tid"
-            :quote="-1"
+            :quote="comment.quote"
+            v-model:showComment="showComment"
+            @comment="onCommentAdd"
+            @close="comment.show = false"
         />
       </light-card>
 
@@ -169,15 +197,15 @@ function handleReply(tid) {
             <h3 style="color: #5e5e5e;font-size: 20px">评论</h3>
           </div>
           <div
-              style="    box-sizing: border-box;margin: 0px;min-width: 0px;padding-left: 10px;padding-right: 10px;"
-              v-if="topic.comments && topic.comments.length > 0">
-            <div v-for="(comment, index) in topic.comments"
-                 :key="comment.tid"
+              style="box-sizing: border-box;margin: 0;min-width: 0;padding-left: 10px;padding-right: 10px;"
+              v-if="topic.comments">
+            <div v-for="(item, index) in topic.comments"
+                 :key="item.tid"
                  style="overflow: inherit">
               <div style="box-sizing: border-box;display: flex;margin:0;padding: 10px 0">
                 <!-- 左侧头像 -->
                 <div style="flex: 0 0 auto;box-sizing: border-box;">
-                  <el-avatar :src="store.avatarUserUrl(comment.user.avatar)" :size="45"
+                  <el-avatar :src="store.avatarUserUrl(item.user.avatar)" :size="45"
                              style="display: block;position: relative"/>
                 </div>
                 <!-- 右侧内容 -->
@@ -185,38 +213,39 @@ function handleReply(tid) {
                   <div
                       style="box-sizing: border-box;margin: 0px;min-width: 0px;-webkit-box-pack: justify;justify-content: space-between;color: rgb(145, 150, 161);display: flex;">
                     <span style="position: relative;font-size: 15px">
-                      {{ comment.user.username }}
+                      {{ item.user.username }}
                     </span>
                     <div></div>
                   </div>
-                  <div
-                      style="box-sizing: border-box; margin: 4px 0px 0px; min-width: 0px; overflow: hidden; overflow-wrap: break-word; font-size: 15px; line-height: 21px;">
-                    {{ comment.content }}
+                  <div style="box-sizing: border-box; margin: 4px 0px 0px; min-width: 0px; overflow: hidden; overflow-wrap: break-word; font-size: 15px; line-height: 21px;">
+                    <div style="font-size: 13px;color: grey;background-color: rgba(94, 94, 94, 0.2);padding: 4px;margin: 5px 0;border-radius: 3px;min-height: 0;" v-show="item.quote">
+                      {{ item.quote ? '回复给: ' + item.quote + ': ' : '' }}
+                    </div>{{ item.content }}
                   </div>
                   <div
                       style="box-sizing: border-box;margin: 4px 0px 0px;min-width: 0px;-webkit-box-align: center;align-items: center;display: flex;">
                     <div
                         style="box-sizing: border-box;margin: 0px;min-width: 0px;-webkit-box-align: center;align-items: center;flex: 1 1 auto;font-size: 14px;color: rgb(145, 150, 161);display: flex;">
-                      {{ new Date(comment.date).toLocaleString() }}
+                      {{ new Date(item.date).toLocaleString() }}
                     </div>
                     <div>
                       <el-button
                           type="text"
-                          @click="handleReply(comment.tid)"
+                          @click="handleReply(comment.quote = item);"
                           style="color: grey;font-size: 12px;"
                       >
                         回复
                       </el-button>
                       <el-button
                           type="text"
-                          @click="handleReply(comment.tid)"
+                          @click="handleReply(item.tid);"
                           style="color: grey;font-size: 12px;">
                         点赞
                       </el-button>
                       <el-button
                           type="text"
-                          @click=";comment.quote = comment"
-                          v-if="comment.user.id === store.user.id"
+                          @click="deleteComment(item.id);"
+                          v-if="item.user.id === store.user.id"
                           style="color: grey;font-size: 12px;">
                         删除
                       </el-button>
@@ -234,11 +263,12 @@ function handleReply(tid) {
               background
               layout="prev, pager, next"
               v-model:current-page="topic.page"
-              @current-change="comment"
+              @current-change="loadComment"
               :total="topic.data.comments"
+              @click="console.log(topic.page)"
               :page-size="10"
               hide-on-single-page
-              style="margin-top: 20px; display: flex; justify-content: center;"/>
+              style="margin-top: 10px; display: flex; justify-content: center;margin-bottom: 10px"/>
         </light-card>
       </transition>
 
@@ -379,16 +409,12 @@ function handleReply(tid) {
           <Plus/>
         </el-icon>
       </div>
-      <!--      <InteractButton-->
-      <!--          :interact="{like: {name: 'like', active: false, count: 0}}"-->
-      <!--          @interact="(type) => {}"-->
-      <!--          :editable="-1"-->
-      <!--          :commentable="true"-->
-      <!--          v-model:showComment="showComment"-->
-      <!--          :tid="tid"-->
-      <!--          :quote="replyQuote"-->
-      <!--      />-->
     </div>
+<!--    <div>-->
+<!--      <el-drawer>-->
+<!--        <comments-bar :quote="" :tid="tid"/>-->
+<!--      </el-drawer>-->
+<!--    </div>-->
   </div>
 
 </template>

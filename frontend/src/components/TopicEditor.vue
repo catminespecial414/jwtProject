@@ -1,5 +1,5 @@
 <script setup>
-import {computed, nextTick, reactive, ref} from "vue";
+import {computed, nextTick, onMounted, reactive, ref} from "vue";
 import MarkdownEditor from "@/components/MarkdownEditor.vue";
 import {Document} from "@element-plus/icons-vue" ;
 import {post} from "@/net/index.js";
@@ -75,12 +75,6 @@ function deltaToText(delta) {
   return str.replace(/\s/g, "")
 }
 
-const countTextLength = computed(() => {
-  return deltaToText(editors.text).length || 0
-})
-
-const refEditor = ref()
-
 const store = useStore()
 
 function initEditor() {
@@ -149,7 +143,7 @@ function initEditor() {
 
         <div style="display: flex;justify-content: space-between;margin-top: 10px;padding: 0 15px;">
           <div style="font-size: 14px;color: gray">
-            {{ countTextLength }}/30000
+            {{ deltaToText(editors.text).length }}/30000
           </div>
           <div>
             <el-button type="success" plain @click="submitTopic">{{ props.defaultContent.defaultButton }}</el-button>

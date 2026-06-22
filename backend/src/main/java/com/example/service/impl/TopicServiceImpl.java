@@ -18,6 +18,7 @@ import com.example.entity.vo.response.TopicDetailsVO;
 import com.example.entity.vo.response.TopicPreviewVO;
 import com.example.entity.vo.response.TopicTopVO;
 import com.example.mapper.*;
+import com.example.service.NotificationService;
 import com.example.service.TopicService;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
@@ -59,6 +60,9 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
 
     @Resource
     StringRedisTemplate template;
+
+    @Resource
+    NotificationService notificationService;
 
     @PostConstruct
     private void initTypes() {
@@ -115,8 +119,8 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
     @Override
     public String addComments(int uid, AddCommentsVO vo) {
         String key = Const.FORUM_TOPIC_COMMENT_COUNTER + uid;
-        //两分钟内发5条
-        if(!flowUtils.limitPeriodCounterCheck(key, 5, 120)) {
+        //一分钟内发5条
+        if(!flowUtils.limitPeriodCounterCheck(key, 5, 60)) {
             return "发送频繁!";
         }
 //        if(textLimitCheck(JSONObject.parseObject(vo.getContent()), 500)){
@@ -127,6 +131,33 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         BeanUtils.copyProperties(vo, topicComments);
         topicComments.setDate(new Date());
         topicCommentsMapper.insert(topicComments);
+        Topic topic = baseMapper.selectById(vo.getTid());
+        Account account = accountMapper.selectById(uid);
+//TODO        注意这里需要修改,否则没法用
+
+//        if(vo.getQuote() < 0){
+//            TopicComments comments = topicCommentsMapper.selectById(vo.getQuote());
+//            if(!Objects.equals(comments.getUid(), account.getId())){
+//                notificationService.addNotification(Notification.builder()
+//                                .time(new Date())
+//                                .title("评论回复")
+//                                .content("用户" + account.getUsername() + "回复了你的评论")
+//                                .uid(comments.getUid())
+//                                .type("success")
+//                                .url("index/topic-detail" + comments.getTid())
+//                        .build());
+//            }
+//            else if (!Objects.equals(comments.getUid(), topic.getUid())){
+//                notificationService.addNotification(Notification.builder()
+//                                .time(new Date())
+//                                .title("评论回复")
+//                                .content("用户" + account.getUsername() + "回复了你的帖子")
+//                                .uid(topic.getUid())
+//                                .type("success")
+//                                .url("index/topic-detail" + comments.getTid())
+//                        .build());
+//            }
+//        }
         return null;
     }
 
@@ -145,21 +176,24 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
             CommentVO commentVO = new CommentVO();
             BeanUtils.copyProperties(tp, commentVO);
             if (tp.getQuote() > 0) {
-//                JSONObject object = JSONObject.parseObject(
-//                        topicCommentsMapper.selectOne(Wrappers.<TopicComments>query().eq("id", tp.getId())).getContent()
-//                );
-//                StringBuilder stringBuilder = new StringBuilder();
-//                this.shortContent(object.getJSONArray("ops"),stringBuilder, ignore -> {});
-//                commentVO.setQuote(Integer.parseInt(stringBuilder.toString()));
-                commentVO.setQuote(tp.getQuote());
+                TopicComments quotedComment = topicCommentsMapper.selectOne(Wrappers.<TopicComments>query().eq("id", tp.getQuote()).orderByDesc("date"));
+                if (quotedComment != null) {
+                    commentVO.setQuote(accountMapper.selectById(quotedComment.getUid()).getUsername() + " " +  quotedComment.getContent());
+                } else {
+                    commentVO.setQuote("原帖已删除");
+                }
                 commentVO.setContent(tp.getContent());
             }
             CommentVO.User user = fillUserDetailsByPrivacy(new CommentVO.User(), tp.getUid());
             commentVO.setUser(user);
-            commentVO.setComments(topicCommentsMapper.selectCount(Wrappers.<TopicComments>query().eq("tid", tp.getTid()).orderByDesc("date")));
             return commentVO;
         }).toList();
         return list;
+    }
+
+    @Override
+    public void deleteComment(int id, int cid) {
+        topicCommentsMapper.delete(Wrappers.<TopicComments>query().eq("id", cid).eq("uid", id));
     }
 
     private void shortContent(JSONArray ops, StringBuilder previewText, Consumer<Object> imageHandler){
@@ -222,6 +256,7 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
                 hasInteract(tid, uid, "collect")
         );
         topicDetailsVO.setInteract(interact);
+        topicDetailsVO.setComments(topicCommentsMapper.selectCount(Wrappers.<TopicComments>query().eq("tid", tid)));
         return topicDetailsVO;
     }
 
@@ -298,7 +333,11 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         AccountDetails accountDetails = accountDetailsMapper.selectById(uid);
         AccountPrivacy accountPrivacy = accountPrivacyMapper.selectById(uid);
         Account account = accountMapper.selectById(uid);
-        String[] ignores = accountPrivacy.hiddenFields();
+        String[] ignores;
+        if(accountPrivacy != null) {
+            ignores =accountPrivacy.hiddenFields();
+        }
+        else ignores = new String[0];
         BeanUtils.copyProperties(account, target, ignores);
         BeanUtils.copyProperties(accountDetails, target, ignores);
         return target;

@@ -7,12 +7,13 @@ import java.util.Date;
 
 @Data
 public class CommentVO {
+    int id;
     int tid;
-    int quote;
+    //注意这里的quote和Comment类的quote不同,是引用的评论的内容
+    String quote;
     String content;
     Date date;
     User user;
-    Long comments;
     @Data
     public static class User {
         Integer id;

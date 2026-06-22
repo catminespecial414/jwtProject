@@ -33,4 +33,6 @@ public interface TopicService extends IService<Topic> {
     String addComments(int uid, AddCommentsVO addCommentsVO);
 
     List<CommentVO> getComments(int tid, int page);
+
+    void deleteComment(int id, int cid);
 }

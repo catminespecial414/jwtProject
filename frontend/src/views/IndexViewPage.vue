@@ -56,6 +56,26 @@ const searchInput = reactive({
   text: ''
 })
 
+//消息相关
+const notification = ref([]);
+
+const loadNotification = () => {
+  get('api/notification/list', data => notification.value = data)
+}
+
+function confirmNotification(id, url){
+  get(`api/notification/delete?id=${id}`, () => {
+    loadNotification()
+    window.open(url)
+  })
+}
+
+function deleteAllNotification(id){
+  get(`api/notification/delete-all`, () => {
+    loadNotification()
+  })
+}
+
 </script>
 
 <template>
@@ -91,6 +111,33 @@ const searchInput = reactive({
           </el-input>
         </div>
         <div class="user-info" style="text-align: right">
+          <el-popover>
+            <template #reference>
+              <el-badge is-dot style="margin-right: 10px" hidden="notification.length">
+                <div class="notification">
+                  <el-icon style="">
+                    <Bell/>
+                  </el-icon>
+                  <div>消息</div>
+                </div>
+              </el-badge>
+            </template>
+            <el-empty :image-size="50" description="还没有消息哦" v-if="notification.length <= 0"/>
+            <el-scrollbar :max-height="300" v-else>
+              <light-card v-for="item in notification" class="notification-item"
+                          @click="confirmNotification(item.id, item.url)">
+                <div>
+                  <el-tag size="small" :type="item.type">消息</el-tag>
+                  <span style="font-weight: bold">{{item.title||'我是默认标题'}}</span>
+                </div>
+                <el-divider style="margin: 5px 0"/>
+                <div style="font-size: 13px">
+                  {{item.content||'我是默认内容'}}
+                </div>
+              </light-card>
+            </el-scrollbar>
+            <el-button @click="notification.length = 0;deleteAllNotification" v-if="notification.length > 1">清空</el-button>
+          </el-popover>
           <div class="profile">
             <div>{{ store.user.username }}</div>
             <div>{{ store.user.email }}</div>
@@ -419,6 +466,25 @@ const searchInput = reactive({
 .main-content {
   width: 100vw;
   height: 100vh;
+}
+
+.notification {
+  font-size: 14px;
+  line-height: 14px;
+  color: grey;
+  text-align: center;
+  transition: .3s;
+
+  &:hover {
+    color: var(--el-color-primary);
+  }
+  .notification-item {
+    transition: .3s;
+    &:hover {
+      cursor: pointer;
+      background-color: var(--el-bg-color-hover);
+    }
+  }
 }
 
 .main-content-header {

@@ -11,7 +11,7 @@ import {
   Paperclip,
   Picture
 } from "@element-plus/icons-vue";
-import {computed, reactive, ref, watch} from "vue";
+import {computed, onMounted, reactive, ref, watch} from "vue";
 import bilibili from "@/assets/bilibili.png"
 import {get, post} from "@/net/index.js";
 import {ElMessage} from "element-plus";
@@ -35,9 +35,9 @@ const today = computed(() => {
 
 
 function getTopicList() {
-  if(topic.end) return
+  if (topic.end) return
   get(`api/forum/list-topic?page=${topic.page}&type=${topic.type}&filter=time`, (data) => {
-    if(data) {
+    if (data) {
       data.forEach((item) => {
 
         item.interact = {
@@ -58,17 +58,17 @@ function getTopicList() {
       })
       topic.page++
     }
-    if(!data || data.length < 10)
+    if (!data || data.length < 10)
       topic.end = true
   })
 }
 
-function onTopicCreate(){
+function onTopicCreate() {
   editor.value = false
   resetTopicList()
 }
 
-function resetTopicList(){
+function resetTopicList() {
   topic.topicList = []
   topic.page = 1
   topic.end = false
@@ -77,8 +77,7 @@ function resetTopicList(){
 
 get("api/forum/top-list-topic", (data) => {
   topic.top = data
-}, {
-})
+}, {})
 
 const mode = [{
   name: 'search',
@@ -137,6 +136,15 @@ watch(() => topic.type, () => {
 
 //我的收藏列表相关
 const collect = ref(false)
+
+//获取IP地址
+const IP = ref()
+onMounted(async () => {
+  const res = await fetch('https://api.ipify.org?format=json')
+  const data = await res.json()
+  IP.value = data.ip
+})
+
 </script>
 
 <template>
@@ -169,7 +177,9 @@ const collect = ref(false)
 
         <div class="search-toolbar">
           <el-dropdown @command="changeMode">
-            <el-icon><Edit /></el-icon>
+            <el-icon>
+              <Edit/>
+            </el-icon>
 
             <template #dropdown>
               <el-dropdown-menu>
@@ -184,10 +194,18 @@ const collect = ref(false)
             </template>
           </el-dropdown>
 
-          <el-icon><Document /></el-icon>
-          <el-icon><Compass /></el-icon>
-          <el-icon><Picture /></el-icon>
-          <el-icon><Microphone /></el-icon>
+          <el-icon>
+            <Document/>
+          </el-icon>
+          <el-icon>
+            <Compass/>
+          </el-icon>
+          <el-icon>
+            <Picture/>
+          </el-icon>
+          <el-icon>
+            <Microphone/>
+          </el-icon>
         </div>
       </LightCard>
 
@@ -195,7 +213,7 @@ const collect = ref(false)
       <light-card style="display: flex;flex-direction: column;gap: 10px;margin-top: 10px;padding: 10px 10px">
         <div class="top-topic-card" v-for="item in topic.top" @click="router.push('/index/topic-detail/' + item.id)">
           <el-tag type="info" size="small"> {{ getTypeLabel(item.type) }}</el-tag>
-          <div>{{item.title}}</div>
+          <div>{{ item.title }}</div>
           <div> {{ new Date(item.time).toLocaleTimeString() }}</div>
         </div>
       </light-card>
@@ -218,8 +236,8 @@ const collect = ref(false)
             <div v-infinite-scroll="getTopicList">
               <div style="display: flex; margin: 10px 0 0 0;flex-direction: column; gap: 10px">
                 <LightCard class="topic-card" v-for="item in topic.topicList"
-                @click="router.push('/index/topic-detail/' + item.id)">
-                  <div class="topic-header" >
+                           @click="router.push('/index/topic-detail/' + item.id)">
+                  <div class="topic-header">
                     <el-avatar :size="30" :src="store.avatarUserUrl(item.avatar)"/>
                     <div style="margin-left: 7px;transform: translateY(1px)">
                       <div style="font-size: 13px;font-weight: bold">{{ item.username }}</div>
@@ -242,7 +260,8 @@ const collect = ref(false)
                     <el-image class="topic-image" v-for="img in item.images" :src="img" fit="cover"/>
                   </div>
                   <div style="margin: 10px 0 0 0 ">
-                    <interact-button :interact="item.interact" aria-readonly="true" style="pointer-events: none" :commentable="false"></interact-button>
+                    <interact-button :interact="item.interact" aria-readonly="true" style="pointer-events: none"
+                                     :commentable="false"></interact-button>
                   </div>
                 </LightCard>
               </div>
@@ -256,7 +275,9 @@ const collect = ref(false)
         <div @click="collect = true" class="collect-list-button">
 
           <light-card style="width: calc(100%); padding-bottom:10px">
-            <el-icon style="transform: translateY(3px)"><CollectionTag /></el-icon>
+            <el-icon style="transform: translateY(3px)">
+              <CollectionTag/>
+            </el-icon>
             查看我的收藏
           </light-card>
         </div>
@@ -289,7 +310,7 @@ const collect = ref(false)
           </div>
           <div class="info_text">
             <div>当前IP地址:</div>
-            <div>"127.0.0.1"</div>
+            <div>{{IP}}</div>
           </div>
         </light-card>
         <light-card style="margin-top: 10px;background-color: var(--el-datepicker-bg-color)">
@@ -397,6 +418,7 @@ const collect = ref(false)
     }
   }
 }
+
 .top-topic-card {
   display: flex;
   align-items: center;
@@ -412,13 +434,14 @@ const collect = ref(false)
     font-size: 13px;
   }
 }
+
 .topic-card {
   padding: 14px;
   border-radius: 5px;
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 30px rgba(0,0,0,.08);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, .08);
   }
 
   .topic-content {
@@ -432,6 +455,7 @@ const collect = ref(false)
     text-overflow: ellipsis;
   }
 }
+
 .topic-header {
 
 }

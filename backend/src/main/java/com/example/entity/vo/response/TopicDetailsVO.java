@@ -14,6 +14,7 @@ public class TopicDetailsVO {
     Date time;
     User user;
     Interact interact;
+    Long comments;
 
     @AllArgsConstructor
     @Data

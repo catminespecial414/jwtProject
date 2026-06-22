@@ -23,7 +23,6 @@ import static com.example.Utils.Const.ORDER_LIMIT;
 public class FlowLimitFilter extends HttpFilter {
     @Resource
     StringRedisTemplate template;
-
     protected void doFilter(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws IOException, ServletException {
         String address = request.getRemoteAddr();
         if (this.requestCountLimit(address)) {

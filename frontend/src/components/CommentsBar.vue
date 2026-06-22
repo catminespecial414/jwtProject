@@ -2,7 +2,7 @@
 
 import {Avatar, Compass, Document, Microphone, Picture} from "@element-plus/icons-vue";
 import {useStore} from "@/store/index.js"
-import {ref} from "vue";
+import {onMounted, ref} from "vue";
 import {get, post} from "@/net/index.js";
 const store = useStore()
 
@@ -10,17 +10,19 @@ const text = ref('')
 
 const props = defineProps({
   tid: Number,
-  quote: Number,
+  quote: Object,
+  clear: Boolean,
 });
 
 function submitComment() {
   post("api/forum/add-comment", {
     tid: props.tid,
-    quote: props.quote,
+    quote: !props.quote ? -1 : props.quote.id,
     // content: JSON.parse(text.value),
     content: text.value,
   }, () => {
     ElMessage.success("评论发表成功!")
+
   })
 }
 
@@ -39,7 +41,7 @@ function submitComment() {
             type="textarea"
             :rows="1"
             resize="none"
-            placeholder="分享你的想法..."
+            :placeholder="quote ? '回复 @' + props.quote.user.username + '...' : '分享你的想法...'"
         />
 
         <div class="toolbar">

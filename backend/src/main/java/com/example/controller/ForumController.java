@@ -95,4 +95,11 @@ public class ForumController {
     public RestBean<List<CommentVO>> comment(@RequestParam int tid, @RequestParam @Min(0) int page){
         return RestBean.success(topicService.getComments(tid, page));
     }
+
+    @GetMapping("delete-comment")
+        public RestBean<Void> deleteComment(@RequestAttribute(Const.ATTR_USER_ID) int id,
+                                           @RequestParam int cid){
+            topicService.deleteComment(id, cid);
+            return RestBean.success();
+        }
 }
