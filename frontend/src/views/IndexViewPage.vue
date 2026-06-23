@@ -1,7 +1,6 @@
 <script setup>
 import {get} from "@/net/index.js"
-import {useStore} from "@/store/index.js";
-import {reactive, ref} from "vue";
+import {inject, reactive, ref} from "vue";
 import {
   Bell,
   ChatLineRound,
@@ -18,13 +17,7 @@ import {
 } from "@element-plus/icons-vue";
 import bilibili from "@/assets/bilibili.png"
 
-const store = useStore()
-const loading = ref(true)
-
-get('api/user/info', (data) => {
-  loading.value = false
-  store.setUser?.(data)
-})
+const loading = inject('userLoading')
 
 //aside相关
 

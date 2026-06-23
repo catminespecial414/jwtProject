@@ -1,8 +1,9 @@
 <script setup>
-import {reactive, ref} from "vue";
+import {inject, reactive, ref} from "vue";
 import {Key, User} from "@element-plus/icons-vue";
 import {login} from "@/net/index.js"
 import router from "@/router/index.js";
+import {getUserInfo} from "@/net/api/user.js";
 // import router from "@/router/index.js";
 
 const form = reactive({
@@ -32,10 +33,13 @@ const rule = {
       {required: true, message: "input your password or verify code"}
   ]
 }
+
+const loading = inject('userLoading')
 function checkLoginMessage(){
   formRef.value.validate(valid => {
     if (valid) {
       login(form.username, form.password, form.remember, () =>{
+        getUserInfo(loading)
         router.push('/index')
       })
     }

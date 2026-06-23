@@ -12,11 +12,6 @@ const loading = ref(true)
 
 const store = useStore()
 
-get('api/user/info', (data) => {
-  loading.value = false
-  store.setUser?.(data)
-})
-
 // 展开/收起图标
 
 const ExpandIcon = Expand
