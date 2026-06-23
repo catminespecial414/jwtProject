@@ -65,6 +65,7 @@ declare module 'vue' {
     TopicCollect: typeof import('./src/components/TopicCollect.vue')['default']
     TopicEditor: typeof import('./src/components/TopicEditor.vue')['default']
     TopicTag: typeof import('./src/components/TopicTag.vue')['default']
+    UserInfo: typeof import('./src/components/UserInfo.vue')['default']
     Weather: typeof import('./src/components/Weather.vue')['default']
   }
   export interface GlobalDirectives {

@@ -20,24 +20,24 @@ function takeAccessToken() {
         ElMessage.info('access token expired!')
         return null
     }
-    return authObj.token
+    return authObj
 }
 export function accessHeader(){
-    const token = takeAccessToken()
+    const token = takeAccessToken()?.token
     return token ? {
         'Authorization': `Bearer ${token}`
     } : {}
 }
 
-export function unauthorized(){
-    return !takeAccessToken()
+export function isUnauthorized(){
+    return !takeAccessToken()?.token
 }
 function deleteAccessToken() {
     localStorage.removeItem(authItemName)
     sessionStorage.removeItem(authItemName);
 }
-function storeAccessToken(Token, remember, expire) {
-    const authObj = {token: Token, expire: expire};
+function storeAccessToken(Token, remember, expire, role) {
+    const authObj = {token: Token, expire: expire, role: role};
     const TokenStr = JSON.stringify(authObj);
     //勾选"记住我",就存储到本地和云端
     if (remember) {
@@ -87,7 +87,7 @@ export function login(username, password, remember, success, failure = defaultFa
             username: username,
             password: password,
         },(data) => {
-            storeAccessToken(data.token, remember, data.expire);
+            storeAccessToken(data.token, remember, data.expire, data.role);
             ElMessage.success('login successfully')
             success(data)
         },failure)
@@ -108,6 +108,10 @@ export function register(form, success, failure = defaultFailure) {
             success()
         },
         failure)
+}
+
+export function isRoleAdmin(){
+    return takeAccessToken()?.role === 'admin'
 }
 
 

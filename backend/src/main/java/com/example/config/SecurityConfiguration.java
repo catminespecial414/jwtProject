@@ -1,5 +1,6 @@
 package com.example.config;
 
+import com.example.Utils.Const;
 import com.example.Utils.JwtUtils;
 import com.example.entity.RestBean;
 import com.example.entity.dto.Account;
@@ -43,7 +44,7 @@ public class SecurityConfiguration {
                     conf
                             .requestMatchers("/api/auth/**", "/error").permitAll()
                             .requestMatchers("/image/**").permitAll()
-                            .anyRequest().authenticated();
+                            .anyRequest().hasAnyRole(Const.ROLE_DEFAULT, Const.ROLE_ADMIN);
                 })
                 .formLogin(conf -> {
                     conf

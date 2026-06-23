@@ -1,5 +1,5 @@
 import {createRouter, createWebHistory} from "vue-router"
-import {unauthorized} from "@/net/index.js";
+import {isUnauthorized} from "@/net/index.js";
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -65,11 +65,16 @@ const router = createRouter({
                 }
             ]
         },
+        {
+            path: '/admin',
+            name: 'admin',
+            component: () => import("@/views/AdminView.vue")
+        }
     ]
 });
 
 router.beforeEach((to, from) => {
-    const isAuthenticated = unauthorized()
+    const isAuthenticated = isUnauthorized()
     if (to.name.startsWith('welcome') && !isAuthenticated) {
         return 'index'
     } else if (to.fullPath.startsWith('/index') && isAuthenticated) {

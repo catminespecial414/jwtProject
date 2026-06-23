@@ -7,6 +7,10 @@ public class Const {
 
     public static final String FLOW_LIMIT_BLOCK = "flow:limit:";
 
+    //用户相关
+    public static final String ROLE_DEFAULT = "user";
+    public static final String ROLE_ADMIN = "admin";
+
     //邮件相关
     public static final String VERIFY_EMAIL_LIMIT = "verify:email:limit:";
     public static final String VERIFY_EMAIL_DATA = "verify:email:data:";
