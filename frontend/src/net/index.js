@@ -101,15 +101,6 @@ export function logout(success, failure = defaultFailure) {
     }, failure)
 }
 
-export function register(form, success, failure = defaultFailure) {
-    post('/api/auth/register',
-        {...form},
-        () => {
-            success()
-        },
-        failure)
-}
-
 export function isRoleAdmin(){
     return takeAccessToken()?.role === 'admin'
 }

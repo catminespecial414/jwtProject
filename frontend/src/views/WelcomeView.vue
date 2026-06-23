@@ -1,5 +1,4 @@
 <script setup>
-import {onMounted} from "vue";
 </script>
 
 <template>
@@ -50,11 +49,5 @@ import {onMounted} from "vue";
   height: 100%;
   object-fit: cover;
   object-position: top; /* 确保图片从顶部开始覆盖 */
-}
-.live2d-canvas {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top; /* Ensure the model is positioned correctly */
 }
 </style>

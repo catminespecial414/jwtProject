@@ -1,9 +1,9 @@
 <script setup>
 import {Setting, Lock, Message} from "@element-plus/icons-vue";
-import {computed, reactive, ref} from "vue";
-import {get, post} from "@/net/index.js";
+import {computed, onMounted, reactive, ref} from "vue";
 import {ElMessage} from "element-plus";
 import {useStore} from "@/store";
+import {apiAuthAskCode, apiAuthUerPrivacySave, apiAuthUserPrivacy, apiUserChangePassword} from "@/net/api/user.js";
 
 //隐私设置相关
 const privacyForm = reactive({
@@ -14,27 +14,20 @@ const privacyForm = reactive({
   sex: ''
 })
 
-const privacyFormRef = ref()
 const saving = ref(true)
 
-get("api/user/privacy", data => {
-  privacyForm.email = data.email
-  privacyForm.phone = data.phone
-  privacyForm.qq = data.phone
-  privacyForm.wx = data.wx
-  privacyForm.sex = data.sex
-  saving.value = false
+onMounted(() => {
+  apiAuthUserPrivacy(data => {
+    Object.assign(privacyForm, data)
+    saving.value = false
+  })
 })
 
 function savePrivacy(type, status) {
-  saving.value = true
-  post('api/user/save-privacy', {
+  apiAuthUerPrivacySave({
     type: type,
     status: Number(status)
-  }, () =>{
-    ElMessage.success("修改成功")
-    saving.value = false
-  })
+  }, saving)
 }
 
 const form = useStore().user;
@@ -74,53 +67,37 @@ const rule = {
     {pattern: /^[0-9]{5}$/, message: "verify code must be 5 digits", trigger: ["blur", "change"]}
   ],
   prepass: [
-    {required: true, message: "input your password" },
-    { max: 20, min: 6, message: "the length must be in 6-20", trigger: ["blur"] },
-  ]
-  ,pass : [
     {required: true, message: "input your password"},
-    { max: 20, min: 6, message: "the length must be in 6-20", trigger: ["blur"] },
+    {max: 20, min: 6, message: "the length must be in 6-20", trigger: ["blur"]},
+  ]
+  , pass: [
+    {required: true, message: "input your password"},
+    {max: 20, min: 6, message: "the length must be in 6-20", trigger: ["blur"]},
     {validator: SamePassword}
   ],
   checkPass: [
     {required: true, validator: ConformPassword},
-    { max: 20, min: 6, message: "the length must be in 6-20", trigger: ["blur", "change"] },
+    {max: 20, min: 6, message: "the length must be in 6-20", trigger: ["blur", "change"]},
   ]
 }
+
 function submitForm(formRef) {
   formRef.validate(valid => {
     if (valid) {
-        post('api/user/change-password', ruleForm , () => {
-          ElMessage.success("密码修改成功")
-        }, () =>{
-          ElMessage.error("密码修改失败")
-        })
+      apiUserChangePassword(ruleForm, () => {
+        ElMessage.success("密码修改成功")
+      }, () => {
+        ElMessage.error("密码修改失败")
+      })
     }
   })
 }
 
 const coldTime = ref(0)
-function askCode(){
-  if(isEmailValid.value) {
-    coldTime.value = 30
-    const coldTimeInterval = setInterval(() => {
-      coldTime.value -= 1; // 每秒递减
-      if (coldTime.value === 0) {
-        clearInterval(coldTimeInterval); // 倒计时结束，清除定时器
-      }
-    }, 1000);
 
-    get(
-        '/api/auth/ask-code?email=' + form.email + '&type=reset',
-        () => {
-          ElMessage.success("验证码已发送,请查收!");
-        },
-        (msg) => {
-          ElMessage.error("发送验证码失败，请稍后再试！" + msg);
-          coldTime.value = 0; // 失败时重置倒计时
-          clearInterval(coldTimeInterval);
-        }
-    );
+function askCode() {
+  if (isEmailValid.value) {
+    apiAuthAskCode(form, coldTime)
   } else {
     ElMessage.info("请输入正确的邮件名")
   }
@@ -137,19 +114,24 @@ const onValidate = (prop, isValid) => valid.value = isValid
 </script>
 <template>
   <div style="margin: 5px 5px 5px 5px;">
-    <div >
+    <div>
       <card :icon="Setting" title="用户隐私信息设置" style="text-align: center" v-loading="saving">
         <div class="checkbox-list">
           <el-checkbox @change="savePrivacy('phone', privacyForm.phone)"
-                       v-model="privacyForm.phone">phone</el-checkbox>
+                       v-model="privacyForm.phone">phone
+          </el-checkbox>
           <el-checkbox @change="savePrivacy('wx', privacyForm.wx)"
-                       v-model="privacyForm.wx">wx</el-checkbox>
+                       v-model="privacyForm.wx">wx
+          </el-checkbox>
           <el-checkbox @change="savePrivacy('qq', privacyForm.qq)"
-                       v-model="privacyForm.qq">qq</el-checkbox>
+                       v-model="privacyForm.qq">qq
+          </el-checkbox>
           <el-checkbox @change="savePrivacy('sex', privacyForm.sex)"
-                       v-model="privacyForm.sex">sex</el-checkbox>
+                       v-model="privacyForm.sex">sex
+          </el-checkbox>
           <el-checkbox @change="savePrivacy('email', privacyForm.email)"
-                       v-model="privacyForm.email">email</el-checkbox>
+                       v-model="privacyForm.email">email
+          </el-checkbox>
         </div>
       </card>
       <card :icon="Lock" title="重置密码" class="reset-password-card">
@@ -163,7 +145,8 @@ const onValidate = (prop, isValid) => valid.value = isValid
             @validate="onValidate"
         >
           <el-form-item label="PrePassword" prop="prepass">
-            <el-input v-model="ruleForm.prepass" type="password" autocomplete="current-password" clearable show-password/>
+            <el-input v-model="ruleForm.prepass" type="password" autocomplete="current-password" clearable
+                      show-password/>
           </el-form-item>
           <el-form-item label="Password" prop="pass">
             <el-input v-model="ruleForm.pass" type="password" autocomplete="new-password" clearable show-password/>
@@ -176,7 +159,9 @@ const onValidate = (prop, isValid) => valid.value = isValid
           <el-form-item prop="code">
             <el-input v-model="ruleForm.code" placeholder="verify code">
               <template #prefix>
-                <el-icon><Message /></el-icon>
+                <el-icon>
+                  <Message/>
+                </el-icon>
               </template>
 
               <!-- 发送验证码按钮 -->

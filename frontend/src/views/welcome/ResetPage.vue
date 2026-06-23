@@ -2,8 +2,8 @@
 import {computed, reactive, ref} from "vue";
 import router from "@/router/index.js";
 import {Key, Message} from "@element-plus/icons-vue";
-import {get, post} from "@/net/index.js";
 import {ElMessage} from "element-plus";
+import {apiAuthAskCode, apiAuthResetConfirm, apiAuthResetPassword} from "@/net/api/user.js";
 
 const active = ref(0)
 
@@ -89,9 +89,9 @@ const rule = {
     {validator: validatePassword, trigger: ["blur", "change"]}
   ],
   code: [
-    { required: true, message: "input verify code", trigger: ["blur", "change"] },
-    { min: 5, max: 5, message: "verify code must be 5 digits", trigger: ["blur", "change"], type: "string" },
-    { pattern: /^[0-9]{5}$/, message: "verify code must be 5 digits", trigger: ["blur", "change"] }
+    {required: true, message: "input verify code", trigger: ["blur", "change"]},
+    {min: 5, max: 5, message: "verify code must be 5 digits", trigger: ["blur", "change"], type: "string"},
+    {pattern: /^[0-9]{5}$/, message: "verify code must be 5 digits", trigger: ["blur", "change"]}
   ]
 }
 
@@ -107,28 +107,10 @@ const resetRule = {
 
 //请求验证码
 const isEmailValid = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email));
-function askCode(){
-  ElMessage.info("askCode triggered")
-  if(isEmailValid.value) {
-    coldTime.value = 30
-    const coldTimeInterval = setInterval(() => {
-      coldTime.value -= 1; // 每秒递减
-      if (coldTime.value === 0) {
-        clearInterval(coldTimeInterval); // 倒计时结束，清除定时器
-      }
-    }, 1000);
 
-    get(
-        '/api/auth/ask-code?email=' + form.email + '&type=reset' ,
-        () => {
-          ElMessage.success("验证码已发送,请查收!");
-        },
-        (msg) => {
-          ElMessage.error("发送验证码失败，请稍后再试！" + msg);
-          coldTime.value = 0; // 失败时重置倒计时
-          clearInterval(coldTimeInterval);
-        }
-    );
+function askCode() {
+  if (isEmailValid.value) {
+    apiAuthAskCode(form, coldTime, 'reset')
   } else {
     ElMessage.info("请输入正确的邮件名")
   }
@@ -151,13 +133,15 @@ function toggleMethod(method) {
 function checkIdentity() {
   formRef.value.validate((valid) => {
     if (valid) {
-      post('/api/auth/reset-confirm', {
+      apiAuthResetConfirm({
         email: form.email,
         password: form.password,
         code: form.code,
         state: "1" //验证码模式
-      }, () => active.value++)
-      } else {
+      }, () => {
+        active.value++
+      })
+    } else {
       ElMessage.info("请检查表单填写是否正确")
     }
   })
@@ -167,13 +151,10 @@ function checkIdentity() {
 function submitReset() {
   resetFormRef.value.validate((valid) => {
     if (valid) {
-      post('/api/auth/reset-password', {
+      apiAuthResetPassword({
         email: form.email,
         password: form.password,
-        code: form.code,
-      }, () => {
-        ElMessage.success("修改成功")
-        router.push("/")
+        code: form.code
       })
     } else {
       ElMessage.info("请检查表单填写是否正确")
@@ -199,7 +180,9 @@ function submitReset() {
         <el-form-item prop="email">
           <el-input v-model="form.email" placeholder="请输入邮箱" autocomplete="email">
             <template #prefix>
-              <el-icon><Message /></el-icon>
+              <el-icon>
+                <Message/>
+              </el-icon>
             </template>
           </el-input>
         </el-form-item>
@@ -216,7 +199,9 @@ function submitReset() {
         <el-form-item prop="password" v-show="!useCodeMethod">
           <el-input v-model="form.password" placeholder="请输入原密码" type="password" show-password>
             <template #prefix>
-              <el-icon><Key /></el-icon>
+              <el-icon>
+                <Key/>
+              </el-icon>
             </template>
           </el-input>
         </el-form-item>
@@ -225,7 +210,9 @@ function submitReset() {
         <el-form-item prop="code" v-show="useCodeMethod">
           <el-input v-model="form.code" placeholder="请输入验证码">
             <template #prefix>
-              <el-icon><Message /></el-icon>
+              <el-icon>
+                <Message/>
+              </el-icon>
             </template>
             <template #suffix>
               <el-button size="small" @click="askCode" :disabled="coldTime > 0 || !isEmailValid">
@@ -237,7 +224,8 @@ function submitReset() {
 
         <!-- 下一步按钮 -->
         <el-form-item>
-          <el-button style="width: 100%;" type="primary" @click="checkIdentity" :disabled="!form.email || (!form.password && !form.code)" plain>
+          <el-button style="width: 100%;" type="primary" @click="checkIdentity"
+                     :disabled="!form.email || (!form.password && !form.code)" plain>
             下一步
           </el-button>
         </el-form-item>
@@ -252,7 +240,9 @@ function submitReset() {
         <el-form-item prop="newPassword">
           <el-input v-model="resetForm.newPassword" placeholder="请输入新密码" type="password" show-password>
             <template #prefix>
-              <el-icon><Key /></el-icon>
+              <el-icon>
+                <Key/>
+              </el-icon>
             </template>
           </el-input>
         </el-form-item>
@@ -260,7 +250,9 @@ function submitReset() {
         <el-form-item prop="confirmPassword">
           <el-input v-model="resetForm.confirmPassword" placeholder="请确认新密码" type="password" show-password>
             <template #prefix>
-              <el-icon><Key /></el-icon>
+              <el-icon>
+                <Key/>
+              </el-icon>
             </template>
           </el-input>
         </el-form-item>

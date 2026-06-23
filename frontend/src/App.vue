@@ -3,7 +3,7 @@ import {useDark} from "@vueuse/core";
 import {useDelayedToggle} from "element-plus";
 import {onMounted, ref} from "vue";
 import {isUnauthorized} from "@/net/index.js";
-import {getUserInfo} from "@/net/api/user.js";
+import {apiUserInfo} from "@/net/api/user.js";
 import {provide} from "vue";
 
 const loading = ref(false)
@@ -26,7 +26,7 @@ provide('userLoading', loading)
 
 onMounted(() => {
   if(!isUnauthorized()){
-    getUserInfo(loading)
+    apiUserInfo(loading)
   }
 })
 

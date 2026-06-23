@@ -1,11 +1,11 @@
 <script setup>
-import {Message, RefreshRight, User} from "@element-plus/icons-vue";
+import {Message, User} from "@element-plus/icons-vue";
 import {computed, onMounted, reactive, ref} from "vue";
 import {useStore} from "@/store";
-import {accessHeader, get, post} from "@/net/index.js";
+import {accessHeader} from "@/net/index.js";
 import {ElMessage} from "element-plus";
-import limao from "@/assets/limao.png";
 import axios from "axios";
+import {apiAuthAskCode, apiUserDetails, apiUserDetailsSave, apiUserEmailChange} from "@/net/api/user.js";
 
 //验证相关
 
@@ -78,24 +78,17 @@ const changedList = computed(() => {
 })
 
 const formatValue = (field, value) => {
-
   // 性别转换
   if (field === 'sex') {
-
     switch (value) {
-
       case 0:
         return 'male'
-
       case 1:
         return 'female'
-
       default:
         return 'empty'
     }
-
   }
-
   // 普通字段
   return value || 'empty'
 }
@@ -124,7 +117,7 @@ function saveDetails() {
   baseFormRef.value.validate(isValid => {
         if (isValid) {
           loading.baseForm = true
-          post("api/user/save-details", baseForm, () => {
+          apiUserDetailsSave(baseForm, () => {
             ElMessage.success("User saved successfully.")
             store.user.username = baseForm.name
             desc.value = baseForm.description
@@ -137,29 +130,6 @@ function saveDetails() {
       }
   )
 }
-
-
-get('api/user/get-details', (data) => {
-  desc.value = data.description
-  baseForm.name = store.user.username
-  baseForm.phone = data.phone
-  baseForm.description = data.description
-  baseForm.wx = data.wx
-  baseForm.qq = data.qq
-  baseForm.sex = data.sex
-  emailForm.email = store.user.email
-  // 保存原始状态
-  originalForm.value =
-      JSON.parse(
-          JSON.stringify(
-              {
-                ...baseForm,
-                email: emailForm.email
-              })
-      )
-  formLoaded.value = true
-  loading.form = false
-})
 
 //修改设置(界面)相关
 const loading = reactive({
@@ -174,39 +144,19 @@ const coldTime = ref(0)
 
 function askCode() {
   if (isEmailValid.value) {
-    coldTime.value = 30
-    const coldTimeInterval = setInterval(() => {
-      coldTime.value -= 1; // 每秒递减
-      if (coldTime.value === 0) {
-        clearInterval(coldTimeInterval); // 倒计时结束，清除定时器
-      }
-    }, 1000);
-
-    get(
-        '/api/auth/ask-code?email=' + emailForm.email + '&type=modify',
-        () => {
-          ElMessage.success("验证码已发送,请查收!");
-        },
-        (msg) => {
-          ElMessage.error("发送验证码失败，请稍后再试！" + msg);
-          coldTime.value = 0; // 失败时重置倒计时
-          clearInterval(coldTimeInterval);
-        }
-    );
+    apiAuthAskCode(emailForm, coldTime, 'modify')
   } else {
     ElMessage.info("请输入正确的邮件名")
   }
 }
 
 function modifyEmail() {
-  emailFormRef.value.validate(isValid => {
-    post("api/user/modify-email", emailForm, () => {
+  emailFormRef.value.validate( () => {
+    apiUserEmailChange(data, () => {
       ElMessage.success("修改成功")
       store.user.email = emailForm.email
       emailForm.code = ''
-    }, () => {
     })
-    ElMessage.error("内部错误")
   })
 }
 
@@ -226,6 +176,26 @@ function uploadSuccess(response) {
   ElMessage.success("头像上传成功")
   store.user.avatar = response.data
 }
+
+onMounted(() => {
+  apiUserDetails(data => {
+    Object.assign(baseForm, data)
+    desc.value = data.description
+    baseForm.name = store.user.username
+    emailForm.email = store.user.email
+    // 保存原始状态
+    originalForm.value =
+        JSON.parse(
+            JSON.stringify(
+                {
+                  ...baseForm,
+                  email: emailForm.email
+                })
+        )
+    formLoaded.value = true
+    loading.form = false
+  })
+})
 </script>
 <template>
   <div style="display: flex" v-loading="loading.form">
@@ -266,7 +236,7 @@ function uploadSuccess(response) {
             <el-input type="textarea" :rows="6" v-model="baseForm.description"/>
           </el-form-item>
           <div>
-            <el-button :icon="RefreshRight" type="success" style="width: 30%" plain class="button-row"
+            <el-button icon="RefreshRight" type="success" style="width: 30%" plain class="button-row"
                        :loading="loading.baseForm" @click="saveDetails">save
             </el-button>
           </div>
@@ -292,7 +262,7 @@ function uploadSuccess(response) {
             </el-row>
           </el-form-item>
           <div>
-            <el-button :icon="RefreshRight" type="success" style="width: 30%" plain class="button-row"
+            <el-button icon="RefreshRight" type="success" style="width: 30%" plain class="button-row"
                        @click="modifyEmail">save
             </el-button>
           </div>

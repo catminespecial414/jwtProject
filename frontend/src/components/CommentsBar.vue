@@ -18,7 +18,6 @@ function submitComment() {
   post("api/forum/add-comment", {
     tid: props.tid,
     quote: !props.quote ? -1 : props.quote.id,
-    // content: JSON.parse(text.value),
     content: text.value,
   }, () => {
     ElMessage.success("评论发表成功!")

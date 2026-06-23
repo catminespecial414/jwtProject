@@ -1,9 +1,10 @@
 <script setup>
 import {computed, reactive, ref} from "vue";
 import {Key, User, Message} from "@element-plus/icons-vue";
-import {get, register} from "@/net/index.js"
+import {get} from "@/net/index.js"
 import router from "@/router/index.js";
 import {ElMessage} from "element-plus";
+import {apiAuthAskCode, apiAuthRegister} from "@/net/api/user.js";
 // import {get} from "axios";
 
 const form = reactive({
@@ -11,7 +12,6 @@ const form = reactive({
   password: '',
   code: '',
   email: '',
-  // confirmPassword: '',
 })
 const validateUsername = (rule, value, callback) => {
   if (value === "") {
@@ -62,43 +62,16 @@ const rule = {
 const isEmailValid = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email));
 function askCode(){
   if(isEmailValid.value) {
-    coldTime.value = 30
-    const coldTimeInterval = setInterval(() => {
-      coldTime.value -= 1; // 每秒递减
-      if (coldTime.value === 0) {
-        clearInterval(coldTimeInterval); // 倒计时结束，清除定时器
-      }
-    }, 1000);
-
-    get(
-      '/api/auth/ask-code?email=' + form.email + '&type=register',
-      () => {
-        ElMessage.success("验证码已发送,请查收!");
-      },
-      (msg) => {
-        ElMessage.error("发送验证码失败，请稍后再试！" + msg);
-        coldTime.value = 0; // 失败时重置倒计时
-        clearInterval(coldTimeInterval);
-      }
-    );
+    apiAuthAskCode(form, coldTime)
   } else {
     ElMessage.info("请输入正确的邮件名")
   }
 }
 // 提交注册
 function checkRegisterMessage() {
-  formRef.value.validate((valid, fields) => {
+  formRef.value.validate((valid) => {
     if (valid) {
-      register(
-        form,
-        () => {
-          ElMessage.success("注册成功！");
-          router.push('/index');
-        },
-        (message) => {
-          ElMessage.error(`注册失败: ${message}`);
-        }
-      );
+      apiAuthRegister(form);
     } else {
       ElMessage.warning(`请检查表单填写是否正确`);
     }

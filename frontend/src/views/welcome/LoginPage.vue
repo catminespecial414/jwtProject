@@ -3,8 +3,7 @@ import {inject, reactive, ref} from "vue";
 import {Key, User} from "@element-plus/icons-vue";
 import {login} from "@/net/index.js"
 import router from "@/router/index.js";
-import {getUserInfo} from "@/net/api/user.js";
-// import router from "@/router/index.js";
+import {apiUserInfo} from "@/net/api/user.js";
 
 const form = reactive({
   username: '',
@@ -39,7 +38,7 @@ function checkLoginMessage(){
   formRef.value.validate(valid => {
     if (valid) {
       login(form.username, form.password, form.remember, () =>{
-        getUserInfo(loading)
+        apiUserInfo(loading)
         router.push('/index')
       })
     }
@@ -85,7 +84,6 @@ function checkLoginMessage(){
                 </template>
               </el-input>
             </el-form-item>
-<!--             <div  style="color: red" v-show="!flag">your name is too lang</div>-->
           <el-row>
             <el-col :span="12" style="text-align: left">
               <el-form-item prop="remember">
@@ -123,22 +121,6 @@ function checkLoginMessage(){
 #name-box,
 #password-box {
   width: 100%;
-}
-
-.el-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.el-col:first-child {
-  display: flex;
-  justify-content: flex-start;
-}
-
-.el-col:last-child {
-  display: flex;
-  justify-content: flex-end;
 }
 
  .login-title {
