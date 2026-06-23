@@ -88,70 +88,68 @@ function initEditor() {
 </script>
 
 <template>
-  <div>
-    <el-drawer direction="btt"
-               :model-value="show"
-               size="75vh"
-               :close-on-press-escape="false"
-               @close="emit('close', 'success')"
-               resizable
-               @open="initEditor"
-    >
-      <template #header>
-        <div>
-          <div style="font-weight: bold;">发表帖子</div>
-          <div style="font-size: 13px;color: gray;">发表相关帖子</div>
-        </div>
-      </template>
-      <!--选择话题相关-->
-      <div style="
+  <el-drawer direction="btt"
+             :model-value="show"
+             size="75vh"
+             :close-on-press-escape="false"
+             @close="emit('close', 'success')"
+             resizable
+             @open="initEditor"
+  >
+    <template #header>
+      <div>
+        <div style="font-weight: bold;">发表帖子</div>
+        <div style="font-size: 13px;color: gray;">发表相关帖子</div>
+      </div>
+    </template>
+    <!--选择话题相关-->
+    <div style="
       height:100%;
       display:flex;
       flex-direction:column;">
-        <div style="display: flex;gap: 10px;"
-        >
-          <div style="width: auto">
-            <el-select v-model="editors.type" value-key="id" placeholder="选择话题" style="width: 75px">
-              <el-option
-                  :disabled="props.types.length === 0"
-                  v-for="item in props.types.filter(type => type.id > 0)"
-                  :key="item.id"
-                  :label="item.label"
-                  :value="item"
-              >
-                <div>
-                  <color-dot :color="item.color ? item.color : '808080FF'"/>
-                  {{ item.label }}
-                </div>
-              </el-option>
-            </el-select>
-          </div>
-          <div style="flex: 1;">
-            <el-input :prefix-icon="Document" placeholder="请输入标题" v-model="editors.title"/>
-          </div>
+      <div style="display: flex;gap: 10px;"
+      >
+        <div style="width: auto">
+          <el-select v-model="editors.type" value-key="id" placeholder="选择话题" style="width: 75px">
+            <el-option
+                :disabled="props.types.length === 0"
+                v-for="item in props.types.filter(type => type.id > 0)"
+                :key="item.id"
+                :label="item.label"
+                :value="item"
+            >
+              <div>
+                <color-dot :color="item.color ? item.color : '808080FF'"/>
+                {{ item.label }}
+              </div>
+            </el-option>
+          </el-select>
         </div>
-        <div style="margin-left: 10px;padding: 3px">
-          <color-dot :color="editors.type ? editors.type.color : '808080FF'"></color-dot>
-          <span style="margin: 5px 0;color: gray;font-size: 14px">
-            {{ editors.type ? "选择了: " + editors.type.label : "选择一个标签" }}
-          </span>
-        </div>
-        <div style="flex: 1;min-height: 0" v-loading="editors.uploading"
-             element-loading-text="uploading images... ">
-          <MarkdownEditor :editors="editors"/>
-        </div>
-
-        <div style="display: flex;justify-content: space-between;margin-top: 10px;padding: 0 15px;">
-          <div style="font-size: 14px;color: gray">
-            {{ deltaToText(editors.text).length }}/30000
-          </div>
-          <div>
-            <el-button type="success" plain @click="submitTopic">{{ props.defaultContent.defaultButton }}</el-button>
-          </div>
+        <div style="flex: 1;">
+          <el-input :prefix-icon="Document" placeholder="请输入标题" v-model="editors.title"/>
         </div>
       </div>
-    </el-drawer>
-  </div>
+      <div style="margin-left: 10px;padding: 3px">
+        <color-dot :color="editors.type ? editors.type.color : '808080FF'"></color-dot>
+        <span style="margin: 5px 0;color: gray;font-size: 14px">
+            {{ editors.type ? "选择了: " + editors.type.label : "选择一个标签" }}
+          </span>
+      </div>
+      <div style="flex: 1;min-height: 0" v-loading="editors.uploading"
+           element-loading-text="uploading images... ">
+        <MarkdownEditor :editors="editors"/>
+      </div>
+
+      <div style="display: flex;justify-content: space-between;margin-top: 10px;padding: 0 15px;">
+        <div style="font-size: 14px;color: gray">
+          {{ deltaToText(editors.text).length }}/30000
+        </div>
+        <div>
+          <el-button type="success" plain @click="submitTopic">{{ props.defaultContent.defaultButton }}</el-button>
+        </div>
+      </div>
+    </div>
+  </el-drawer>
 </template>
 
 <style scoped lang="less">

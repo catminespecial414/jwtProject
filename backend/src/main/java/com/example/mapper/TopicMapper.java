@@ -39,7 +39,7 @@ public interface TopicMapper extends BaseMapper<Topic> {
 
     @Select("""
                     select db_topic.* from db_topic_interact
-                       left join db_topic on tid = db_topic.id
+                       right join db_topic on tid = db_topic.id
                         where db_topic_interact.uid = #{uid} and db_topic_interact.type = 'collect'
             """)
     List<Topic> getCollects(@Param("uid") int uid);

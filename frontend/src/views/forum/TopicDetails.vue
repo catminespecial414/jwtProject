@@ -310,7 +310,7 @@ function deleteComment(id){
                 </div>
               </template>
               <template #reference>
-                <el-avatar style="margin-right: 10px;margin-top: 5px" :src="store.avatarUrl"/>
+                <el-avatar style="margin-right: 10px;margin-top: 5px" :src="store.avatarUserUrl(topic.data.user.avatar)"/>
               </template>
             </el-popover>
             <div style="flex: 1;overflow: hidden">

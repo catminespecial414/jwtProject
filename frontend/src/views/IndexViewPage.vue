@@ -4,7 +4,7 @@ import {get, logout} from "@/net/index.js"
 import {useStore} from "@/store/index.js";
 import {reactive, ref} from "vue";
 import {
-  Back,
+  Back, Bell,
   ChatLineRound,
   Comment,
   DataAnalysis,
@@ -12,7 +12,9 @@ import {
   Download,
   Operation,
   Search,
-  Setting
+  Setting,
+  ArrowRight,
+  Delete
 } from "@element-plus/icons-vue";
 import bilibili from "@/assets/bilibili.png"
 
@@ -30,22 +32,15 @@ function UserLogout() {
   logout(() => {
     router.push('/')
   })
-  //先占位
-  const errorHandler = () => true;
+
 }
 
 //aside相关
 
 const isCollapse = ref(true)
-const handleOpen = (key, keyPath) => {
-}
-const handleClose = (key, keyPath) => {
-}
 
 //aside 展开按钮相关
 import {Fold, Expand} from '@element-plus/icons-vue'
-import {ElMessage} from "element-plus";
-import Router from "@/router/index.js";
 
 const ExpandIcon = Expand
 const CollapseIcon = Fold
@@ -63,6 +58,8 @@ const loadNotification = () => {
   get('api/notification/list', data => notification.value = data)
 }
 
+loadNotification()
+
 function confirmNotification(id, url){
   get(`api/notification/delete?id=${id}`, () => {
     loadNotification()
@@ -70,7 +67,7 @@ function confirmNotification(id, url){
   })
 }
 
-function deleteAllNotification(id){
+function deleteAllNotification(){
   get(`api/notification/delete-all`, () => {
     loadNotification()
   })
@@ -111,9 +108,9 @@ function deleteAllNotification(id){
           </el-input>
         </div>
         <div class="user-info" style="text-align: right">
-          <el-popover>
+          <el-popover :width="300">
             <template #reference>
-              <el-badge is-dot style="margin-right: 10px" hidden="notification.length">
+              <el-badge is-dot style="margin-right: 10px" :hidden="!notification.length">
                 <div class="notification">
                   <el-icon style="">
                     <Bell/>
@@ -122,21 +119,43 @@ function deleteAllNotification(id){
                 </div>
               </el-badge>
             </template>
-            <el-empty :image-size="50" description="还没有消息哦" v-if="notification.length <= 0"/>
-            <el-scrollbar :max-height="300" v-else>
-              <light-card v-for="item in notification" class="notification-item"
-                          @click="confirmNotification(item.id, item.url)">
-                <div>
-                  <el-tag size="small" :type="item.type">消息</el-tag>
-                  <span style="font-weight: bold">{{item.title||'我是默认标题'}}</span>
+            <el-empty :image-size="50" description="还没有消息哦" v-if="!notification.length"/>
+            <div class="notification-list" v-else>
+              <light-card 
+                v-for="item in notification" 
+                :key="item.id"
+                class="notification-item"
+                @click="confirmNotification(item.id, item.url)"
+              >
+                <div class="notification-header">
+                  <el-tag size="small" :type="item.type" effect="light" round>
+                    <el-icon style="margin-right: 4px">
+                      <Bell />
+                    </el-icon>
+                    消息
+                  </el-tag>
+                  <span class="notification-title">{{item.title}}</span>
+                  <el-icon class="arrow-icon">
+                    <ArrowRight />
+                  </el-icon>
                 </div>
-                <el-divider style="margin: 5px 0"/>
-                <div style="font-size: 13px">
-                  {{item.content||'我是默认内容'}}
+                <el-divider style="margin: 8px 0"/>
+                <div class="notification-content">
+                  {{item.content}}
                 </div>
               </light-card>
-            </el-scrollbar>
-            <el-button @click="notification.length = 0;deleteAllNotification" v-if="notification.length > 1">清空</el-button>
+              <div class="notification-actions">
+                <el-button 
+                  type="danger" 
+                  text 
+                  @click.stop="deleteAllNotification"
+                  v-if="notification.length > 0"
+                >
+                  <el-icon><Delete /></el-icon>
+                  清空全部
+                </el-button>
+              </div>
+            </div>
           </el-popover>
           <div class="profile">
             <div>{{ store.user.username }}</div>
@@ -145,7 +164,7 @@ function deleteAllNotification(id){
           <el-dropdown>
             <el-avatar :size="33" :src="store.avatarUrl" @error="store.user.defaultAvatar"/>
             <template #dropdown>
-              <el-dropdown-item>
+              <el-dropdown-item @click="router.push('/index/user-settings')">
                 <el-icon>
                   <Setting/>
                 </el-icon>
@@ -478,13 +497,78 @@ function deleteAllNotification(id){
   &:hover {
     color: var(--el-color-primary);
   }
-  .notification-item {
-    transition: .3s;
-    &:hover {
-      cursor: pointer;
-      background-color: var(--el-bg-color-hover);
+}
+
+.notification-list {
+  max-height: 400px;
+  width: 100%;
+  overflow-y: auto;
+}
+
+.notification-item {
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-radius: 6px;
+  border: 1px solid var(--el-border-color-lighter);
+  background: var(--el-bg-color);
+  padding: 8px;
+  
+  &:hover {
+    transform: translateX(2px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    border-color: var(--el-color-primary-light-7);
+    
+    .notification-title {
+      color: var(--el-color-primary);
+    }
+    
+    .arrow-icon {
+      opacity: 1;
+      transform: translateX(0);
     }
   }
+  
+  .notification-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    
+    .notification-title {
+      flex: 1;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--el-text-color-primary);
+      transition: color 0.3s;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    
+    .arrow-icon {
+      font-size: 12px;
+      color: var(--el-text-color-secondary);
+      opacity: 0;
+      transform: translateX(-4px);
+      transition: all 0.3s;
+    }
+  }
+  
+  .notification-content {
+    font-size: 12px;
+    color: var(--el-text-color-regular);
+    line-height: 1.5;
+    padding: 4px 0;
+    word-break: break-word;
+  }
+}
+
+.notification-actions {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--el-border-color-lighter);
+  margin-top: 8px;
 }
 
 .main-content-header {

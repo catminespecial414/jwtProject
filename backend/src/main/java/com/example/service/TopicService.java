@@ -30,7 +30,7 @@ public interface TopicService extends IService<Topic> {
 
     String updateTopic(TopicUpdateVO topicUpdateVO, int uid);
 
-    String addComments(int uid, AddCommentsVO addCommentsVO);
+    void addComments(int uid, AddCommentsVO addCommentsVO);
 
     List<CommentVO> getComments(int tid, int page);
 

@@ -112,58 +112,55 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
                 .set("title", vo.getTitle())
                 .set("content", vo.getContent().toJSONString())
                 .set("type", vo.getType()));
-        if (update > 0) {return null;}
+        if (update > 0) {
+            return null;
+        }
         return "更新错误";
     }
 
     @Override
-    public String addComments(int uid, AddCommentsVO vo) {
+    public void addComments(int uid, AddCommentsVO vo) {
         String key = Const.FORUM_TOPIC_COMMENT_COUNTER + uid;
         //一分钟内发5条
-        if(!flowUtils.limitPeriodCounterCheck(key, 5, 60)) {
-            return "发送频繁!";
+        if (!flowUtils.limitPeriodCounterCheck(key, 5, 60)) {
+            return;
         }
-//        if(textLimitCheck(JSONObject.parseObject(vo.getContent()), 500)){
-//            return "评论内容过长!";
-//        }
         TopicComments topicComments = new TopicComments();
         topicComments.setUid(uid);
         BeanUtils.copyProperties(vo, topicComments);
         topicComments.setDate(new Date());
         topicCommentsMapper.insert(topicComments);
+
         Topic topic = baseMapper.selectById(vo.getTid());
         Account account = accountMapper.selectById(uid);
-//TODO        注意这里需要修改,否则没法用
+        if (vo.getQuote() > 0) {
+            TopicComments comments = topicCommentsMapper.selectById(vo.getQuote());
+            if (!Objects.equals(comments.getUid(), account.getId())) {
+                notificationService.addNotification(Notification.builder()
+                        .time(new Date())
+                        .title("评论回复")
+                        .content("用户" + account.getUsername() + "回复了你的评论")
+                        .uid(comments.getUid())
+                        .type("success")
+                        .url(comments.getTid().toString())
+                        .build());
+            }
+        } else if (!Objects.equals(account.getId(), topic.getUid())) {
+            notificationService.addNotification(Notification.builder()
+                    .time(new Date())
+                    .title("帖子回复")
+                    .content("用户" + account.getUsername() + "回复了你的帖子")
+                    .uid(topic.getUid())
+                    .type("success")
+                    .url("index/topic-detail" + topic.getId())
+                    .build());
+        }
 
-//        if(vo.getQuote() < 0){
-//            TopicComments comments = topicCommentsMapper.selectById(vo.getQuote());
-//            if(!Objects.equals(comments.getUid(), account.getId())){
-//                notificationService.addNotification(Notification.builder()
-//                                .time(new Date())
-//                                .title("评论回复")
-//                                .content("用户" + account.getUsername() + "回复了你的评论")
-//                                .uid(comments.getUid())
-//                                .type("success")
-//                                .url("index/topic-detail" + comments.getTid())
-//                        .build());
-//            }
-//            else if (!Objects.equals(comments.getUid(), topic.getUid())){
-//                notificationService.addNotification(Notification.builder()
-//                                .time(new Date())
-//                                .title("评论回复")
-//                                .content("用户" + account.getUsername() + "回复了你的帖子")
-//                                .uid(topic.getUid())
-//                                .type("success")
-//                                .url("index/topic-detail" + comments.getTid())
-//                        .build());
-//            }
-//        }
-        return null;
     }
 
     /**
      *
-     * @param tid title of the topic
+     * @param tid   title of the topic
      * @param page, default 0
      * @return List<CommentVO>
      */
@@ -178,7 +175,7 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
             if (tp.getQuote() > 0) {
                 TopicComments quotedComment = topicCommentsMapper.selectOne(Wrappers.<TopicComments>query().eq("id", tp.getQuote()).orderByDesc("date"));
                 if (quotedComment != null) {
-                    commentVO.setQuote(accountMapper.selectById(quotedComment.getUid()).getUsername() + " " +  quotedComment.getContent());
+                    commentVO.setQuote(accountMapper.selectById(quotedComment.getUid()).getUsername() + " " + quotedComment.getContent());
                 } else {
                     commentVO.setQuote("原帖已删除");
                 }
@@ -196,7 +193,7 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         topicCommentsMapper.delete(Wrappers.<TopicComments>query().eq("id", cid).eq("uid", id));
     }
 
-    private void shortContent(JSONArray ops, StringBuilder previewText, Consumer<Object> imageHandler){
+    private void shortContent(JSONArray ops, StringBuilder previewText, Consumer<Object> imageHandler) {
         for (Object o : ops) {
             Object insert = JSONObject.from(o).get("insert");
             if (insert instanceof String text) {
@@ -334,10 +331,9 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         AccountPrivacy accountPrivacy = accountPrivacyMapper.selectById(uid);
         Account account = accountMapper.selectById(uid);
         String[] ignores;
-        if(accountPrivacy != null) {
-            ignores =accountPrivacy.hiddenFields();
-        }
-        else ignores = new String[0];
+        if (accountPrivacy != null) {
+            ignores = accountPrivacy.hiddenFields();
+        } else ignores = new String[0];
         BeanUtils.copyProperties(account, target, ignores);
         BeanUtils.copyProperties(accountDetails, target, ignores);
         return target;

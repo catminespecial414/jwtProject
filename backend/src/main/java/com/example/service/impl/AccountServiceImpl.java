@@ -5,8 +5,12 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.Utils.Const;
 import com.example.Utils.FlowUtils;
 import com.example.entity.dto.Account;
+import com.example.entity.dto.AccountDetails;
+import com.example.entity.dto.AccountPrivacy;
 import com.example.entity.vo.request.*;
+import com.example.mapper.AccountDetailsMapper;
 import com.example.mapper.AccountMapper;
+import com.example.mapper.AccountPrivacyMapper;
 import com.example.service.AccountService;
 import jakarta.annotation.Resource;
 import org.springframework.amqp.core.AmqpTemplate;
@@ -33,6 +37,12 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, Account> impl
 
     @Resource
     PasswordEncoder passwordEncoder;
+
+    @Resource
+    AccountDetailsMapper accountDetailsMapper;
+
+    @Resource
+    AccountPrivacyMapper accountPrivacyMapper;
 
     public Account findAccountByUsernameOrEmail(String usernameOrEmail) {
         return this.query()
@@ -81,6 +91,11 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, Account> impl
                     .build();
             if (this.save(account)) {
                 stringRedisTemplate.delete(code);
+                accountPrivacyMapper.insert(new AccountPrivacy(account.getId()));
+                AccountDetails accountDetails = AccountDetails.builder()
+                        .id(account.getId())
+                        .build();
+                accountDetailsMapper.insert(accountDetails);
                 return null;        //注册成功
             } else {
                 return "内部错误";
