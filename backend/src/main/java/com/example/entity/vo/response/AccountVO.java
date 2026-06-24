@@ -13,4 +13,6 @@ public class AccountVO {
     String role;
     String avatar;
     Date registerDate;
+    Boolean mute;
+    Boolean banned;
 }

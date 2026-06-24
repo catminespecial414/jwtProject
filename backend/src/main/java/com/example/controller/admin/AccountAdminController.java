@@ -3,12 +3,17 @@ package com.example.controller.admin;
 import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.example.entity.RestBean;
+import com.example.entity.dto.Account;
+import com.example.entity.dto.AccountDetails;
+import com.example.entity.dto.AccountPrivacy;
+import com.example.entity.vo.response.AccountPrivacyVO;
 import com.example.entity.vo.response.AccountVO;
+import com.example.service.AccountDetailsService;
+import com.example.service.AccountPrivacyService;
 import com.example.service.AccountService;
 import jakarta.annotation.Resource;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.beans.BeanUtils;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -18,6 +23,13 @@ public class AccountAdminController {
 
     @Resource
     AccountService accountService;
+
+    @Resource
+    AccountPrivacyService accountPrivacyService;
+
+    @Resource
+    AccountDetailsService accountDetailsService;
+
     @GetMapping("/user-list")
     public RestBean<JSONObject> userList(int page, int size) {
         JSONObject jsonObject = new JSONObject();
@@ -29,5 +41,32 @@ public class AccountAdminController {
         jsonObject.put("list", list);
         jsonObject.put("total", accountService.count());
         return RestBean.success(jsonObject);
+    }
+
+    @GetMapping("/detail")
+    public RestBean<JSONObject> detail(int id) {
+        JSONObject jsonObject = new JSONObject();
+        jsonObject.put("details", accountDetailsService.findAccountDetailsById(id));
+        jsonObject.put("privacy" , accountPrivacyService.getAccountPrivacy(id));
+        return RestBean.success(jsonObject);
+    }
+
+    @PostMapping("/save-user")
+    public RestBean<Void> saveUser(@RequestBody JSONObject vo) {
+        System.out.println(vo);
+        int id = vo.getInteger("id");
+        Account account = accountService.findUserDetailsByUserId(id);
+        Account save = vo.toJavaObject(Account.class);
+        BeanUtils.copyProperties(save, account, "password", "registerDate");
+        accountService.saveOrUpdate( account);
+
+        AccountDetails saveDetails = accountDetailsService.getById(id);
+        BeanUtils.copyProperties(vo.getJSONObject("details").toJavaObject(AccountDetails.class), saveDetails);
+        accountDetailsService.saveOrUpdate(saveDetails);
+
+        AccountPrivacy savePrivacy = accountPrivacyService.getAccountPrivacy(id);
+        BeanUtils.copyProperties(vo.getJSONObject("privacy").toJavaObject(AccountPrivacy.class), savePrivacy);
+        accountPrivacyService.saveOrUpdate(savePrivacy);
+        return RestBean.success();
     }
 }

@@ -7,6 +7,7 @@ import com.example.entity.BaseData;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.Date;
 
@@ -14,6 +15,7 @@ import java.util.Date;
 @Builder
 @TableName("account")
 @AllArgsConstructor
+@NoArgsConstructor
 public class Account implements BaseData {
     @TableId(type = IdType.AUTO)
     private Integer id;
@@ -23,4 +25,6 @@ public class Account implements BaseData {
     private String role;
     private String avatar;
     private Date registerDate;
+    private Boolean mute;
+    private Boolean banned;
 }

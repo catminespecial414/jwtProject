@@ -77,3 +77,11 @@ export const apiUserEmailChange = (data, success) => {
 export const apiUserList = (page, size, success) => {
     get(`api/admin/user-list?page=${page}&size=${size}`, success)
 }
+
+export const apiUserDetailTotal = (id, success) => {
+    get(`/api/admin/detail?id=${id}`, success)
+}
+
+export const apiUserDataSave = (data, success) => {
+    post('/api/admin/save-user', data, success)
+}
