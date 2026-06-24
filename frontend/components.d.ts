@@ -53,6 +53,8 @@ declare module 'vue' {
     ElStep: typeof import('element-plus/es')['ElStep']
     ElSteps: typeof import('element-plus/es')['ElSteps']
     ElSubMenu: typeof import('element-plus/es')['ElSubMenu']
+    ElTabPane: typeof import('element-plus/es')['ElTabPane']
+    ElTabs: typeof import('element-plus/es')['ElTabs']
     ElTag: typeof import('element-plus/es')['ElTag']
     ElTr: typeof import('element-plus/es')['ElTr']
     ElUpload: typeof import('element-plus/es')['ElUpload']
@@ -65,6 +67,7 @@ declare module 'vue' {
     TopicCollect: typeof import('./src/components/TopicCollect.vue')['default']
     TopicEditor: typeof import('./src/components/TopicEditor.vue')['default']
     TopicTag: typeof import('./src/components/TopicTag.vue')['default']
+    TorrentCard: typeof import('./src/components/TorrentCard.vue')['default']
     UserInfo: typeof import('./src/components/UserInfo.vue')['default']
     Weather: typeof import('./src/components/Weather.vue')['default']
   }
