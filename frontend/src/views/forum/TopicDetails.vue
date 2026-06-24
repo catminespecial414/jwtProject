@@ -265,7 +265,6 @@ function deleteComment(id){
               v-model:current-page="topic.page"
               @current-change="loadComment"
               :total="topic.data.comments"
-              @click="console.log(topic.page)"
               :page-size="10"
               hide-on-single-page
               style="margin-top: 10px; display: flex; justify-content: center;margin-bottom: 10px"/>

@@ -43,6 +43,7 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(conf -> {
                     conf
                             .requestMatchers("/api/auth/**", "/error").permitAll()
+                            .requestMatchers("/api/admin/**").hasRole(Const.ROLE_ADMIN)
                             .requestMatchers("/image/**").permitAll()
                             .anyRequest().hasAnyRole(Const.ROLE_DEFAULT, Const.ROLE_ADMIN);
                 })
