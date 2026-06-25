@@ -6,6 +6,7 @@ import com.example.entity.RestBean;
 import com.example.entity.dto.Account;
 import com.example.entity.vo.response.AuthorizeVO;
 import com.example.filter.JwtAuthorizeFilter;
+import com.example.service.AccountService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -22,7 +23,6 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import com.example.service.AccountService;
 
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -82,20 +82,30 @@ public class SecurityConfiguration {
         setCharacterEncoding(request, response);
         response.getWriter().write(RestBean.forbidden(accessDeniedException.getMessage()).asJsonString());
     }
+
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
+        PrintWriter writer = response.getWriter();
         setCharacterEncoding(request, response);
         User user = (User) authentication.getPrincipal();
         Account account = accountService.findAccountByUsernameOrEmail(user.getUsername());
+        if(account.getBanned()){
+            writer.write(RestBean.forbidden("Banned! 用户被封禁,请联系管理员").asJsonString());
+            return;
+        }
         String token = null;
         AuthorizeVO vo = null;
         token = jwtUtils.createJwt(user, account.getId(), account.getUsername());
-        vo = AuthorizeVO.builder()
-                .role(account.getRole())
-                .token(token)
-                .username(account.getUsername())
-                .expire(jwtUtils.getExpiredDate())
-                .build();
-        response.getWriter().write(RestBean.success(vo).asJsonString());
+        if (token == null) {
+            writer.write(RestBean.forbidden("服务器拒绝,请稍后重试!").asJsonString());
+        } else {
+            vo = AuthorizeVO.builder()
+                    .role(account.getRole())
+                    .token(token)
+                    .username(account.getUsername())
+                    .expire(jwtUtils.getExpiredDate())
+                    .build();
+            response.getWriter().write(RestBean.success(vo).asJsonString());
+        }
     }
 
     public void onAuthenticationFailure(HttpServletRequest request, HttpServletResponse response, AuthenticationException exception) throws IOException, ServletException {
@@ -110,8 +120,7 @@ public class SecurityConfiguration {
         if (jwtUtils.invalidateJwt(authorization)) {
             RestBean<String> restBean = RestBean.success();
             writer.write(restBean.asJsonString());
-        }
-        else {
+        } else {
             writer.write(RestBean.failure(400, "退出登录失败").asJsonString());
         }
     }

@@ -10,6 +10,7 @@ public class Const {
     //用户相关
     public static final String ROLE_DEFAULT = "user";
     public static final String ROLE_ADMIN = "admin";
+    public static final String BANNED_BLOCK = "banned:block:";
 
     //邮件相关
     public static final String VERIFY_EMAIL_LIMIT = "verify:email:limit:";
