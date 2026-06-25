@@ -13,10 +13,10 @@ import {
 } from "@element-plus/icons-vue";
 import {computed, onMounted, reactive, ref, watch} from "vue";
 import bilibili from "@/assets/bilibili.png"
-import {get, post} from "@/net/index.js";
 import {ElMessage} from "element-plus";
 import router from "@/router/index.js";
 import {useStore} from "@/store/index.js";
+import {apiForumListTopic, apiForumTopListTopic, apiForumWeather} from "@/net/api/forum.js";
 
 const store = useStore()
 
@@ -36,7 +36,7 @@ const today = computed(() => {
 
 function getTopicList() {
   if (topic.end) return
-  get(`api/forum/list-topic?page=${topic.page}&type=${topic.type}&filter=time`, (data) => {
+  apiForumListTopic(topic.page, topic.type, 'time', (data) => {
     if (data) {
       data.forEach((item) => {
 
@@ -75,9 +75,9 @@ function resetTopicList() {
   getTopicList()
 }
 
-get("api/forum/top-list-topic", (data) => {
+apiForumTopListTopic((data) => {
   topic.top = data
-}, {})
+}, () => {})
 
 const mode = [{
   name: 'search',
@@ -110,7 +110,7 @@ const weatherMessage = reactive({
 navigator.geolocation.getCurrentPosition(currentPosition => {
   const longitude = currentPosition.coords.longitude;
   const latitude = currentPosition.coords.latitude;
-  post("/api/forum/weather?latitude=" + latitude + "&longitude=" + longitude, () => {
+  apiForumWeather(latitude, longitude, () => {
 
   }, (data) => {
     Object.assign(weatherMessage, data)

@@ -1,10 +1,16 @@
 <script setup>
 import {useRoute} from "vue-router";
-import {get, post} from "@/net/index.js";
 import {useStore} from "@/store/index.js";
 import {Aim, ChatDotRound, Collection, Female, Male, Plus, Refresh} from "@element-plus/icons-vue";
 import {computed, onMounted, onUnmounted, reactive, ref} from "vue";
 import {QuillDeltaToHtmlConverter} from 'quill-delta-to-html'
+import {
+  apiForumTopic,
+  apiForumComments,
+  apiForumDeleteComment,
+  apiForumInteract,
+  apiForumUpdateTopic
+} from "@/net/api/forum.js";
 
 const store = useStore();
 
@@ -45,8 +51,9 @@ const interactList = reactive({
 function interact(type, message) {
   const item = interactList[type]
   const state = !item.active
-  get(
-      `api/forum/interact?tid=${tid}&type=${item.name}&state=${state}`,
+  apiForumInteract(
+      tid,
+      state,
       () => {
         item.active = !item.active
         if (state) {
@@ -62,7 +69,7 @@ function interact(type, message) {
 }
 
 
-const init = () => get('api/forum/topic?tid=' + tid, (data) => {
+const init = () => apiForumTopic(tid, (data) => {
   store.articles = data
   topic.data = data
   loadComment(0)
@@ -97,7 +104,7 @@ onUnmounted(() => {
 const edit = ref(false)
 
 function updateTopic(editors) {
-  post("api/forum/update-topic", {
+  apiForumUpdateTopic({
     id: topic.data.id,
     type: editors.type.id,
     title: editors.title,
@@ -117,7 +124,7 @@ function loadComment(page) {
   // page 是从1开始的页码，后端需要的是从0开始的索引
   const pageIndex = (page || 1) - 1
   topic.page = page || 1
-  get(`api/forum/comments?tid=${tid}&page=${pageIndex}`, (data) => {
+  apiForumComments(tid, pageIndex, (data) => {
     topic.comments = data || []
   })
 }
@@ -135,7 +142,7 @@ function onCommentAdd() {
 }
 
 function deleteComment(id){
-  get(`api/forum/delete-comment?cid=${id}`, data => {
+  apiForumDeleteComment(id, data => {
     if(data){
       ElMessage.success("删除成功")
       loadComment(topic.page)

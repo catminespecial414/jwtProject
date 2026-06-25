@@ -1,5 +1,4 @@
 <script setup>
-import {get} from "@/net/index.js"
 import {inject, reactive, ref} from "vue";
 import {
   Bell,
@@ -16,6 +15,7 @@ import {
   Folder, Upload, Share, Star, User, Headset, List, Clock, Lock
 } from "@element-plus/icons-vue";
 import bilibili from "@/assets/bilibili.png"
+import {apiNotificationList, apiNotificationDelete, apiNotificationDeleteAll} from "@/net/api/forum.js";
 
 const loading = inject('userLoading')
 
@@ -39,20 +39,20 @@ const searchInput = reactive({
 const notification = ref([]);
 
 const loadNotification = () => {
-  get('api/notification/list', data => notification.value = data)
+  apiNotificationList(data => notification.value = data)
 }
 
 loadNotification()
 
 function confirmNotification(id, url) {
-  get(`api/notification/delete?id=${id}`, () => {
+  apiNotificationDelete(id, () => {
     loadNotification()
     window.open(url)
   })
 }
 
 function deleteAllNotification() {
-  get(`api/notification/delete-all`, () => {
+  apiNotificationDeleteAll(() => {
     loadNotification()
   })
 }
@@ -273,7 +273,6 @@ const Menu = [
 
                 <el-menu-item :index="sub.path" v-for="sub in item.sub">
                   <template #title>
-
                     <el-icon>
                       <component :is="sub.icon"/>
                     </el-icon>
