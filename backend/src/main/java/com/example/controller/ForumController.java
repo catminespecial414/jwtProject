@@ -3,11 +3,13 @@ package com.example.controller;
 import com.example.Utils.Const;
 import com.example.Utils.ControllerUtils;
 import com.example.entity.RestBean;
+import com.example.entity.dto.Account;
 import com.example.entity.dto.Interact;
 import com.example.entity.vo.request.AddCommentsVO;
 import com.example.entity.vo.request.TopicCreateVO;
 import com.example.entity.vo.request.TopicUpdateVO;
 import com.example.entity.vo.response.*;
+import com.example.service.AccountService;
 import com.example.service.TopicService;
 import com.example.service.WeatherService;
 import jakarta.annotation.Resource;
@@ -32,6 +34,8 @@ public class ForumController {
 
     @Resource
     ControllerUtils controllerUtils;
+    @Resource
+    private AccountService accountService;
 
     //应该用GET?
     @PostMapping("/weather")
@@ -48,7 +52,10 @@ public class ForumController {
 
     @PostMapping("/create-topic")
     public RestBean<Void> createTopic(@Valid @RequestBody TopicCreateVO vo, @RequestAttribute(Const.ATTR_USER_ID) int id) {
-
+        Account account = accountService.findUserDetailsByUserId(id);
+        if (account.getMute()){
+            return RestBean.forbidden("用户被禁言!");
+        }
         return controllerUtils.messageHandle(() -> topicService.createTopic(id, vo));
     }
 
@@ -80,13 +87,17 @@ public class ForumController {
 
     @PostMapping("/update-topic")
     public RestBean<Void> updateTopic(@RequestBody TopicUpdateVO vo, @RequestAttribute(Const.ATTR_USER_ID) int id) {
-        String message = topicService.updateTopic(vo, id);
+        topicService.updateTopic(vo, id);
         return RestBean.success();
     }
 
     @PostMapping("/add-comment")
     public RestBean<Void> addComments(@RequestAttribute(Const.ATTR_USER_ID) int id,
                                       @Valid @RequestBody AddCommentsVO addCommentsVO){
+        Account account = accountService.findUserDetailsByUserId(id);
+        if (account.getMute()){
+            return RestBean.forbidden("用户被禁言!");
+        }
         topicService.addComments(id, addCommentsVO);
         return RestBean.success();
     }

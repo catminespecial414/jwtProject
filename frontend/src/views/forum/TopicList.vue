@@ -110,17 +110,23 @@ const weatherMessage = reactive({
 navigator.geolocation.getCurrentPosition(currentPosition => {
   const longitude = currentPosition.coords.longitude;
   const latitude = currentPosition.coords.latitude;
+<<<<<<< Updated upstream
   post("/api/forum/weather?latitude=" + latitude + "&longitude=" + longitude, () => {
 
   }, (data) => {
+=======
+  apiForumWeather(latitude, longitude, (data) => {
+>>>>>>> Stashed changes
     Object.assign(weatherMessage, data)
     weatherMessage.success = true;
+  }, (msg) => {
+    ElMessage.warning("获取天气信息失败: " + msg)
   })
 }, () => {
   ElMessage.warning("获取地理位置信息失败!请稍后再试")
 }, {
-  timeout: 3000,
-  enableHighAccuracy: true
+  timeout: 10000,
+  enableHighAccuracy: false
 })
 
 //editor相关

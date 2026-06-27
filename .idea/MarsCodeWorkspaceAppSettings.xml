@@ -2,6 +2,14 @@
 <project version="4">
   <component name="com.codeverse.userSettings.MarscodeWorkspaceAppSettingsState">
     <option name="chatAppRouterInfo" value="chat-session" />
+<<<<<<< Updated upstream
     <option name="ckgOperationStatus" value="CONFIRM" />
+=======
+<<<<<<< HEAD
+    <option name="ckgOperationStatus" value="STOP" />
+=======
+    <option name="ckgOperationStatus" value="CONFIRM" />
+>>>>>>> AIMaker
+>>>>>>> Stashed changes
   </component>
 </project>

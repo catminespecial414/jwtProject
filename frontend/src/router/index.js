@@ -73,16 +73,14 @@ const router = createRouter({
     ]
 });
 
-router.beforeEach((to, from, next) => {
+router.beforeEach((to, from) => {
     const isAuthenticated = isUnauthorized(), admin = isRoleAdmin()
     if (to.name.startsWith('welcome') && !isAuthenticated) {
-        next('/index')
+        return '/index'
     } else if (to.fullPath.startsWith('/admin') && !admin) {
-        next('/index')
+        return '/index'
     } else if(to.fullPath.startsWith('/index') && isAuthenticated){
-        next('/')
-    }else {
-        next()
+        return '/'
     }
 })
 export default router;
