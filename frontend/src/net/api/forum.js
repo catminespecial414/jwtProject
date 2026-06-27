@@ -1,3 +1,5 @@
+<<<<<<< Updated upstream
+=======
 /**
  * 论坛相关API接口
  * @module net/api/forum
@@ -17,7 +19,7 @@ import { ElMessage } from "element-plus";
  * });
  */
 export const apiForumType = (success, failure) => {
-  post("api/forum/type", success, failure);
+  post("api/forum/type", {}, success, failure);
 };
 
 // ========== 话题列表相关 ==========
@@ -261,3 +263,4 @@ export const apiNotificationDelete = (id, success, failure) => {
 export const apiNotificationDeleteAll = (success, failure) => {
   get('api/notification/delete-all', success, failure);
 };
+>>>>>>> Stashed changes

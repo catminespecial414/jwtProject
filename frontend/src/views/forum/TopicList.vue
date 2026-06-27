@@ -13,10 +13,10 @@ import {
 } from "@element-plus/icons-vue";
 import {computed, onMounted, reactive, ref, watch} from "vue";
 import bilibili from "@/assets/bilibili.png"
+import {get, post} from "@/net/index.js";
 import {ElMessage} from "element-plus";
 import router from "@/router/index.js";
 import {useStore} from "@/store/index.js";
-import {apiForumListTopic, apiForumTopListTopic, apiForumWeather} from "@/net/api/forum.js";
 
 const store = useStore()
 
@@ -36,7 +36,7 @@ const today = computed(() => {
 
 function getTopicList() {
   if (topic.end) return
-  apiForumListTopic(topic.page, topic.type, 'time', (data) => {
+  get(`api/forum/list-topic?page=${topic.page}&type=${topic.type}&filter=time`, (data) => {
     if (data) {
       data.forEach((item) => {
 
@@ -75,9 +75,9 @@ function resetTopicList() {
   getTopicList()
 }
 
-apiForumTopListTopic((data) => {
+get("api/forum/top-list-topic", (data) => {
   topic.top = data
-}, () => {})
+}, {})
 
 const mode = [{
   name: 'search',
@@ -110,17 +110,23 @@ const weatherMessage = reactive({
 navigator.geolocation.getCurrentPosition(currentPosition => {
   const longitude = currentPosition.coords.longitude;
   const latitude = currentPosition.coords.latitude;
-  apiForumWeather(latitude, longitude, () => {
+<<<<<<< Updated upstream
+  post("/api/forum/weather?latitude=" + latitude + "&longitude=" + longitude, () => {
 
   }, (data) => {
+=======
+  apiForumWeather(latitude, longitude, (data) => {
+>>>>>>> Stashed changes
     Object.assign(weatherMessage, data)
     weatherMessage.success = true;
+  }, (msg) => {
+    ElMessage.warning("获取天气信息失败: " + msg)
   })
 }, () => {
   ElMessage.warning("获取地理位置信息失败!请稍后再试")
 }, {
-  timeout: 3000,
-  enableHighAccuracy: true
+  timeout: 10000,
+  enableHighAccuracy: false
 })
 
 //editor相关

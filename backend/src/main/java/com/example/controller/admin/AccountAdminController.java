@@ -2,7 +2,6 @@ package com.example.controller.admin;
 
 import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.example.Utils.Const;
 import com.example.entity.RestBean;
 import com.example.entity.dto.Account;
 import com.example.entity.dto.AccountDetails;
@@ -14,12 +13,9 @@ import com.example.service.AccountPrivacyService;
 import com.example.service.AccountService;
 import jakarta.annotation.Resource;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 @RestController
 @RequestMapping("api/admin")
@@ -33,12 +29,6 @@ public class AccountAdminController {
 
     @Resource
     AccountDetailsService accountDetailsService;
-
-    @Resource
-    StringRedisTemplate template;
-
-    @Value("${spring.security.jwt.expire}")
-    private int expire;
 
     @GetMapping("/user-list")
     public RestBean<JSONObject> userList(int page, int size) {
@@ -56,7 +46,7 @@ public class AccountAdminController {
     @GetMapping("/detail")
     public RestBean<JSONObject> detail(int id) {
         JSONObject jsonObject = new JSONObject();
-        jsonObject.put("details", accountDetailsService.findAccountDetailsById(id));
+        jsonObject.put("details",accountService.findUserDetailsByUserId(id) );
         jsonObject.put("privacy" , accountPrivacyService.getAccountPrivacy(id));
         return RestBean.success(jsonObject);
     }
@@ -67,9 +57,9 @@ public class AccountAdminController {
         int id = vo.getInteger("id");
         Account account = accountService.findUserDetailsByUserId(id);
         Account save = vo.toJavaObject(Account.class);
-        handleBanned(account, save);
         BeanUtils.copyProperties(save, account, "password", "registerDate");
         accountService.saveOrUpdate( account);
+
         AccountDetails saveDetails = accountDetailsService.getById(id);
         BeanUtils.copyProperties(vo.getJSONObject("details").toJavaObject(AccountDetails.class), saveDetails);
         accountDetailsService.saveOrUpdate(saveDetails);
@@ -78,15 +68,5 @@ public class AccountAdminController {
         BeanUtils.copyProperties(vo.getJSONObject("privacy").toJavaObject(AccountPrivacy.class), savePrivacy);
         accountPrivacyService.saveOrUpdate(savePrivacy);
         return RestBean.success();
-    }
-
-    private void handleBanned(Account old, Account current){
-        String key = Const.BANNED_BLOCK + old.getId();
-        if (!old.getBanned() && current.getBanned()){
-            template.opsForValue().set(key, "true", expire, TimeUnit.HOURS);
-        }
-        else if(old.getBanned() && !current.getBanned()){
-            template.delete(key);
-        }
     }
 }
