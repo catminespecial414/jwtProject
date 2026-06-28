@@ -1,9 +1,10 @@
 <script setup>
 
 import {User} from "@element-plus/icons-vue";
-import {apiUserList} from "@/net/api/user.js";
+import {apiUserList, apiUserModifyPassword} from "@/net/api/user.js";
 import {reactive, ref, watchEffect} from "vue";
 import {useStore} from "@/store/index.js";
+import {ElMessage, ElMessageBox} from "element-plus";
 
 const userTable = reactive({
   page: 1,
@@ -34,6 +35,29 @@ function userState(user) {
   return "正常"
 }
 
+//修改密码
+function changePassword({id, name, password}) {
+  ElMessageBox.prompt(`修改用户${name}的密码`, '密码弹窗', {
+    confirmButtonText: 'OK',
+    cancelButtonText: 'Cancel',
+    inputPattern: /^.{6,20}$/,
+    inputErrorMessage: 'Invalid Password',
+  })
+      .then(({value}) => {
+        apiUserModifyPassword({id, password: value}, () => {
+          ElMessage({
+            type: 'success',
+            message: `new password is:${value}`,
+          })
+        })
+      })
+      .catch(() => {
+        ElMessage({
+          type: 'info',
+          message: 'Input canceled',
+        })
+      })
+}
 </script>
 
 <template>
@@ -81,9 +105,13 @@ function userState(user) {
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="编辑" width="100" align="center">
+      <el-table-column label="编辑" width="200" align="center">
         <template #default="row">
-          <el-button type="primary" size="small" plain @click="editorRef.openUserEditor(row.row)" :disabled="row.row.role==='admin'">编辑
+          <el-button type="warning" size="small" plain @click="changePassword({id: row.row.id, name: row.row.username})" :disabled="row.row.role==='admin'">
+            修改密码
+          </el-button>
+          <el-button type="primary" size="small" plain @click="editorRef.openUserEditor(row.row)">
+            编辑
           </el-button>
         </template>
       </el-table-column>
@@ -137,5 +165,4 @@ function userState(user) {
     margin-bottom: 10px;
   }
 }
-
 </style>

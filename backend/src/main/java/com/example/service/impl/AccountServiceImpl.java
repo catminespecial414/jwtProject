@@ -195,6 +195,12 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, Account> impl
                         "" : "内部错误,操作失败";
     }
 
+    @Override
+    public String modifyPassword(int id, String password) {
+        boolean update = this.update().eq("id", id).set("password", passwordEncoder.encode(password)).update();
+        return update ? "" : "内部错误,操作失败";
+    }
+
 
     private void sendCodeToEmail(String type, String email, String ip) {
         Random random = new Random();

@@ -175,3 +175,7 @@ export const apiUserDetailTotal = (id, success) => {
 export const apiUserDataSave = (data, success) => {
     post('/api/admin/save-user', data, success)
 }
+
+export const apiUserModifyPassword = (data, success) => {
+    post('/api/admin/change-password', data, success)
+}

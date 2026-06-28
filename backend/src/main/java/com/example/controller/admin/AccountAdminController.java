@@ -2,6 +2,7 @@ package com.example.controller.admin;
 
 import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.example.Utils.Const;
 import com.example.entity.RestBean;
 import com.example.entity.dto.Account;
 import com.example.entity.dto.AccountDetails;
@@ -52,10 +53,13 @@ public class AccountAdminController {
     }
 
     @PostMapping("/save-user")
-    public RestBean<Void> saveUser(@RequestBody JSONObject vo) {
+    public RestBean<Void> saveUser(@RequestBody JSONObject vo,
+                                   @RequestAttribute(Const.ATTR_USER_ID) int uid) {
         System.out.println("vo的值为: " + vo);
         int id = vo.getInteger("id");
-        
+        if(uid == id){
+            return RestBean.failure(400, "不能修改自己的信息");
+        }
         // 保存账户基本信息
         Account account = accountService.findUserDetailsByUserId(id);
         Account save = vo.toJavaObject(Account.class);
@@ -74,6 +78,13 @@ public class AccountAdminController {
         BeanUtils.copyProperties(savePrivacy, privacy);
         accountPrivacyService.saveOrUpdate(privacy);  // 修复：保存 privacy 而非 savePrivacy
         
+        return RestBean.success();
+    }
+
+    @PostMapping("/change-password")
+    public RestBean<Void> changePassword(@RequestBody JSONObject vo) {
+        System.out.println(vo.toJSONString());
+        accountService.modifyPassword(vo.getInteger("id"), vo.getString("password"));
         return RestBean.success();
     }
 }

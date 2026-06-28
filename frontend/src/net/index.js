@@ -95,7 +95,11 @@ function internalPost(url, header, data, success, failure = defaultFailure, erro
     axios.post(url, data, {headers: header}).then(({data}) => {
         if (data.code === 200) {
             success(data.data)
-        } else {
+        } else if (data.code === 401){
+            failure((data.message ? data.message : '登录已过期，请重新登录！'))
+            deleteAccessToken()
+        }
+        else {
             ElMessage.warning(data.message)
             failure(data.message, data.code, url)
         }
