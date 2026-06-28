@@ -1,9 +1,15 @@
+/**
+ * 路由配置文件
+ * @module router/index
+ */
 import {createRouter, createWebHistory} from "vue-router"
 import {isRoleAdmin, isUnauthorized} from "@/net/index.js";
 
+// 创建路由实例，配置HTML5 History模式
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
     routes: [
+        // ========== 欢迎页路由 (未登录用户) ==========
         {
             path: '/',
             name: 'welcome',
@@ -12,20 +18,25 @@ const router = createRouter({
                 {
                     path: '',
                     name: 'welcome-login',
-                    component: () => import('@/views/welcome/LoginPage.vue')
+                    component: () => import('@/views/welcome/LoginPage.vue'),
+                    meta: { title: '登录' }
                 },
                 {
                     path: 'register',
                     name: 'welcome-register',
-                    component: () => import('@/views/welcome/RegisterPage.vue')
+                    component: () => import('@/views/welcome/RegisterPage.vue'),
+                    meta: { title: '注册' }
                 },
                 {
                     path: 'reset-password',
                     name: 'welcome-reset-password',
-                    component: () => import('@/views/welcome/ResetPage.vue')
+                    component: () => import('@/views/welcome/ResetPage.vue'),
+                    meta: { title: '重置密码' }
                 }
             ]
         },
+
+        // ========== 主页面路由 (已登录用户) ==========
         {
             path: '/index',
             name: 'index',
@@ -34,70 +45,103 @@ const router = createRouter({
                 {
                     path: '',
                     name: 'topic',
+                    redirect: { name: 'topic-list' },
                     component: () => import('@/views/forum/Forum.vue'),
                     children: [
                         {
                             path: '',
                             name: 'topic-list',
-                            component: () => import('@/views/forum/TopicList.vue')
+                            component: () => import('@/views/forum/TopicList.vue'),
+                            meta: { title: '话题列表', keepAlive: true }
                         },
                         {
                             path: 'topic-detail/:tid',
                             name: 'topic-detail',
-                            component: () => import('@/views/forum/TopicDetails.vue')
+                            component: () => import('@/views/forum/TopicDetails.vue'),
+                            meta: { title: '话题详情' }
                         },
                     ]
                 },
                 {
                     path: 'user-settings',
                     name: 'user-settings',
-                    component: () => import('@/views/settings/UserSetting.vue')
+                    component: () => import('@/views/settings/UserSetting.vue'),
+                    meta: { title: '用户设置', requiresAuth: true }
                 },
                 {
                     path: 'privacy-settings',
                     name: 'privacy-settings',
-                    component: () => import('@/views/settings/privacySetting.vue')
+                    component: () => import('@/views/settings/privacySetting.vue'),
+                    meta: { title: '隐私设置', requiresAuth: true }
                 },
                 {
                     path: 'bt-manage',
                     name: 'bt-manage',
-                    component: () => import('@/views/download/BTManage.vue')
+                    component: () => import('@/views/download/BTManage.vue'),
+                    meta: { title: 'BT管理', requiresAuth: true }
                 }
             ]
         },
+
+        // ========== 管理后台路由 (仅管理员) ==========
         {
             path: '/admin',
             name: 'admin',
             component: () => import("@/views/AdminView.vue"),
+            meta: { requiresAuth: true, requiresAdmin: true },
             children: [
                 {
                     path: '',
                     name: 'admin-welcome',
-                    component: () => import('@/views/admin/WelcomeAdmin.vue')
+                    component: () => import('@/views/admin/WelcomeAdmin.vue'),
+                    meta: { title: '管理后台' }
                 },
                 {
                     path: 'forum',
                     name: 'admin-forum',
-                    component: () => import('@/views/admin/ForumAdmin.vue')
+                    component: () => import('@/views/admin/ForumAdmin.vue'),
+                    meta: { title: '论坛管理' }
                 },
                 {
                     path: 'user',
                     name: 'admin-user',
-                    component: () => import('@/views/admin/UserAdmin.vue')
+                    component: () => import('@/views/admin/UserAdmin.vue'),
+                    meta: { title: '用户管理' }
                 },
             ]
         }
     ]
-});
+})
 
+/**
+ * 路由守卫 - 权限控制
+ * - 未登录用户只能访问欢迎页（登录、注册、重置密码）
+ * - 已登录用户访问欢迎页时重定向到首页
+ * - 未登录用户访问需要登录的页面时重定向到登录页
+ * - 非管理员访问管理后台时重定向到主页面
+ */
 router.beforeEach((to, from) => {
-    const isAuthenticated = isUnauthorized(), admin = isRoleAdmin()
-    if (to.name.startsWith('welcome') && !isAuthenticated) {
+    // isAuthenticated: true 表示已登录，false 表示未登录
+    const isAuthenticated = !isUnauthorized()
+    const isAdmin = isRoleAdmin()
+
+    // 已登录用户访问欢迎页（登录/注册/重置密码） -> 重定向到首页
+    if (to.name.startsWith('welcome') && isAuthenticated) {
         return '/index'
-    } else if (to.fullPath.startsWith('/admin') && !admin) {
-        return '/index'
-    } else if(to.fullPath.startsWith('/index') && isAuthenticated){
+    }
+
+    // 未登录用户访问需要登录的页面 -> 重定向到登录页
+    if (!isAuthenticated && (to.meta.requiresAuth || to.fullPath.startsWith('/index'))) {
         return '/'
     }
+
+    // 访问管理后台但非管理员 -> 重定向到主页面
+    if (to.fullPath.startsWith('/admin') && !isAdmin) {
+        return '/index'
+    }
+
+    // 其他情况允许访问
+    return true
 })
-export default router;
+
+export default router

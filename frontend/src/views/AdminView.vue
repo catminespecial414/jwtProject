@@ -73,7 +73,6 @@ function handleTabClose(name) {
     router.push("/admin")
   }
 }
-//TODO: onMounted没用?
 onMounted(() => {
   const initPage = () =>{
     adminMenu.flatMap(menu => menu.sub)

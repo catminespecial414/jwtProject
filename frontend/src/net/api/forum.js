@@ -1,17 +1,15 @@
-<<<<<<< Updated upstream
-=======
 /**
  * 论坛相关API接口
  * @module net/api/forum
  */
-import { get, post } from "@/net/index.js";
-import { ElMessage } from "element-plus";
+import {get, post} from "@/net/index.js";
+import {ElMessage} from "element-plus";
 
 // ========== 论坛类型相关 ==========
 
 /**
  * 获取论坛话题类型列表
- * @param {Function} success - 成功回调
+ * @param {Function} success - 成功回调，接收类型数组
  * @param {Function} [failure] - 失败回调
  * @example
  * apiForumType((data) => {
@@ -27,8 +25,8 @@ export const apiForumType = (success, failure) => {
 /**
  * 获取话题列表
  * @param {number} page - 页码
- * @param {number} type - 类型ID
- * @param {string} filter - 筛选条件 (time, heat)
+ * @param {number} type - 类型ID (0表示全部)
+ * @param {string} filter - 筛选条件 (time-时间, heat-热度)
  * @param {Function} success - 成功回调
  * @param {Function} [failure] - 失败回调
  * @example
@@ -74,7 +72,7 @@ export const apiForumTopic = (tid, success, failure) => {
  * @param {Object} data - 话题数据
  * @param {number} data.type - 类型ID
  * @param {string} data.title - 话题标题
- * @param {string} data.content - 话题内容 (JSON格式)
+ * @param {string} data.content - 话题内容 (Delta格式JSON字符串)
  * @param {Function} success - 成功回调
  * @param {Function} [failure] - 失败回调
  * @example
@@ -99,7 +97,7 @@ export const apiForumCreateTopic = (data, success, failure) => {
  * @param {Object} data - 话题数据
  * @param {number} data.id - 话题ID
  * @param {string} data.title - 话题标题
- * @param {string} data.content - 话题内容 (JSON格式)
+ * @param {string} data.content - 话题内容 (Delta格式JSON字符串)
  * @param {Function} success - 成功回调
  * @param {Function} [failure] - 失败回调
  * @example
@@ -263,4 +261,3 @@ export const apiNotificationDelete = (id, success, failure) => {
 export const apiNotificationDeleteAll = (success, failure) => {
   get('api/notification/delete-all', success, failure);
 };
->>>>>>> Stashed changes

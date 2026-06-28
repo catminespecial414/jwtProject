@@ -53,20 +53,27 @@ public class AccountAdminController {
 
     @PostMapping("/save-user")
     public RestBean<Void> saveUser(@RequestBody JSONObject vo) {
-        System.out.println(vo);
+        System.out.println("vo的值为: " + vo);
         int id = vo.getInteger("id");
+        
+        // 保存账户基本信息
         Account account = accountService.findUserDetailsByUserId(id);
         Account save = vo.toJavaObject(Account.class);
         BeanUtils.copyProperties(save, account, "password", "registerDate");
-        accountService.saveOrUpdate( account);
+        accountService.saveOrUpdate(account);
 
-        AccountDetails saveDetails = accountDetailsService.getById(id);
-        BeanUtils.copyProperties(vo.getJSONObject("details").toJavaObject(AccountDetails.class), saveDetails);
-        accountDetailsService.saveOrUpdate(saveDetails);
+        // 保存账户详情（注意：应该保存 details 对象，而非 saveDetails）
+        AccountDetails details = accountDetailsService.getById(id);
+        AccountDetails saveDetails = vo.getJSONObject("details").toJavaObject(AccountDetails.class);
+        BeanUtils.copyProperties(saveDetails, details);
+        accountDetailsService.saveOrUpdate(details);  // 修复：保存 details 而非 saveDetails
 
-        AccountPrivacy savePrivacy = accountPrivacyService.getAccountPrivacy(id);
-        BeanUtils.copyProperties(vo.getJSONObject("privacy").toJavaObject(AccountPrivacy.class), savePrivacy);
-        accountPrivacyService.saveOrUpdate(savePrivacy);
+        // 保存隐私设置（注意：应该保存 privacy 对象，而非 savePrivacy）
+        AccountPrivacy privacy = accountPrivacyService.getAccountPrivacy(id);
+        AccountPrivacy savePrivacy = vo.getJSONObject("privacy").toJavaObject(AccountPrivacy.class);
+        BeanUtils.copyProperties(savePrivacy, privacy);
+        accountPrivacyService.saveOrUpdate(privacy);  // 修复：保存 privacy 而非 savePrivacy
+        
         return RestBean.success();
     }
 }

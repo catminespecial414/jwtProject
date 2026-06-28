@@ -110,13 +110,7 @@ const weatherMessage = reactive({
 navigator.geolocation.getCurrentPosition(currentPosition => {
   const longitude = currentPosition.coords.longitude;
   const latitude = currentPosition.coords.latitude;
-<<<<<<< Updated upstream
-  post("/api/forum/weather?latitude=" + latitude + "&longitude=" + longitude, () => {
-
-  }, (data) => {
-=======
   apiForumWeather(latitude, longitude, (data) => {
->>>>>>> Stashed changes
     Object.assign(weatherMessage, data)
     weatherMessage.success = true;
   }, (msg) => {

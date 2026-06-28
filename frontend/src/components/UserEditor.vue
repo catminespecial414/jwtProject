@@ -1,5 +1,5 @@
 <script setup>
-import {EditPen, User, Phone, Message, Mail, Delete} from "@element-plus/icons-vue";
+import {EditPen, User, Phone, Message,Delete} from "@element-plus/icons-vue";
 import {apiUserDataSave, apiUserDetailTotal} from "@/net/api/user.js";
 import {computed, reactive, ref} from "vue";
 import {ElMessage} from "element-plus";
@@ -39,9 +39,6 @@ const userEditor = reactive({
   }
 })
 
-// 表单引用
-const formRef = ref(null)
-
 // 格式化注册时间
 const formattedDate = computed(() => {
   if (!userEditor.data.registerDate) return '-'
@@ -76,6 +73,7 @@ function validateForm() {
 function saveUserDetail() {
   if (!validateForm()) return
   userEditor.loading = true
+  console.log(userEditor.data)
   apiUserDataSave(userEditor.data, () => {
     ElMessage.success("保存成功")
     userEditor.display = false
@@ -93,8 +91,12 @@ function saveUserDetail() {
 function openUserEditor(user) {
   userEditor.loading = true
   apiUserDetailTotal(user.id, data => {
-    Object.assign(userEditor.data, data)
-    Object.assign(userEditor.data, user)
+    // 先合并基本信息（id, username, email, role 等）
+    const {details, privacy, ...baseInfo} = user
+    Object.assign(userEditor.data, baseInfo)
+    // 再合并详情和隐私（深拷贝，避免被覆盖）
+    if (data.details) Object.assign(userEditor.data.details, data.details)
+    if (data.privacy) Object.assign(userEditor.data.privacy, data.privacy)
     userEditor.loading = false
   }, () => {
     userEditor.loading = false
@@ -282,13 +284,13 @@ defineExpose({openUserEditor})
       <!-- 隐私设置 -->
       <div class="section">
         <div class="section-header">
-          <el-icon size="14" color="#909399"><Mail/></el-icon>
+          <el-icon size="14" color="#909399"><Message/></el-icon>
           <span>隐私设置</span>
         </div>
 
         <div class="privacy-list">
           <div class="privacy-item">
-            <el-icon size="14" color="#909399"><Mail/></el-icon>
+            <el-icon size="14" color="#909399"><Message/></el-icon>
             <span>公开邮箱</span>
             <el-checkbox v-model="userEditor.data.privacy.email"/>
           </div>
@@ -331,13 +333,13 @@ defineExpose({openUserEditor})
 // 抽屉样式
 :deep(.el-drawer) {
   border-radius: 12px 0 0 12px;
-  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--el-box-shadow-light);
 }
 
 :deep(.el-drawer__header) {
   margin: 0;
   padding: 20px 24px 16px;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--el-border-color-lighter);
 }
 
 :deep(.el-drawer__body) {
@@ -348,7 +350,7 @@ defineExpose({openUserEditor})
 
 :deep(.el-drawer__footer) {
   padding: 16px 24px;
-  border-top: 1px solid #f0f0f0;
+  border-top: 1px solid var(--el-border-color-lighter);
 }
 
 :deep(.el-form-item) {
@@ -357,7 +359,7 @@ defineExpose({openUserEditor})
 
 :deep(.el-form-item__label) {
   font-weight: 500;
-  color: #606266;
+  color: var(--el-text-color-regular);
 }
 
 // 头部样式
@@ -369,7 +371,7 @@ defineExpose({openUserEditor})
   .header-title {
     font-size: 18px;
     font-weight: 600;
-    color: #303133;
+    color: var(--el-text-color-primary);
   }
 }
 
@@ -382,7 +384,7 @@ defineExpose({openUserEditor})
 .section {
   margin-bottom: 20px;
   padding: 16px;
-  background: #fafafa;
+  background: var(--el-bg-color);
   border-radius: 8px;
   transition: background-color 0.2s ease;
 
@@ -391,7 +393,7 @@ defineExpose({openUserEditor})
   }
 
   &:hover {
-    background: #f5f5f5;
+    background: var(--el-fill-color-lighter);
   }
 }
 
@@ -402,12 +404,12 @@ defineExpose({openUserEditor})
   gap: 6px;
   margin-bottom: 16px;
   padding-bottom: 10px;
-  border-bottom: 1px solid #e4e7ed;
+  border-bottom: 1px solid var(--el-border-color);
 
   span {
     font-size: 14px;
     font-weight: 600;
-    color: #303133;
+    color: var(--el-text-color-primary);
   }
 }
 
@@ -425,15 +427,15 @@ defineExpose({openUserEditor})
 
   span {
     font-size: 14px;
-    color: #606266;
+    color: var(--el-text-color-regular);
   }
 }
 
 // 表单值
 .form-value {
   font-size: 14px;
-  color: #909399;
-  padding-top: 6px;
+  color: var(--el-text-color-secondary);
+  padding-top: 0;
 }
 
 // 字段行
@@ -447,7 +449,7 @@ defineExpose({openUserEditor})
 
 .field-value {
   font-size: 14px;
-  color: #606266;
+  color: var(--el-text-color-regular);
   font-weight: 500;
   flex: 1;
   padding-top: 6px;
@@ -465,18 +467,18 @@ defineExpose({openUserEditor})
   align-items: center;
   justify-content: space-between;
   padding: 10px 12px;
-  background: #fff;
+  background: var(--el-bg-color-overlay);
   border-radius: 6px;
   transition: all 0.2s ease;
 
   &:hover {
-    background: #f0f2f5;
+    background: var(--el-fill-color-light);
   }
 
   span {
     flex: 1;
     font-size: 14px;
-    color: #606266;
+    color: var(--el-text-color-regular);
     margin-left: 8px;
   }
 }
