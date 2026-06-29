@@ -1,7 +1,7 @@
 <script setup>
 
 import bilibili from "@/assets/bilibili.png";
-import {User, Location, ChatDotSquare, Setting, DataAnalysis, Tools} from "@element-plus/icons-vue";
+import {User, Location, ChatDotSquare, Setting, DataAnalysis, Tools, Message} from "@element-plus/icons-vue";
 import {inject, onMounted, ref} from 'vue';
 import {Fold, Expand} from '@element-plus/icons-vue'
 import UserInfo from "@/components/UserInfo.vue";
@@ -26,7 +26,8 @@ const adminMenu = [
     icon: Location,
     sub: [
       {title: '用户管理', icon: User, index: '/admin/user'},
-      {title: '帖子管理', icon: ChatDotSquare, index: '/admin/forum'}
+      {title: '帖子管理', icon: ChatDotSquare, index: '/admin/forum'},
+      {title: '邮件管理', icon: Message, index: '/admin/email'}
     ]
   },
   {

@@ -108,6 +108,12 @@ const router = createRouter({
                     component: () => import('@/views/admin/UserAdmin.vue'),
                     meta: { title: '用户管理' }
                 },
+                {
+                    path: 'email',
+                    name: 'admin-email',
+                    meta: { title: '邮件管理' },
+                    component: () => import('@/views/admin/EmailAdmin.vue')
+                },
             ]
         }
     ]
@@ -126,7 +132,7 @@ router.beforeEach((to, from) => {
     const isAdmin = isRoleAdmin()
 
     // 已登录用户访问欢迎页（登录/注册/重置密码） -> 重定向到首页
-    if (to.name.startsWith('welcome') && isAuthenticated) {
+    if (to.name?.startsWith('welcome') && isAuthenticated) {
         return '/index'
     }
 

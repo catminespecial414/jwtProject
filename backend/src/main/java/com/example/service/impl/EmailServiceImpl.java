@@ -1,5 +1,7 @@
 package com.example.service.impl;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.example.Utils.Const;
 import com.example.entity.dto.EmailRecord;
 import com.example.mapper.EmailRecordMapper;
@@ -7,6 +9,7 @@ import com.example.service.EmailService;
 import jakarta.annotation.Resource;
 import org.springframework.amqp.core.AmqpTemplate;
 import org.springframework.stereotype.Service;
+import java.util.List;
 
 @Service
 public class EmailServiceImpl implements EmailService {
@@ -29,5 +32,10 @@ public class EmailServiceImpl implements EmailService {
         emailRecordMapper.insert(emailRecord);
         rabbitMqTemplate.convertAndSend(Const.MQ_MAIL, emailRecord);
 
+    }
+
+    @Override
+    public Page<EmailRecord> listEmailRecords(int page, int size) {
+        return emailRecordMapper.selectPage(Page.of(page, size,  true), Wrappers.emptyWrapper());
     }
 }
