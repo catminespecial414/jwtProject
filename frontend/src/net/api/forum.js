@@ -278,3 +278,7 @@ export const apiForumTopTopic = (data, success) => {
 export const apiForumLockTopic = (data, success) => {
     post(`api/admin/forum/lock`, data, success)
 }
+
+export const apiForumInvisible = (data, success) => {
+    post(`api/admin/forum/invisible`, data, success)
+}

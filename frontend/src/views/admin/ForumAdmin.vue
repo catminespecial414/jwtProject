@@ -2,6 +2,7 @@
 
 import {reactive, ref, watchEffect} from "vue";
 import {
+  apiForumInvisible,
   apiForumLockTopic,
   apiForumTopicAllList,
   apiForumTopicDelete,
@@ -51,6 +52,13 @@ const setTop = (id, status) => {
 
 const setLock = (id, status) => {
   apiForumLockTopic({id: id, isLock: status}, () => {
+    ElMessage.success("设置成功")
+    reflushList()
+  })
+}
+
+const setInvisible = (id, status) => {
+  apiForumInvisible({id: id, isInvisible: status}, () => {
     ElMessage.success("设置成功")
     reflushList()
   })
@@ -109,7 +117,8 @@ apiForumType(data => type.value =  data)
             <el-button type="primary" size="small" plain @click="setTop(row.row.id, true)" v-else>置顶</el-button>
             <el-button type="info" size="small"  @click="setLock(row.row.id, false)" v-if="row.row.locked">取消</el-button>
             <el-button type="info" size="small" plain @click="setLock(row.row.id, true)" v-else>锁定</el-button>
-            <el-button type="warning" size="small" plain @click="">屏蔽</el-button>
+            <el-button type="warning" size="small"  @click="setInvisible(row.row.id, false)" v-if="row.row.invisible">取消</el-button>
+            <el-button type="warning" size="small" plain @click="setInvisible(row.row.id, true)" v-else>屏蔽</el-button>
             <el-button type="danger" size="small" plain @click="deleteForum(row.row)">删除</el-button>
           </div>
         </template>
