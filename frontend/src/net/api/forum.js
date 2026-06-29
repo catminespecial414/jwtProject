@@ -113,6 +113,7 @@ export const apiForumUpdateTopic = (data, success, failure) => {
         id: data.id,
         title: data.title,
         content: data.content,
+        type: data.type
     }, success, failure);
 };
 
