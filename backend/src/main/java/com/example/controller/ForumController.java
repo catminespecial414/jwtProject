@@ -73,7 +73,7 @@ public class ForumController {
     public RestBean<TopicDetailsVO> topic(@RequestAttribute(Const.ATTR_USER_ID) int id, @RequestParam int tid) {
         TopicDetailsVO topic = topicService.getTopic(tid, id);
         if (topic != null)
-            return RestBean.success();
+            return RestBean.success(topic);
         return RestBean.failure(404, "帖子不存在或被屏蔽!");
     }
 
@@ -90,7 +90,8 @@ public class ForumController {
 
     @PostMapping("/update-topic")
     public RestBean<Void> updateTopic(@RequestBody TopicUpdateVO vo, @RequestAttribute(Const.ATTR_USER_ID) int id) {
-        topicService.updateTopic(vo, id);
+        System.out.println("vo的参数为: " + vo);
+        System.out.println(topicService.updateTopic(vo, id));
         return RestBean.success();
     }
 

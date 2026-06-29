@@ -1,6 +1,8 @@
 package com.example.controller.admin;
 
+import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import com.example.Utils.ProhibitedUtils;
 import com.example.entity.PageRestBean;
 import com.example.entity.RestBean;
 import com.example.entity.vo.response.TopicPreviewVO;
@@ -8,12 +10,17 @@ import com.example.service.TopicService;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/admin/forum")
 public class ForumAdminController {
 
     @Resource
     TopicService topicService;
+
+    @Resource
+    ProhibitedUtils prohibitedUtils;
 
     @GetMapping("/list")
     public PageRestBean<TopicPreviewVO> listForum(@RequestParam int page,
@@ -45,6 +52,17 @@ public class ForumAdminController {
     @PostMapping("/invisible")
     public RestBean<Void> invisibleForum(@RequestBody JSONObject object){
         topicService.invisibleTopic(object.getIntValue("id"), object.getBooleanValue("isInvisible"));
+        return RestBean.success();
+    }
+
+    @GetMapping("prohibited-list")
+    public RestBean<List<String>> getProhibitedWords(){
+        return RestBean.success(prohibitedUtils.getProhibitedWords());
+    }
+
+    @PostMapping("save-prohibited")
+    public RestBean<Void> saveProhibitedWords(@RequestBody JSONArray array){
+        prohibitedUtils.setProhibitedWord(array.toJavaList(String.class));
         return RestBean.success();
     }
 }

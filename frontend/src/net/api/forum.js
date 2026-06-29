@@ -283,3 +283,11 @@ export const apiForumLockTopic = (data, success) => {
 export const apiForumInvisible = (data, success) => {
     post(`api/admin/forum/invisible`, data, success)
 }
+
+export const apiForumProhibitedList = (success) =>{
+    get('api/admin/forum/prohibited-list', success)
+}
+
+export const apiForumProhibitedListSave = (data, success) => {
+    post('api/admin/forum/save-prohibited', data, success)
+}

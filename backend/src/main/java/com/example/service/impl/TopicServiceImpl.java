@@ -9,6 +9,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.Utils.CacheUtils;
 import com.example.Utils.Const;
 import com.example.Utils.FlowUtils;
+import com.example.Utils.ProhibitedUtils;
 import com.example.entity.dto.*;
 import com.example.entity.vo.request.AddCommentsVO;
 import com.example.entity.vo.request.TopicCreateVO;
@@ -64,6 +65,9 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
     @Resource
     NotificationService notificationService;
 
+    @Resource
+    ProhibitedUtils prohibitedUtils;
+
     @PostConstruct
     private void initTypes() {
         types = listType().stream().map(TopicType::getId).collect(Collectors.toSet());
@@ -81,6 +85,9 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         }
         if (!types.contains(topicCreateVO.getType())) {
             return "不包含该主题,换个主题呗";
+        }
+        if(prohibitedUtils.containsProhibitedWord(topicCreateVO.getContent())){
+            return "包含违禁词";
         }
         if (!flowUtils.limitPeriodCounterCheck(Const.FORUM_TOPIC_CREATE_COUNTER + uid, 5, 3600)) {
             return "发的太多啦,慢点发";
@@ -103,6 +110,9 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         if (textLimitCheck(vo.getContent(), 30000)) {
             return "文章字数超出限制!";
         }
+        if(prohibitedUtils.containsProhibitedWord(vo.getContent())){
+            return "包含违禁词";
+        }
         if (!types.contains(vo.getType())) {
             return "不包含该主题,换个主题呗";
         }
@@ -124,6 +134,9 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         String key = Const.FORUM_TOPIC_COMMENT_COUNTER + uid;
         //一分钟内发5条
         if (!flowUtils.limitPeriodCounterCheck(key, 5, 60)) {
+            return;
+        }
+        if(prohibitedUtils.containsProhibitedWord(vo.getContent())) {
             return;
         }
         TopicComments topicComments = new TopicComments();

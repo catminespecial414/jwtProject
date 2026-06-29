@@ -80,7 +80,7 @@ function initEditor() {
   if (props.defaultContent.defaultText) {
     editors.text = new Delta(JSON.parse(props.defaultContent.defaultText));
   }
-  editors.type = store.parseIdToType(props.defaultContent.defaultType);
+  editors.type = store.forum.types.find(item => item.id === props.defaultContent.defaultType) || null;
   editors.title = props.defaultContent.defaultTitle;
 
 }

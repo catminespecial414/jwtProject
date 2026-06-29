@@ -3,7 +3,7 @@
 import {reactive, ref, watchEffect} from "vue";
 import {
   apiForumInvisible,
-  apiForumLockTopic,
+  apiForumLockTopic, apiForumProhibitedList, apiForumProhibitedListSave,
   apiForumTopicAllList,
   apiForumTopicDelete,
   apiForumTopTopic,
@@ -22,6 +22,8 @@ const forumTable = reactive({
   data: []
 })
 
+const prohibitedWords = ref('')
+
 const type = ref([])
 
 const findType = (t) => type.value.find(t1 => t1.id === t)
@@ -29,6 +31,7 @@ const findType = (t) => type.value.find(t1 => t1.id === t)
 watchEffect(() => {
   reflushList()
 })
+apiForumProhibitedList(data => prohibitedWords.value = data.join(','))
 
 const deleteForum = (row) => {
   ElMessageBox.confirm('这将要删除帖子:' + row.title, '删除帖子', {
@@ -68,6 +71,13 @@ function reflushList() {
   apiForumTopicAllList(forumTable.page, forumTable.size, (data) => {
     forumTable.data = data.list;
     forumTable.total = data.total
+  })
+}
+
+function saveProhibitedWords(){
+  const list = prohibitedWords.value.split(',')
+  apiForumProhibitedListSave(list, () => {
+    ElMessage.success("保存成功")
   })
 }
 
@@ -133,6 +143,15 @@ apiForumType(data => type.value =  data)
           :total="forumTable.total"
       />
     </div>
+    <el-divider style="margin-top: 20px"/>
+    <div class="prohibited-list">
+      <div class="title">禁止词列表</div>
+      <div class="description">禁止词</div>
+      <el-input type="textarea" :rows="5" v-model="prohibitedWords"/>
+      <div style="display: flex;justify-content: right;margin-top: 10px">
+        <el-button type="primary" @click="saveProhibitedWords">保存</el-button>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -180,6 +199,10 @@ apiForumType(data => type.value =  data)
 
   :deep(.el-drawer__header) {
     margin-bottom: 10px;
+  }
+
+  .prohibited-list {
+    margin-top: 10px;
   }
 }
 </style>
