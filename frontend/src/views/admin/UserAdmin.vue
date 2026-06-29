@@ -119,7 +119,7 @@ function changePassword({id, name, password}) {
     <div class="pagination">
       <el-pagination
           background
-          layout="total, size, prev, pager, next, jumper"
+          layout="jumper, total, size, prev, pager, next"
           v-model:current-page="userTable.page"
           :page-size="userTable.size"
           :total="userTable.total"

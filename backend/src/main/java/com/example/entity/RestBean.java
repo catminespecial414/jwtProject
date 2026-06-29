@@ -2,6 +2,9 @@ package com.example.entity;
 
 import com.alibaba.fastjson2.JSONObject;
 import com.alibaba.fastjson2.JSONWriter;
+import org.slf4j.MDC;
+
+import java.util.Optional;
 
 public record RestBean<T>(int code, T data, String message) {
     public static <T> RestBean<T> success(T data) {
@@ -24,5 +27,11 @@ public record RestBean<T>(int code, T data, String message) {
 
     public String asJsonString() {
         return JSONObject.toJSONString(this, JSONWriter.Feature.WriteNulls);
+    }
+
+    //TODO: need to add a log Filter
+    private static long requestId(){
+        String requestId = Optional.ofNullable(MDC.get("reqId")).orElse("0");
+        return Long.parseLong(requestId);
     }
 }

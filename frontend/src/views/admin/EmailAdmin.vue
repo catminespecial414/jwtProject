@@ -1,7 +1,8 @@
-<script setup >
-import {reactive, ref} from "vue";
+<script setup>
+import {reactive, ref, watchEffect} from "vue";
 import {Message} from "@element-plus/icons-vue";
-import {apiEmailRecordList} from "@/net/api/email.js";
+import {apiEmailRecordList, apiEmailResend} from "@/net/api/email.js";
+import {ElMessageBox} from "element-plus";
 
 const emailTable = reactive({
   page: 1,
@@ -10,15 +11,14 @@ const emailTable = reactive({
   data: []
 })
 
-
-apiEmailRecordList((data) => {
-  emailTable.data = data;
-})
-
-const editorRef = ref()
+watchEffect(
+    apiEmailRecordList(emailTable.page, emailTable.size, (data) => {
+      emailTable.data = data.list;
+    })
+)
 
 function emailState(email) {
-  switch (email.status){
+  switch (email.status) {
     case 0:
       return "待发送"
     case 1:
@@ -26,6 +26,23 @@ function emailState(email) {
     case 2:
       return "拒绝"
   }
+}
+
+const resendEmail = (row) => {
+  const {id, email} = row
+  ElMessageBox.confirm('这将要重新发送邮件到:' + email, '重新发送邮件', {
+    callback: value => {
+      if (value === 'confirm') {
+        apiEmailResend(id, () => {
+          ElMessage.success("发送成功")
+          row.status = 0
+        }, () => {
+          ElMessage.error("发送失败")
+          row.status = 2
+        })
+      }
+    }
+  })
 }
 
 </script>
@@ -47,7 +64,7 @@ function emailState(email) {
       <el-table-column prop="email" label="邮件" width="100" show-overflow-tooltip/>
       <el-table-column prop="time" label="发送时间" show-overflow-tooltip>
         <template #default="row">
-          {{new Date(row.row.time).toLocaleTimeString() }}
+          {{ new Date(row.row.time).toLocaleTimeString() }}
         </template>
       </el-table-column>
       <el-table-column prop="title" label="标题" width="80" show-overflow-tooltip/>
@@ -64,29 +81,21 @@ function emailState(email) {
       </el-table-column>
       <el-table-column label="重新发送" width="100" align="center" fixed="right">
         <template #default="row">
-          <el-button type="primary" size="small" plain :disabled="row.row.status !== 2">
+          <el-button type="primary" size="small" plain :disabled="row.row.status !== 2" @click="resendEmail(row.row)">
             重新发送
           </el-button>
         </template>
       </el-table-column>
-<!--      <el-table-column label="编辑" width="200" align="center">-->
-<!--        <template #default="row">-->
-<!--          <el-button type="primary" size="small" plain>-->
-<!--            编辑-->
-<!--          </el-button>-->
-<!--        </template>-->
-<!--      </el-table-column>-->
     </el-table>
     <div class="pagination">
       <el-pagination
           background
-          layout="total, size, prev, pager, next, jumper"
+          layout="jumper, total, size, prev, pager, next"
           v-model:current-page="emailTable.page"
           :page-size="emailTable.size"
           :total="emailTable.total"
       />
     </div>
-<!--    <user-editor :userTable="userTable" ref="editorRef"/>-->
   </div>
 </template>
 
@@ -118,11 +127,11 @@ function emailState(email) {
     justify-content: center;
   }
 
-  :deep(.el-drawer__body){
+  :deep(.el-drawer__body) {
     padding: 10px 15px;
   }
 
-  :deep(.el-drawer__header){
+  :deep(.el-drawer__header) {
     margin-bottom: 10px;
   }
 }
