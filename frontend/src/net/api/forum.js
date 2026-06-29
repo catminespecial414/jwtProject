@@ -261,3 +261,9 @@ export const apiNotificationDelete = (id, success, failure) => {
 export const apiNotificationDeleteAll = (success, failure) => {
   get('api/notification/delete-all', success, failure);
 };
+
+// ========== 后台相关 ==========
+
+export const apiForumTopicAllList = (page, size, success) => {
+    get(`api/admin/forum/list?page=${page}&size=${size}`, success)
+}
