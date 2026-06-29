@@ -12,6 +12,7 @@ import com.example.mapper.AccountDetailsMapper;
 import com.example.mapper.AccountMapper;
 import com.example.mapper.AccountPrivacyMapper;
 import com.example.service.AccountService;
+import com.example.service.EmailService;
 import jakarta.annotation.Resource;
 import org.springframework.amqp.core.AmqpTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -32,6 +33,9 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, Account> impl
     FlowUtils flowUtils;
     @Resource
     AmqpTemplate amqpTemplate;
+
+    @Resource
+    EmailService emailService;
     @Resource
     StringRedisTemplate stringRedisTemplate;
 
@@ -56,8 +60,8 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, Account> impl
         synchronized (ip.intern()) {
             if (this.verifyLimit(ip)) {
                 //先检验邮箱是否注册过
-                if (!existsAccountByEmail(email) || type.equals("reset")) {
-                    sendCodeToEmail(type, email, ip);
+                if (!existsAccountByEmail(email) || type.equals("reset") || type.equals("modify")) {
+                    sendCodeToEmail(type, email);
                 } else {
                     return "the email has been registered";
                 }
@@ -149,7 +153,7 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, Account> impl
         return "内部错误";
     }
 
-    //TODO:
+
     @Override
     public Account findUserDetailsByUserId(int id) {
         return this.query().eq("id", id).one();
@@ -202,11 +206,10 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, Account> impl
     }
 
 
-    private void sendCodeToEmail(String type, String email, String ip) {
+    private void sendCodeToEmail(String type, String email) {
         Random random = new Random();
         int code = random.nextInt(90000) + 10000;
-        Map<String, Object> data = Map.of("type", type, "email", email, "code", code);
-        amqpTemplate.convertAndSend("emailVerifyQueue", data);
+        emailService.sendVerifyEmail(type, email, code);
         stringRedisTemplate.opsForValue().set(Const.VERIFY_EMAIL_DATA + email, String.valueOf(code), 1, TimeUnit.MINUTES);
     }
 

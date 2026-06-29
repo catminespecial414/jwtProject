@@ -4,6 +4,12 @@ spring:
     username: guest
     password: guest
     virtual-host: /
+    listener:
+      simple:
+        retry:
+          enabled: true
+          initial-interval: 1000ms
+          max-retries: 3
   security:
     filter:
       order: -100
