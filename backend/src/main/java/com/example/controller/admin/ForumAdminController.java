@@ -41,4 +41,10 @@ public class ForumAdminController {
         topicService.lockTopic(object.getIntValue("id"), object.getBooleanValue("isLock"));
         return RestBean.success();
     }
+
+    @PostMapping("/invisible")
+    public RestBean<Void> invisibleForum(@RequestBody JSONObject object){
+        topicService.invisibleTopic(object.getIntValue("id"), object.getBooleanValue("isInvisible"));
+        return RestBean.success();
+    }
 }

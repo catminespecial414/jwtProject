@@ -209,6 +209,12 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
     @Override
     public void lockTopic(int id, boolean isLock) {
         baseMapper.update(null, Wrappers.<Topic>update().eq("id", id).set("locked", isLock));
+        cacheUtils.delCache(Const.FORUM_TOPIC_PREVIEW_CACHE + "*", 0);
+    }
+
+    @Override
+    public void invisibleTopic(int id, boolean isInvisible) {
+        baseMapper.update(null, Wrappers.<Topic>update().eq("id", id).set("invisible", isInvisible));
     }
 
     private void shortContent(JSONArray ops, StringBuilder previewText, Consumer<Object> imageHandler) {
@@ -234,9 +240,11 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
             return topicCreateVOS;
         Page<Topic> page = Page.of(pageNumber, 10);
         if (type == 0) {
-            baseMapper.selectPage(page, Wrappers.<Topic>query().orderByDesc(filter));
+            baseMapper.selectPage(page, Wrappers.<Topic>query()
+                    .eq("invisible", 0).orderByDesc(filter));
         } else
-            baseMapper.selectPage(page, Wrappers.<Topic>query().eq("type", type).orderByDesc(filter));
+            baseMapper.selectPage(page, Wrappers.<Topic>query().eq("type", type)
+                    .eq("invisible", 0).orderByDesc(filter));
         List<Topic> topics = page.getRecords();
         List<TopicPreviewVO> collect = Optional.ofNullable(topics)
                 .orElse(Collections.emptyList())
@@ -250,7 +258,7 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
     @Override
     public JSONObject listAllTopicByPage(int page, int size) {
         Page<Topic> topicPage = baseMapper.selectPage(Page.of(page, size),
-                Wrappers.<Topic>query().select("id", "title", "type", "time", "uid", "top", "locked").orderByDesc("time"));
+                Wrappers.<Topic>query().select("id", "title", "type", "time", "uid", "top", "locked", "invisible").orderByDesc("time"));
         List<TopicPreviewVO> collect = topicPage.getRecords().stream().map(this::resolveTopicPreview).toList();
         return JSONObject.of("list", collect, "total", topicPage.getTotal());
     }
@@ -259,7 +267,8 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
     public List<TopicTopVO> listTopTopic() {
         List<Topic> topics = baseMapper.selectList(Wrappers.<Topic>query()
                 .select("type", "title", "time", "id")
-                .eq("top", 1));
+                .eq("top", 1)
+                .eq("invisible", 0));
         return topics.stream().map(t -> {
             TopicTopVO topicTopVO = new TopicTopVO();
             BeanUtils.copyProperties(t, topicTopVO);
@@ -271,6 +280,7 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
     public TopicDetailsVO getTopic(int tid, int uid) {
         TopicDetailsVO topicDetailsVO = new TopicDetailsVO();
         Topic topic = baseMapper.selectById(tid);
+        if(topic.getInvisible() == 1 && uid != topic.getUid()) return null;
         BeanUtils.copyProperties(topic, topicDetailsVO);
         TopicDetailsVO.User user = new TopicDetailsVO.User();
         topicDetailsVO.setUser(fillUserDetailsByPrivacy(user, topic.getUid()));

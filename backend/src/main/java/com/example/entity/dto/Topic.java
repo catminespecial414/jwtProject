@@ -18,4 +18,5 @@ public class Topic {
     Date time;
     Integer top;
     Integer locked;
+    Integer invisible;
 }

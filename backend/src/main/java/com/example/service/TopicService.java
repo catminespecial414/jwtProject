@@ -44,4 +44,6 @@ public interface TopicService extends IService<Topic> {
     void topTopic(int id, boolean isTop);
 
     void lockTopic(int id, boolean isLock);
+
+    void invisibleTopic(int id, boolean isInvisible);
 }

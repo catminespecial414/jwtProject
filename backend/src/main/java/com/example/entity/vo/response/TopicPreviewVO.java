@@ -20,4 +20,5 @@ public class TopicPreviewVO {
     int collect;
     int top;
     Integer locked;
+    Integer invisible;
 }
