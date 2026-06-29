@@ -11,7 +11,7 @@ const emailTable = reactive({
   data: []
 })
 
-watchEffect(
+watchEffect( () =>
     apiEmailRecordList(emailTable.page, emailTable.size, (data) => {
       emailTable.data = data.list;
       emailTable.total = data.total;

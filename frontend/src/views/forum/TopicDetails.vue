@@ -1,7 +1,7 @@
 <script setup>
 import {useRoute} from "vue-router";
 import {useStore} from "@/store/index.js";
-import {Aim, ChatDotRound, Collection, Female, Male, Plus, Refresh} from "@element-plus/icons-vue";
+import {Aim, ChatDotRound, Collection, Female, Lock, Male, Plus, Refresh} from "@element-plus/icons-vue";
 import {computed, onMounted, onUnmounted, reactive, ref} from "vue";
 import {QuillDeltaToHtmlConverter} from 'quill-delta-to-html'
 import {
@@ -113,6 +113,8 @@ function updateTopic(editors) {
     ElMessage.success("修改成功")
     edit.value = false
     init()
+  }, (msg) => {
+    ElMessage.error("修改失败: " + msg)
   })
 }
 
@@ -154,7 +156,16 @@ function deleteComment(id){
   <div style="display: flex;margin: 10px auto; gap: 10px;max-width: 1000px;padding: 0 10px" v-if="topic.data">
     <div class="content-left">
       <light-card class="topic-header" :class="{ sticky: isSticky }">
-        <h1 class="title">{{ store.articles.title }}</h1>
+        <div style="display: flex">
+          <div style="align-items: center;margin-top: 10px">
+            <el-tag size="small" effect="dark" type="warning" style="align-items: center;margin-right: 10px;" v-if="topic.data.locked">
+              <el-icon>
+                <Lock/>
+              </el-icon>
+              已锁定
+            </el-tag>
+          </div>
+          <h1 class="title">{{ store.articles.title }}</h1></div>
         <div style="display: flex; align-items: center;">
           <div class="tags" style="margin-top: 10px; display: flex; align-items: center;width: 70px">
             <el-icon>
@@ -191,6 +202,7 @@ function deleteComment(id){
             v-model:showComment="showComment"
             @comment="onCommentAdd"
             @close="comment.show = false"
+            :disabled="topic.data.locked"
         />
       </light-card>
 

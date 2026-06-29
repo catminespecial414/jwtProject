@@ -2,13 +2,11 @@ package com.example.controller.admin;
 
 import com.alibaba.fastjson2.JSONObject;
 import com.example.entity.PageRestBean;
+import com.example.entity.RestBean;
 import com.example.entity.vo.response.TopicPreviewVO;
 import com.example.service.TopicService;
 import jakarta.annotation.Resource;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/admin/forum")
@@ -24,5 +22,23 @@ public class ForumAdminController {
         return PageRestBean.success(result.getJSONArray("list").toList(TopicPreviewVO.class),
                 result.getIntValue("total"),
                 page);
+    }
+
+    @GetMapping("/delete")
+    public RestBean<Void> deleteForum(@RequestParam int id){
+        topicService.deleteTopic(id);
+        return RestBean.success();
+    }
+
+    @PostMapping("/top")
+    public RestBean<Void> topForum(@RequestBody JSONObject object){
+        topicService.topTopic(object.getIntValue("id"), object.getBooleanValue("isTop"));
+        return RestBean.success();
+    }
+
+    @PostMapping("/lock")
+    public RestBean<Void> lockForum(@RequestBody JSONObject object){
+        topicService.lockTopic(object.getIntValue("id"), object.getBooleanValue("isLock"));
+        return RestBean.success();
     }
 }

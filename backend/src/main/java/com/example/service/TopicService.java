@@ -38,4 +38,10 @@ public interface TopicService extends IService<Topic> {
     List<CommentVO> getComments(int tid, int page);
 
     void deleteComment(int id, int cid);
+
+    void deleteTopic(int id);
+
+    void topTopic(int id, boolean isTop);
+
+    void lockTopic(int id, boolean isLock);
 }

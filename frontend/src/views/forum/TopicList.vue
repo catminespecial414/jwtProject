@@ -6,7 +6,7 @@ import {
   Compass,
   Document,
   Edit,
-  Link,
+  Link, Lock,
   Microphone,
   Paperclip,
   Picture
@@ -252,6 +252,12 @@ onMounted(async () => {
                     </div>
                     <div style="display: flex;margin-top: 5px">
                       <TopicTag :type="item.type"/>
+                      <el-tag size="small" effect="dark" type="warning" style="align-items: center;margin-left: 10px;" v-if="item.locked">
+                        <el-icon>
+                          <Lock/>
+                        </el-icon>
+                        已锁定
+                      </el-tag>
                       <span style="font-weight: bold;font-size: 15px; margin-left: 5px">{{ item.title }}</span>
                     </div>
                   </div>

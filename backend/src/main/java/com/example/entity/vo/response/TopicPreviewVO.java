@@ -18,4 +18,6 @@ public class TopicPreviewVO {
     Date time;
     int like;
     int collect;
+    int top;
+    Integer locked;
 }

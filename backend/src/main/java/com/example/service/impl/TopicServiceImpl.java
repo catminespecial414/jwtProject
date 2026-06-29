@@ -109,6 +109,7 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         int update = baseMapper.update(null, Wrappers.<Topic>update()
                 .eq("id", vo.getId())
                 .eq("uid", uid)
+                .eq("locked", 0)
                 .set("title", vo.getTitle())
                 .set("content", vo.getContent().toJSONString())
                 .set("type", vo.getType()));
@@ -193,6 +194,23 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         topicCommentsMapper.delete(Wrappers.<TopicComments>query().eq("id", cid).eq("uid", id));
     }
 
+    @Override
+    public void deleteTopic(int id) {
+        baseMapper.deleteById(id);
+        baseMapper.deleteCollect(id);
+        cacheUtils.delCache(Const.FORUM_TOPIC_PREVIEW_CACHE + id, 0);
+    }
+
+    @Override
+    public void topTopic(int id, boolean isTop) {
+        baseMapper.update(null, Wrappers.<Topic>update().eq("id", id).set("top", isTop));
+    }
+
+    @Override
+    public void lockTopic(int id, boolean isLock) {
+        baseMapper.update(null, Wrappers.<Topic>update().eq("id", id).set("locked", isLock));
+    }
+
     private void shortContent(JSONArray ops, StringBuilder previewText, Consumer<Object> imageHandler) {
         for (Object o : ops) {
             Object insert = JSONObject.from(o).get("insert");
@@ -232,7 +250,7 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
     @Override
     public JSONObject listAllTopicByPage(int page, int size) {
         Page<Topic> topicPage = baseMapper.selectPage(Page.of(page, size),
-                Wrappers.<Topic>query().select("id", "title","type", "time", "uid", "top").orderByDesc("time"));
+                Wrappers.<Topic>query().select("id", "title", "type", "time", "uid", "top", "locked").orderByDesc("time"));
         List<TopicPreviewVO> collect = topicPage.getRecords().stream().map(this::resolveTopicPreview).toList();
         return JSONObject.of("list", collect, "total", topicPage.getTotal());
     }
@@ -355,7 +373,7 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         StringBuilder previewText = new StringBuilder();
         topicPreviewVO.setLike(baseMapper.interactCount(topic.getId(), "like"));
         topicPreviewVO.setCollect(baseMapper.interactCount(topic.getId(), "collect"));
-        if(topic.getContent() != null) {
+        if (topic.getContent() != null) {
             JSONArray ops = JSON.parseObject(topic.getContent()).getJSONArray("ops");
             shortContent(ops, previewText, (obj) -> images.add(obj.toString()));
         }

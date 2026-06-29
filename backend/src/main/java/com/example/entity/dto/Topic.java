@@ -16,4 +16,6 @@ public class Topic {
     Integer uid;
     Integer type;
     Date time;
+    Integer top;
+    Integer locked;
 }

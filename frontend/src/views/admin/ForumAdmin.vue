@@ -1,9 +1,16 @@
 <script setup>
 
 import {reactive, ref, watchEffect} from "vue";
-import {apiForumTopicAllList, apiForumType} from "@/net/api/forum.js";
+import {
+  apiForumLockTopic,
+  apiForumTopicAllList,
+  apiForumTopicDelete,
+  apiForumTopTopic,
+  apiForumType
+} from "@/net/api/forum.js";
 import {Message} from "@element-plus/icons-vue";
 import {useStore} from "@/store/index.js";
+import {ElMessageBox} from "element-plus";
 
 const store = useStore()
 
@@ -18,12 +25,43 @@ const type = ref([])
 
 const findType = (t) => type.value.find(t1 => t1.id === t)
 
-watchEffect(
-    apiForumTopicAllList(forumTable.page, forumTable.size, (data) => {
-      forumTable.data = data.list;
-      forumTable.total = data.total
-    })
-)
+watchEffect(() => {
+  reflushList()
+})
+
+const deleteForum = (row) => {
+  ElMessageBox.confirm('这将要删除帖子:' + row.title, '删除帖子', {
+    callback: value => {
+      if (value === 'confirm') {
+        apiForumTopicDelete(row.id, () => {
+          ElMessage.success("删除成功")
+          reflushList()
+        })
+      }
+    }
+  })
+}
+
+const setTop = (id, status) => {
+  apiForumTopTopic({id: id, isTop: status}, () => {
+    ElMessage.success("设置成功")
+    reflushList()
+  })
+}
+
+const setLock = (id, status) => {
+  apiForumLockTopic({id: id, isLock: status}, () => {
+    ElMessage.success("设置成功")
+    reflushList()
+  })
+}
+
+function reflushList() {
+  apiForumTopicAllList(forumTable.page, forumTable.size, (data) => {
+    forumTable.data = data.list;
+    forumTable.total = data.total
+  })
+}
 
 apiForumType(data => type.value =  data)
 </script>
@@ -64,12 +102,15 @@ apiForumType(data => type.value =  data)
           </div>
         </template>
       </el-table-column>
-      <el-table-column width="200" align="center" fixed="right">
+      <el-table-column width="250" align="center" fixed="right">
         <template #default="row">
           <div style="display: flex;">
-            <el-button type="info" size="small" plain @click="">屏蔽</el-button>
-            <el-button type="warning" size="small" plain @click="">锁定</el-button>
-            <el-button type="danger" size="small" plain @click="">删除</el-button>
+            <el-button type="primary" size="small" @click="setTop(row.row.id, false)" v-if="row.row.top">取消</el-button>
+            <el-button type="primary" size="small" plain @click="setTop(row.row.id, true)" v-else>置顶</el-button>
+            <el-button type="info" size="small"  @click="setLock(row.row.id, false)" v-if="row.row.locked">取消</el-button>
+            <el-button type="info" size="small" plain @click="setLock(row.row.id, true)" v-else>锁定</el-button>
+            <el-button type="warning" size="small" plain @click="">屏蔽</el-button>
+            <el-button type="danger" size="small" plain @click="deleteForum(row.row)">删除</el-button>
           </div>
         </template>
       </el-table-column>

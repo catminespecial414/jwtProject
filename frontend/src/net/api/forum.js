@@ -3,7 +3,6 @@
  * @module net/api/forum
  */
 import {get, post} from "@/net/index.js";
-import {ElMessage} from "element-plus";
 
 // ========== 论坛类型相关 ==========
 
@@ -17,7 +16,7 @@ import {ElMessage} from "element-plus";
  * });
  */
 export const apiForumType = (success, failure) => {
-  post("api/forum/type", {}, success, failure);
+    post("api/forum/type", {}, success, failure);
 };
 
 // ========== 话题列表相关 ==========
@@ -35,7 +34,7 @@ export const apiForumType = (success, failure) => {
  * });
  */
 export const apiForumListTopic = (page, type, filter, success, failure) => {
-  get(`api/forum/list-topic?page=${page}&type=${type}&filter=${filter}`, success, failure);
+    get(`api/forum/list-topic?page=${page}&type=${type}&filter=${filter}`, success, failure);
 };
 
 /**
@@ -48,7 +47,7 @@ export const apiForumListTopic = (page, type, filter, success, failure) => {
  * });
  */
 export const apiForumTopListTopic = (success, failure) => {
-  get("api/forum/top-list-topic", success, failure);
+    get("api/forum/top-list-topic", success, failure);
 };
 
 // ========== 话题详情相关 ==========
@@ -64,7 +63,7 @@ export const apiForumTopListTopic = (success, failure) => {
  * });
  */
 export const apiForumTopic = (tid, success, failure) => {
-  get(`api/forum/topic?tid=${tid}`, success, failure);
+    get(`api/forum/topic?tid=${tid}`, success, failure);
 };
 
 /**
@@ -85,11 +84,11 @@ export const apiForumTopic = (tid, success, failure) => {
  * });
  */
 export const apiForumCreateTopic = (data, success, failure) => {
-  post("api/forum/create-topic", {
-    type: data.type,
-    title: data.title,
-    content: data.content,
-  }, success, failure);
+    post("api/forum/create-topic", {
+        type: data.type,
+        title: data.title,
+        content: data.content,
+    }, success, failure);
 };
 
 /**
@@ -110,11 +109,11 @@ export const apiForumCreateTopic = (data, success, failure) => {
  * });
  */
 export const apiForumUpdateTopic = (data, success, failure) => {
-  post("api/forum/update-topic", {
-    id: data.id,
-    title: data.title,
-    content: data.content,
-  }, success, failure);
+    post("api/forum/update-topic", {
+        id: data.id,
+        title: data.title,
+        content: data.content,
+    }, success, failure);
 };
 
 // ========== 评论相关 ==========
@@ -131,7 +130,7 @@ export const apiForumUpdateTopic = (data, success, failure) => {
  * });
  */
 export const apiForumComments = (tid, page, success, failure) => {
-  get(`api/forum/comments?tid=${tid}&page=${page}`, success, failure);
+    get(`api/forum/comments?tid=${tid}&page=${page}`, success, failure);
 };
 
 /**
@@ -152,11 +151,11 @@ export const apiForumComments = (tid, page, success, failure) => {
  * });
  */
 export const apiForumAddComment = (data, success, failure) => {
-  post("api/forum/add-comment", {
-    tid: data.tid,
-    quote: data.quote !== undefined ? data.quote : -1,
-    content: data.content,
-  }, success, failure);
+    post("api/forum/add-comment", {
+        tid: data.tid,
+        quote: data.quote !== undefined ? data.quote : -1,
+        content: data.content,
+    }, success, failure);
 };
 
 /**
@@ -170,7 +169,7 @@ export const apiForumAddComment = (data, success, failure) => {
  * });
  */
 export const apiForumDeleteComment = (cid, success, failure) => {
-  get(`api/forum/delete-comment?cid=${cid}`, success, failure);
+    get(`api/forum/delete-comment?cid=${cid}`, success, failure);
 };
 
 // ========== 收藏相关 ==========
@@ -185,7 +184,7 @@ export const apiForumDeleteComment = (cid, success, failure) => {
  * });
  */
 export const apiForumCollects = (success, failure) => {
-  get('api/forum/collects', success, failure);
+    get('api/forum/collects', success, failure);
 };
 
 /**
@@ -200,7 +199,7 @@ export const apiForumCollects = (success, failure) => {
  * });
  */
 export const apiForumInteract = (tid, state, success, failure) => {
-  get(`api/forum/interact?tid=${tid}&type=collect&state=${state}`, success, failure);
+    get(`api/forum/interact?tid=${tid}&type=collect&state=${state}`, success, failure);
 };
 
 // ========== 天气相关 ==========
@@ -217,7 +216,7 @@ export const apiForumInteract = (tid, state, success, failure) => {
  * });
  */
 export const apiForumWeather = (latitude, longitude, success, failure) => {
-  post(`/api/forum/weather?latitude=${latitude}&longitude=${longitude}`, {}, success, failure);
+    post(`/api/forum/weather?latitude=${latitude}&longitude=${longitude}`, {}, success, failure);
 };
 
 // ========== 通知相关 ==========
@@ -232,7 +231,7 @@ export const apiForumWeather = (latitude, longitude, success, failure) => {
  * });
  */
 export const apiNotificationList = (success, failure) => {
-  get('api/notification/list', success, failure);
+    get('api/notification/list', success, failure);
 };
 
 /**
@@ -246,7 +245,7 @@ export const apiNotificationList = (success, failure) => {
  * });
  */
 export const apiNotificationDelete = (id, success, failure) => {
-  get(`api/notification/delete?id=${id}`, success, failure);
+    get(`api/notification/delete?id=${id}`, success, failure);
 };
 
 /**
@@ -259,11 +258,23 @@ export const apiNotificationDelete = (id, success, failure) => {
  * });
  */
 export const apiNotificationDeleteAll = (success, failure) => {
-  get('api/notification/delete-all', success, failure);
+    get('api/notification/delete-all', success, failure);
 };
 
 // ========== 后台相关 ==========
 
 export const apiForumTopicAllList = (page, size, success) => {
     get(`api/admin/forum/list?page=${page}&size=${size}`, success)
+}
+
+export const apiForumTopicDelete = (tid, success) => {
+    get(`api/admin/forum/delete?id=${tid}`, success)
+}
+
+export const apiForumTopTopic = (data, success) => {
+    post(`api/admin/forum/top`, data, success)
+}
+
+export const apiForumLockTopic = (data, success) => {
+    post(`api/admin/forum/lock`, data, success)
 }
