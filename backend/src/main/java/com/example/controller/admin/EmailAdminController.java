@@ -1,5 +1,6 @@
 package com.example.controller.admin;
 
+import com.example.entity.PageRestBean;
 import com.example.entity.RestBean;
 import com.example.entity.dto.EmailRecord;
 import com.example.service.EmailService;
@@ -19,9 +20,14 @@ public class EmailAdminController {
     EmailService service;
 
     @GetMapping("/list")
-    public RestBean<List<EmailRecord>> listEmailRecords(@RequestParam int page, @RequestParam int size){
-        service.listEmailRecords(page, size);
-        return RestBean.success(emailRecords);
+    public PageRestBean<EmailRecord> listEmailRecords(@RequestParam int page, @RequestParam int size){
+        return PageRestBean.success(service.listEmailRecords(page, size));
+    }
+
+    @GetMapping("resend")
+    public RestBean<Void> resendEmailRecords(@RequestParam int id){
+
+        return service.resendEmail(id) ? RestBean.success() :RestBean.failure(500, "邮件发送失败");
     }
 
 }
