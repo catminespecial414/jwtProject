@@ -230,6 +230,14 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
     }
 
     @Override
+    public JSONObject listAllTopicByPage(int page, int size) {
+        Page<Topic> topicPage = baseMapper.selectPage(Page.of(page, size),
+                Wrappers.<Topic>query().select("id", "title","type", "time", "uid", "top").orderByDesc("time"));
+        List<TopicPreviewVO> collect = topicPage.getRecords().stream().map(this::resolveTopicPreview).toList();
+        return JSONObject.of("list", collect, "total", topicPage.getTotal());
+    }
+
+    @Override
     public List<TopicTopVO> listTopTopic() {
         List<Topic> topics = baseMapper.selectList(Wrappers.<Topic>query()
                 .select("type", "title", "time", "id")
@@ -345,10 +353,12 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         BeanUtils.copyProperties(topic, topicPreviewVO);
         List<String> images = new ArrayList<>();
         StringBuilder previewText = new StringBuilder();
-        JSONArray ops = JSON.parseObject(topic.getContent()).getJSONArray("ops");
         topicPreviewVO.setLike(baseMapper.interactCount(topic.getId(), "like"));
         topicPreviewVO.setCollect(baseMapper.interactCount(topic.getId(), "collect"));
-        shortContent(ops, previewText, (obj) -> images.add(obj.toString()));
+        if(topic.getContent() != null) {
+            JSONArray ops = JSON.parseObject(topic.getContent()).getJSONArray("ops");
+            shortContent(ops, previewText, (obj) -> images.add(obj.toString()));
+        }
         topicPreviewVO.setImages(images);
         topicPreviewVO.setTopicDescription(previewText.toString());
         return topicPreviewVO;

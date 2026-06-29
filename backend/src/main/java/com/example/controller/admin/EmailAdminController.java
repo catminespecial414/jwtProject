@@ -24,7 +24,7 @@ public class EmailAdminController {
         return PageRestBean.success(service.listEmailRecords(page, size));
     }
 
-    @GetMapping("resend")
+    @GetMapping("/resend")
     public RestBean<Void> resendEmailRecords(@RequestParam int id){
 
         return service.resendEmail(id) ? RestBean.success() :RestBean.failure(500, "邮件发送失败");

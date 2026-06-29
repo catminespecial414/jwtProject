@@ -1,5 +1,6 @@
 package com.example.service;
 
+import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.example.entity.dto.Interact;
 import com.example.entity.dto.Topic;
@@ -19,6 +20,8 @@ public interface TopicService extends IService<Topic> {
     String createTopic(int uid, TopicCreateVO topicCreateVO);
 
     List<TopicPreviewVO> listTopicPreviewByPage(int page, int type, String filter);
+
+    JSONObject listAllTopicByPage(int page, int type);
 
     List<TopicTopVO> listTopTopic();
 
