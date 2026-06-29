@@ -38,14 +38,4 @@ public class EmailServiceImpl implements EmailService {
     public Page<EmailRecord> listEmailRecords(int page, int size) {
         return emailRecordMapper.selectPage(Page.of(page, size,  true), Wrappers.emptyWrapper());
     }
-
-    @Override
-    public boolean resendEmail(int id) {
-        EmailRecord emailRecord = emailRecordMapper.selectById(id);
-        if(emailRecord ==  null)return false;
-        emailRecord.setStatus(0);
-        rabbitMqTemplate.convertAndSend(Const.MQ_MAIL, emailRecord);
-        return emailRecordMapper.updateById(emailRecord) > 0;
-
-    }
 }
