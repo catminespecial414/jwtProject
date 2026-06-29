@@ -24,8 +24,9 @@ public class ForumAdminController {
 
     @GetMapping("/list")
     public PageRestBean<TopicPreviewVO> listForum(@RequestParam int page,
-                                                  @RequestParam int size){
-        JSONObject result = topicService.listAllTopicByPage(page, size);
+                                                  @RequestParam int size,
+                                                  @RequestParam(required = false) String keyWord){
+        JSONObject result = topicService.listAllTopicByPage(page, size, keyWord);
         return PageRestBean.success(result.getJSONArray("list").toList(TopicPreviewVO.class),
                 result.getIntValue("total"),
                 page);

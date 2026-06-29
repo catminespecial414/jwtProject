@@ -1,6 +1,6 @@
 <script setup>
 
-import {User} from "@element-plus/icons-vue";
+import {Search, User} from "@element-plus/icons-vue";
 import {apiUserList, apiUserModifyPassword} from "@/net/api/user.js";
 import {reactive, ref, watchEffect} from "vue";
 import {useStore} from "@/store/index.js";
@@ -17,8 +17,12 @@ const editorRef = ref()
 
 const store = useStore()
 
+const keywords = ref('')
+
+const searchText = ref('')
+
 watchEffect(() => {
-  apiUserList(userTable.page, userTable.size, data => {
+  apiUserList(userTable.page, userTable.size, keywords.value, data => {
     userTable.data = data.list;
     userTable.total = data.total
   })
@@ -68,8 +72,13 @@ function changePassword({id, name, password}) {
       </el-icon>
       <span>用户管理列表</span>
     </div>
-    <div class="description">
-      <span>用户管理列表,在这里可以对用户进行管理</span>
+    <div style="display: flex;justify-content: space-between;align-items: center;">
+      <div class="description">
+        <span>帖子管理列表,在这里可以对帖子进行管理</span>
+      </div>
+      <div style="display: flex;padding-bottom: 10px">
+        <el-input :prefix-icon="Search" v-model="searchText" placeholder="请输入标题关键词" style="width: 200px;" @keydown.enter="keywords = searchText" @clear="keywords = ''" clearable/>
+      </div>
     </div>
     <el-divider style="margin: 0"/>
     <el-table :data="userTable.data " style="margin-bottom: 10px;">

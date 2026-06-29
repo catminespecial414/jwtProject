@@ -154,8 +154,8 @@ export const apiUserEmailChange = (data, success) => {
  * @param {number} size - 每页数量
  * @param {Function} success - 成功回调
  */
-export const apiUserList = (page, size, success) => {
-    get(`api/admin/user-list?page=${page}&size=${size}`, success)
+export const apiUserList = (page, size, keyword = null ,success) => {
+    get(`api/admin/user-list?page=${page}&size=${size}&keyWord=${keyword}`, success)
 }
 
 /**

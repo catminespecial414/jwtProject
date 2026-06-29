@@ -269,9 +269,12 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
     }
 
     @Override
-    public JSONObject listAllTopicByPage(int page, int size) {
+    public JSONObject listAllTopicByPage(int page, int size, String keyWords) {
         Page<Topic> topicPage = baseMapper.selectPage(Page.of(page, size),
-                Wrappers.<Topic>query().select("id", "title", "type", "time", "uid", "top", "locked", "invisible").orderByDesc("time"));
+                Wrappers.<Topic>query()
+                        .select("id", "title", "type", "time", "uid", "top", "locked", "invisible")
+                        .like(keyWords != null, "title", "%" +  keyWords + "%")
+                        .orderByDesc("time"));
         List<TopicPreviewVO> collect = topicPage.getRecords().stream().map(this::resolveTopicPreview).toList();
         return JSONObject.of("list", collect, "total", topicPage.getTotal());
     }

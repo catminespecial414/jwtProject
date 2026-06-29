@@ -264,8 +264,8 @@ export const apiNotificationDeleteAll = (success, failure) => {
 
 // ========== 后台相关 ==========
 
-export const apiForumTopicAllList = (page, size, success) => {
-    get(`api/admin/forum/list?page=${page}&size=${size}`, success)
+export const apiForumTopicAllList = (page, size, keyWords = null, success) => {
+    get(`api/admin/forum/list?page=${page}&size=${size}&keyWord=${keyWords}`, success)
 }
 
 export const apiForumTopicDelete = (tid, success) => {

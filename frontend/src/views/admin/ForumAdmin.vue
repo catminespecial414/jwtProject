@@ -9,7 +9,7 @@ import {
   apiForumTopTopic,
   apiForumType
 } from "@/net/api/forum.js";
-import {Message} from "@element-plus/icons-vue";
+import {Hide, Lock, Message, Search, Top} from "@element-plus/icons-vue";
 import {useStore} from "@/store/index.js";
 import {ElMessageBox} from "element-plus";
 
@@ -25,6 +25,10 @@ const forumTable = reactive({
 const prohibitedWords = ref('')
 
 const type = ref([])
+
+const keywords = ref('')
+
+const searchText = ref('')
 
 const findType = (t) => type.value.find(t1 => t1.id === t)
 
@@ -68,7 +72,7 @@ const setInvisible = (id, status) => {
 }
 
 function reflushList() {
-  apiForumTopicAllList(forumTable.page, forumTable.size, (data) => {
+  apiForumTopicAllList(forumTable.page, forumTable.size, keywords.value ,(data) => {
     forumTable.data = data.list;
     forumTable.total = data.total
   })
@@ -92,13 +96,29 @@ apiForumType(data => type.value =  data)
       </el-icon>
       <span>帖子管理列表</span>
     </div>
-    <div class="description">
-      <span>帖子管理列表,在这里可以对帖子进行管理</span>
+    <div style="display: flex;justify-content: space-between;align-items: center;">
+      <div class="description">
+        <span>帖子管理列表,在这里可以对帖子进行管理</span>
+      </div>
+      <div style="display: flex;padding-bottom: 10px">
+        <el-input :prefix-icon="Search" v-model="searchText" placeholder="请输入标题关键词" style="width: 200px;" @keydown.enter="keywords = searchText" @clear="keywords = ''" clearable/>
+      </div>
     </div>
     <el-divider style="margin: 0"/>
     <el-table :data="forumTable.data " style="margin-bottom: 10px;">
       <el-table-column prop="id" label="ID" width="100" show-overflow-tooltip/>
-      <el-table-column prop="title" label="标题" width="170" show-overflow-tooltip/>
+      <el-table-column prop="title" label="标题" width="170" show-overflow-tooltip>
+        <template #default="row">
+          <el-link :href="'/index/topic-detail/' + row.row.id">
+            <div style="display: inline-block;align-items: center;color: #1772f6;margin-top: 3px">
+              <el-icon v-if="row.row.locked"><Lock/></el-icon>
+              <el-icon v-if="row.row.invisible"><Hide/></el-icon>
+              <el-icon v-if="row.row.top"><Top/></el-icon>
+            </div>
+            {{row.row.title}}
+          </el-link>
+        </template>
+      </el-table-column>
       <el-table-column prop="time" label="发帖时间" width="100" show-overflow-tooltip>
         <template #default="row">
           {{ new Date(row.row.time).toLocaleTimeString() }}

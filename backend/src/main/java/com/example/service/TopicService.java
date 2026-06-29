@@ -21,7 +21,7 @@ public interface TopicService extends IService<Topic> {
 
     List<TopicPreviewVO> listTopicPreviewByPage(int page, int type, String filter);
 
-    JSONObject listAllTopicByPage(int page, int type);
+    JSONObject listAllTopicByPage(int page, int type, String keyWord);
 
     List<TopicTopVO> listTopTopic();
 
