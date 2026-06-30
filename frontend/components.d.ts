@@ -11,6 +11,7 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    AiChatWindow: typeof import('./src/components/AiChatWindow.vue')['default']
     Card: typeof import('./src/components/Card.vue')['default']
     ColorDot: typeof import('./src/components/ColorDot.vue')['default']
     CommentsBar: typeof import('./src/components/CommentsBar.vue')['default']

@@ -1,4 +1,8 @@
 spring:
+  ai:
+    deepseek:
+      name: 'mikumiku666'
+      api-key: 'sk-d644e3e4bd4449bbb86c6df57fd90bff'
   rabbitmq:
     addresses: localhost
     username: guest

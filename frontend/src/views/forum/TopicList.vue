@@ -25,7 +25,8 @@ const topic = reactive({
   page: 1,
   type: 0,
   end: false,
-  top: []
+  top: [],
+  loading: false
 })
 
 const today = computed(() => {
@@ -35,7 +36,8 @@ const today = computed(() => {
 
 
 function getTopicList() {
-  if (topic.end) return
+  if (topic.end || topic.loading) return
+  topic.loading = true
   get(`api/forum/list-topic?page=${topic.page}&type=${topic.type}&filter=time`, (data) => {
     if (data) {
       data.forEach((item) => {
@@ -60,6 +62,7 @@ function getTopicList() {
     }
     if (!data || data.length < 10)
       topic.end = true
+    topic.loading = false
   })
 }
 
@@ -72,6 +75,7 @@ function resetTopicList() {
   topic.topicList = []
   topic.page = 1
   topic.end = false
+  topic.loading = false
   getTopicList()
 }
 

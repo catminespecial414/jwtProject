@@ -155,6 +155,17 @@ export function post(url, data, success, failure = defaultFailure) {
     internalPost(url, accessHeader(), data, success, failure)
 }
 
+export function fetchPost(url, data) {
+    return fetch(axios.defaults.baseURL + url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${takeAccessToken()?.token}`
+        },
+        body: JSON.stringify(data),
+    })
+}
+
 /**
  * 用户登录
  * @param {string} username - 用户名

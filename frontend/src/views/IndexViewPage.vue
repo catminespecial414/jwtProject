@@ -303,6 +303,7 @@ const Menu = [
           </el-scrollbar>
         </el-main>
       </el-container>
+      <ai-chat-window/>
     </el-container>
   </div>
 </template>
