@@ -5,6 +5,7 @@ import com.example.Utils.ControllerUtils;
 import com.example.entity.RestBean;
 import com.example.entity.dto.Account;
 import com.example.entity.dto.Interact;
+import com.example.entity.dto.Topic;
 import com.example.entity.vo.request.AddCommentsVO;
 import com.example.entity.vo.request.TopicCreateVO;
 import com.example.entity.vo.request.TopicUpdateVO;
@@ -116,5 +117,15 @@ public class ForumController {
                                         @RequestParam int cid) {
         topicService.deleteComment(id, cid);
         return RestBean.success();
+    }
+
+    @GetMapping("user-topic")
+    public RestBean<List<Topic>> listUserTopic(@RequestAttribute(Const.ATTR_USER_ID) int id){
+        return RestBean.success(topicService.listTopicByUser(id));
+    }
+
+    @GetMapping("delete-topic")
+    public RestBean<Void> deleteTopic(@RequestParam int tid, @RequestAttribute(Const.ATTR_USER_ID)int uid){
+        return topicService.deleteTopic(tid, uid) ? RestBean.success() : RestBean.failure(400, "删除失败");
     }
 }

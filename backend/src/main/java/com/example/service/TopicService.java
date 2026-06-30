@@ -23,6 +23,8 @@ public interface TopicService extends IService<Topic> {
 
     JSONObject listAllTopicByPage(int page, int type, String keyWord);
 
+    List<Topic> listTopicByUser(int id);
+
     List<TopicTopVO> listTopTopic();
 
     TopicDetailsVO getTopic(int tid, int id);
@@ -40,6 +42,8 @@ public interface TopicService extends IService<Topic> {
     void deleteComment(int id, int cid);
 
     void deleteTopic(int id);
+
+    boolean deleteTopic(int id, int uid);
 
     void topTopic(int id, boolean isTop);
 

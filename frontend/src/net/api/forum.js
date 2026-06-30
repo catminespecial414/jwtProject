@@ -291,3 +291,11 @@ export const apiForumProhibitedList = (success) =>{
 export const apiForumProhibitedListSave = (data, success) => {
     post('api/admin/forum/save-prohibited', data, success)
 }
+
+export const apiForumUserTopicList = (success) => {
+    get('api/forum/user-topic', success)
+}
+
+export const apiForumUserTopicDelete = (tid, success) => {
+    get(`api/forum/delete-topic?tid=${tid}`,  success)
+}

@@ -75,6 +75,13 @@ const router = createRouter({
                     meta: { title: '隐私设置', requiresAuth: true }
                 },
                 {
+                    path: 'forum-settings',
+                    name: 'forum-settings',
+                    component: () => import('@/views/settings/ForumSetting.vue'),
+                    meta: { title: '论坛设置', requiresAuth: true }
+
+                },
+                {
                     path: 'bt-manage',
                     name: 'bt-manage',
                     component: () => import('@/views/download/BTManage.vue'),

@@ -12,7 +12,16 @@ import {
   Delete,
   VideoPlay,
   Picture,
-  Folder, Upload, Share, Star, User, Headset, List, Clock, Lock
+  Folder,
+  Upload,
+  Share,
+  Star,
+  User,
+  Headset,
+  List,
+  Clock,
+  Lock,
+  CoffeeCup
 } from "@element-plus/icons-vue";
 import bilibili from "@/assets/bilibili.png"
 import {apiNotificationList, apiNotificationDelete, apiNotificationDeleteAll} from "@/net/api/forum.js";
@@ -140,6 +149,7 @@ const Menu = [
     sub: [
       {title: '用户设置', icon: User, index: 'user-settings', path: '/index/user-settings'},
       {title: '账号安全', icon: Lock, index: 'privacy-settings', path: '/index/privacy-settings'},
+      {title: '帖子设置', icon: CoffeeCup, index: 'forum-settings', path: '/index/forum-settings'},
       {title: '下载设置', icon: Setting, index: 'download-setting', path: '/index/download-setting'},
       {title: '存储设置', icon: Setting, index: 'storage', path: '/index/storage'},
       {title: '系统维护', icon: Setting, index: 'system', path: '/index/system'}

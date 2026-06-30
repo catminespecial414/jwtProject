@@ -86,7 +86,7 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         if (!types.contains(topicCreateVO.getType())) {
             return "不包含该主题,换个主题呗";
         }
-        if(prohibitedUtils.containsProhibitedWord(topicCreateVO.getContent())){
+        if (prohibitedUtils.containsProhibitedWord(topicCreateVO.getContent())) {
             return "包含违禁词";
         }
         if (!flowUtils.limitPeriodCounterCheck(Const.FORUM_TOPIC_CREATE_COUNTER + uid, 5, 3600)) {
@@ -110,7 +110,7 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         if (textLimitCheck(vo.getContent(), 30000)) {
             return "文章字数超出限制!";
         }
-        if(prohibitedUtils.containsProhibitedWord(vo.getContent())){
+        if (prohibitedUtils.containsProhibitedWord(vo.getContent())) {
             return "包含违禁词";
         }
         if (!types.contains(vo.getType())) {
@@ -136,7 +136,7 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         if (!flowUtils.limitPeriodCounterCheck(key, 5, 60)) {
             return;
         }
-        if(prohibitedUtils.containsProhibitedWord(vo.getContent())) {
+        if (prohibitedUtils.containsProhibitedWord(vo.getContent())) {
             return;
         }
         TopicComments topicComments = new TopicComments();
@@ -215,6 +215,18 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
     }
 
     @Override
+    public boolean deleteTopic(int tid, int uid) {
+        Topic topic = baseMapper.selectById(tid);
+        if (topic.getUid().equals(uid)) {
+            cacheUtils.delCache(Const.FORUM_TOPIC_PREVIEW_CACHE + "*", 0);
+            baseMapper.deleteCollect(tid);
+            deleteTopic(tid);
+            return true;
+        }
+        return false;
+    }
+
+    @Override
     public void topTopic(int id, boolean isTop) {
         baseMapper.update(null, Wrappers.<Topic>update().eq("id", id).set("top", isTop));
     }
@@ -273,10 +285,15 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         Page<Topic> topicPage = baseMapper.selectPage(Page.of(page, size),
                 Wrappers.<Topic>query()
                         .select("id", "title", "type", "time", "uid", "top", "locked", "invisible")
-                        .like(keyWords != null, "title", "%" +  keyWords + "%")
+                        .like(keyWords != null, "title", "%" + keyWords + "%")
                         .orderByDesc("time"));
         List<TopicPreviewVO> collect = topicPage.getRecords().stream().map(this::resolveTopicPreview).toList();
         return JSONObject.of("list", collect, "total", topicPage.getTotal());
+    }
+
+    @Override
+    public List<Topic> listTopicByUser(int id) {
+        return baseMapper.selectList(Wrappers.<Topic>query().eq("uid", id));
     }
 
     @Override
@@ -296,7 +313,7 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
     public TopicDetailsVO getTopic(int tid, int uid) {
         TopicDetailsVO topicDetailsVO = new TopicDetailsVO();
         Topic topic = baseMapper.selectById(tid);
-        if(topic.getInvisible() == 1 && uid != topic.getUid()) return null;
+        if (topic.getInvisible() == 1 && uid != topic.getUid()) return null;
         BeanUtils.copyProperties(topic, topicDetailsVO);
         TopicDetailsVO.User user = new TopicDetailsVO.User();
         topicDetailsVO.setUser(fillUserDetailsByPrivacy(user, topic.getUid()));
