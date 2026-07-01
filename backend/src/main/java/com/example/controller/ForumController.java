@@ -5,6 +5,7 @@ import com.example.Utils.ControllerUtils;
 import com.example.entity.RestBean;
 import com.example.entity.dto.Account;
 import com.example.entity.dto.Interact;
+import com.example.entity.dto.Topic;
 import com.example.entity.vo.request.AddCommentsVO;
 import com.example.entity.vo.request.TopicCreateVO;
 import com.example.entity.vo.request.TopicUpdateVO;
@@ -53,7 +54,7 @@ public class ForumController {
     @PostMapping("/create-topic")
     public RestBean<Void> createTopic(@Valid @RequestBody TopicCreateVO vo, @RequestAttribute(Const.ATTR_USER_ID) int id) {
         Account account = accountService.findUserDetailsByUserId(id);
-        if (account.getMute()){
+        if (account.getMute()) {
             return RestBean.forbidden("用户被禁言!");
         }
         return controllerUtils.messageHandle(() -> topicService.createTopic(id, vo));
@@ -71,7 +72,10 @@ public class ForumController {
 
     @GetMapping("/topic")
     public RestBean<TopicDetailsVO> topic(@RequestAttribute(Const.ATTR_USER_ID) int id, @RequestParam int tid) {
-        return RestBean.success(topicService.getTopic(tid, id));
+        TopicDetailsVO topic = topicService.getTopic(tid, id);
+        if (topic != null)
+            return RestBean.success(topic);
+        return RestBean.failure(404, "帖子不存在或被屏蔽!");
     }
 
     @GetMapping("/interact")
@@ -87,15 +91,16 @@ public class ForumController {
 
     @PostMapping("/update-topic")
     public RestBean<Void> updateTopic(@RequestBody TopicUpdateVO vo, @RequestAttribute(Const.ATTR_USER_ID) int id) {
-        topicService.updateTopic(vo, id);
+        System.out.println("vo的参数为: " + vo);
+        System.out.println(topicService.updateTopic(vo, id));
         return RestBean.success();
     }
 
     @PostMapping("/add-comment")
     public RestBean<Void> addComments(@RequestAttribute(Const.ATTR_USER_ID) int id,
-                                      @Valid @RequestBody AddCommentsVO addCommentsVO){
+                                      @Valid @RequestBody AddCommentsVO addCommentsVO) {
         Account account = accountService.findUserDetailsByUserId(id);
-        if (account.getMute()){
+        if (account.getMute()) {
             return RestBean.forbidden("用户被禁言!");
         }
         topicService.addComments(id, addCommentsVO);
@@ -103,14 +108,24 @@ public class ForumController {
     }
 
     @GetMapping("comments")
-    public RestBean<List<CommentVO>> comment(@RequestParam int tid, @RequestParam @Min(0) int page){
+    public RestBean<List<CommentVO>> comment(@RequestParam int tid, @RequestParam @Min(0) int page) {
         return RestBean.success(topicService.getComments(tid, page));
     }
 
     @GetMapping("delete-comment")
-        public RestBean<Void> deleteComment(@RequestAttribute(Const.ATTR_USER_ID) int id,
-                                           @RequestParam int cid){
-            topicService.deleteComment(id, cid);
-            return RestBean.success();
-        }
+    public RestBean<Void> deleteComment(@RequestAttribute(Const.ATTR_USER_ID) int id,
+                                        @RequestParam int cid) {
+        topicService.deleteComment(id, cid);
+        return RestBean.success();
+    }
+
+    @GetMapping("user-topic")
+    public RestBean<List<Topic>> listUserTopic(@RequestAttribute(Const.ATTR_USER_ID) int id){
+        return RestBean.success(topicService.listTopicByUser(id));
+    }
+
+    @GetMapping("delete-topic")
+    public RestBean<Void> deleteTopic(@RequestParam int tid, @RequestAttribute(Const.ATTR_USER_ID)int uid){
+        return topicService.deleteTopic(tid, uid) ? RestBean.success() : RestBean.failure(400, "删除失败");
+    }
 }

@@ -1,5 +1,4 @@
 <script setup>
-import {get} from "@/net/index.js"
 import {inject, reactive, ref} from "vue";
 import {
   Bell,
@@ -13,9 +12,19 @@ import {
   Delete,
   VideoPlay,
   Picture,
-  Folder, Upload, Share, Star, User, Headset, List, Clock, Lock
+  Folder,
+  Upload,
+  Share,
+  Star,
+  User,
+  Headset,
+  List,
+  Clock,
+  Lock,
+  CoffeeCup
 } from "@element-plus/icons-vue";
 import bilibili from "@/assets/bilibili.png"
+import {apiNotificationList, apiNotificationDelete, apiNotificationDeleteAll} from "@/net/api/forum.js";
 
 const loading = inject('userLoading')
 
@@ -39,20 +48,20 @@ const searchInput = reactive({
 const notification = ref([]);
 
 const loadNotification = () => {
-  get('api/notification/list', data => notification.value = data)
+  apiNotificationList(data => notification.value = data)
 }
 
 loadNotification()
 
 function confirmNotification(id, url) {
-  get(`api/notification/delete?id=${id}`, () => {
+  apiNotificationDelete(id, () => {
     loadNotification()
     window.open(url)
   })
 }
 
 function deleteAllNotification() {
-  get(`api/notification/delete-all`, () => {
+  apiNotificationDeleteAll(() => {
     loadNotification()
   })
 }
@@ -142,6 +151,7 @@ const Menu = [
     sub: [
       {title: '用户设置', icon: User, index: 'user-settings', path: '/index/user-settings'},
       {title: '账号安全', icon: Lock, index: 'privacy-settings', path: '/index/privacy-settings'},
+      {title: '帖子设置', icon: CoffeeCup, index: 'forum-settings', path: '/index/forum-settings'},
       {title: '下载设置', icon: Setting, index: 'download-setting', path: '/index/download-setting'},
       {title: '存储设置', icon: Setting, index: 'storage', path: '/index/storage'},
       {title: '系统维护', icon: Setting, index: 'system', path: '/index/system'}
@@ -173,6 +183,7 @@ const Menu = [
                   placeholder="Select block"
                   style="width: 120px"
               >
+                <el-option label="all" value="0"/>
                 <el-option label="dashboard" value="1"/>
                 <el-option label="forum" value="2"/>
                 <el-option label="download" value="3"/>
@@ -275,7 +286,6 @@ const Menu = [
 
                 <el-menu-item :index="sub.path" v-for="sub in item.sub">
                   <template #title>
-
                     <el-icon>
                       <component :is="sub.icon"/>
                     </el-icon>
@@ -296,6 +306,7 @@ const Menu = [
           </el-scrollbar>
         </el-main>
       </el-container>
+      <ai-chat-window/>
     </el-container>
   </div>
 </template>

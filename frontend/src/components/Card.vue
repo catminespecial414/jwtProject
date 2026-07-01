@@ -19,7 +19,7 @@ defineProps({
         {{ introduce }}
       </div>
     </div>
-    <slot/>
+    <slot name="default"/>
   </div>
 </template>
 

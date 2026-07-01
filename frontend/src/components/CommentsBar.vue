@@ -3,7 +3,7 @@
 import {Avatar, Compass, Document, Microphone, Picture} from "@element-plus/icons-vue";
 import {useStore} from "@/store/index.js"
 import {onMounted, ref} from "vue";
-import {get, post} from "@/net/index.js";
+import {apiForumAddComment} from "@/net/api/forum.js";
 const store = useStore()
 
 const text = ref('')
@@ -15,7 +15,7 @@ const props = defineProps({
 });
 
 function submitComment() {
-  post("api/forum/add-comment", {
+  apiForumAddComment({
     tid: props.tid,
     quote: !props.quote ? -1 : props.quote.id,
     content: text.value,

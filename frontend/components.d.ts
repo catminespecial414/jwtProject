@@ -11,6 +11,7 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    AiChatWindow: typeof import('./src/components/AiChatWindow.vue')['default']
     Card: typeof import('./src/components/Card.vue')['default']
     ColorDot: typeof import('./src/components/ColorDot.vue')['default']
     CommentsBar: typeof import('./src/components/CommentsBar.vue')['default']
@@ -66,6 +67,7 @@ declare module 'vue' {
     ElTag: typeof import('element-plus/es')['ElTag']
     ElTimePicker: typeof import('element-plus/es')['ElTimePicker']
     ElTooltip: typeof import('element-plus/es')['ElTooltip']
+    ElTr: typeof import('element-plus/es')['ElTr']
     ElTree: typeof import('element-plus/es')['ElTree']
     ElUpload: typeof import('element-plus/es')['ElUpload']
     InteractButton: typeof import('./src/components/InteractButton.vue')['default']

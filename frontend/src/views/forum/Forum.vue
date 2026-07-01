@@ -1,10 +1,9 @@
 <script setup>
-import {post} from "@/net/index.js";
 import {useStore} from "@/store/index.js";
+import {apiForumType} from "@/net/api/forum.js";
 
 const store = useStore()
-post("api/forum/type", () => {
-}, (data) => {
+apiForumType((data) => {
   const array = []
   array.push({
     label: '全部',
@@ -16,7 +15,7 @@ post("api/forum/type", () => {
     array.push(item)
   })
   store.forum.types = array
-})
+}, () => {})
 </script>
 
 <template>

@@ -1,10 +1,16 @@
 <script setup>
 import {useRoute} from "vue-router";
-import {get, post} from "@/net/index.js";
 import {useStore} from "@/store/index.js";
-import {Aim, ChatDotRound, Collection, Female, Male, Plus, Refresh} from "@element-plus/icons-vue";
+import {Aim, ChatDotRound, Collection, Female, Lock, Male, Plus, Refresh} from "@element-plus/icons-vue";
 import {computed, onMounted, onUnmounted, reactive, ref} from "vue";
 import {QuillDeltaToHtmlConverter} from 'quill-delta-to-html'
+import {
+  apiForumTopic,
+  apiForumComments,
+  apiForumDeleteComment,
+  apiForumInteract,
+  apiForumUpdateTopic
+} from "@/net/api/forum.js";
 
 const store = useStore();
 
@@ -45,8 +51,9 @@ const interactList = reactive({
 function interact(type, message) {
   const item = interactList[type]
   const state = !item.active
-  get(
-      `api/forum/interact?tid=${tid}&type=${item.name}&state=${state}`,
+  apiForumInteract(
+      tid,
+      state,
       () => {
         item.active = !item.active
         if (state) {
@@ -62,7 +69,7 @@ function interact(type, message) {
 }
 
 
-const init = () => get('api/forum/topic?tid=' + tid, (data) => {
+const init = () => apiForumTopic(tid, (data) => {
   store.articles = data
   topic.data = data
   loadComment(0)
@@ -97,7 +104,7 @@ onUnmounted(() => {
 const edit = ref(false)
 
 function updateTopic(editors) {
-  post("api/forum/update-topic", {
+  apiForumUpdateTopic({
     id: topic.data.id,
     type: editors.type.id,
     title: editors.title,
@@ -106,6 +113,8 @@ function updateTopic(editors) {
     ElMessage.success("修改成功")
     edit.value = false
     init()
+  }, (msg) => {
+    ElMessage.error("修改失败: " + msg)
   })
 }
 
@@ -117,7 +126,7 @@ function loadComment(page) {
   // page 是从1开始的页码，后端需要的是从0开始的索引
   const pageIndex = (page || 1) - 1
   topic.page = page || 1
-  get(`api/forum/comments?tid=${tid}&page=${pageIndex}`, (data) => {
+  apiForumComments(tid, pageIndex, (data) => {
     topic.comments = data || []
   })
 }
@@ -135,7 +144,7 @@ function onCommentAdd() {
 }
 
 function deleteComment(id){
-  get(`api/forum/delete-comment?cid=${id}`, data => {
+  apiForumDeleteComment(id, data => {
     if(data){
       ElMessage.success("删除成功")
       loadComment(topic.page)
@@ -147,7 +156,16 @@ function deleteComment(id){
   <div style="display: flex;margin: 10px auto; gap: 10px;max-width: 1000px;padding: 0 10px" v-if="topic.data">
     <div class="content-left">
       <light-card class="topic-header" :class="{ sticky: isSticky }">
-        <h1 class="title">{{ store.articles.title }}</h1>
+        <div style="display: flex">
+          <div style="align-items: center;margin-top: 10px">
+            <el-tag size="small" effect="dark" type="warning" style="align-items: center;margin-right: 10px;" v-if="topic.data.locked">
+              <el-icon>
+                <Lock/>
+              </el-icon>
+              已锁定
+            </el-tag>
+          </div>
+          <h1 class="title">{{ store.articles.title }}</h1></div>
         <div style="display: flex; align-items: center;">
           <div class="tags" style="margin-top: 10px; display: flex; align-items: center;width: 70px">
             <el-icon>
@@ -184,6 +202,7 @@ function deleteComment(id){
             v-model:showComment="showComment"
             @comment="onCommentAdd"
             @close="comment.show = false"
+            :disabled="topic.data.locked"
         />
       </light-card>
 
@@ -265,7 +284,6 @@ function deleteComment(id){
               v-model:current-page="topic.page"
               @current-change="loadComment"
               :total="topic.data.comments"
-              @click="console.log(topic.page)"
               :page-size="10"
               hide-on-single-page
               style="margin-top: 10px; display: flex; justify-content: center;margin-bottom: 10px"/>

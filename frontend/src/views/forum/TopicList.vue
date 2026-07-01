@@ -6,7 +6,7 @@ import {
   Compass,
   Document,
   Edit,
-  Link,
+  Link, Lock,
   Microphone,
   Paperclip,
   Picture
@@ -17,6 +17,7 @@ import {get, post} from "@/net/index.js";
 import {ElMessage} from "element-plus";
 import router from "@/router/index.js";
 import {useStore} from "@/store/index.js";
+import {apiForumWeather} from "@/net/api/forum.js";
 
 const store = useStore()
 
@@ -25,7 +26,8 @@ const topic = reactive({
   page: 1,
   type: 0,
   end: false,
-  top: []
+  top: [],
+  loading: false
 })
 
 const today = computed(() => {
@@ -35,7 +37,8 @@ const today = computed(() => {
 
 
 function getTopicList() {
-  if (topic.end) return
+  if (topic.end || topic.loading) return
+  topic.loading = true
   get(`api/forum/list-topic?page=${topic.page}&type=${topic.type}&filter=time`, (data) => {
     if (data) {
       data.forEach((item) => {
@@ -60,6 +63,7 @@ function getTopicList() {
     }
     if (!data || data.length < 10)
       topic.end = true
+    topic.loading = false
   })
 }
 
@@ -72,6 +76,7 @@ function resetTopicList() {
   topic.topicList = []
   topic.page = 1
   topic.end = false
+  topic.loading = false
   getTopicList()
 }
 
@@ -252,6 +257,12 @@ onMounted(async () => {
                     </div>
                     <div style="display: flex;margin-top: 5px">
                       <TopicTag :type="item.type"/>
+                      <el-tag size="small" effect="dark" type="warning" style="align-items: center;margin-left: 10px;" v-if="item.locked">
+                        <el-icon>
+                          <Lock/>
+                        </el-icon>
+                        已锁定
+                      </el-tag>
                       <span style="font-weight: bold;font-size: 15px; margin-left: 5px">{{ item.title }}</span>
                     </div>
                   </div>

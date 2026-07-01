@@ -44,4 +44,6 @@ public interface TopicMapper extends BaseMapper<Topic> {
             """)
     List<Topic> getCollects(@Param("uid") int uid);
 
+    @Delete("delete from db_topic_interact where tid = #{tid};")
+    int deleteCollect(@Param("tid") int tid);
 }

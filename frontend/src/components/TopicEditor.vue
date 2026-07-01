@@ -2,9 +2,9 @@
 import {computed, nextTick, onMounted, reactive, ref} from "vue";
 import MarkdownEditor from "@/components/MarkdownEditor.vue";
 import {Document} from "@element-plus/icons-vue" ;
-import {post} from "@/net/index.js";
 import {Delta} from "@vueup/vue-quill";
 import {useStore} from "@/store/index.js";
+import {apiForumCreateTopic} from "@/net/api/forum.js";
 
 const props = defineProps({
   show: Boolean,
@@ -24,8 +24,7 @@ const props = defineProps({
   },
   submit: {
     default: (editors, success) => {
-      console.log(editors);
-      post("api/forum/create-topic", {
+      apiForumCreateTopic({
         type: editors.type.id,
         title: editors.title,
         content: editors.text,
@@ -81,7 +80,7 @@ function initEditor() {
   if (props.defaultContent.defaultText) {
     editors.text = new Delta(JSON.parse(props.defaultContent.defaultText));
   }
-  editors.type = store.parseIdToType(props.defaultContent.defaultType);
+  editors.type = store.forum.types.find(item => item.id === props.defaultContent.defaultType) || null;
   editors.title = props.defaultContent.defaultTitle;
 
 }

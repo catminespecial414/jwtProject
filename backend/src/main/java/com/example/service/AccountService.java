@@ -17,4 +17,5 @@ public interface AccountService extends IService<Account>, UserDetailsService {
     String modifyEmail(int id, EmailModifyVO emailModifyVO);
 
     String changePassword(int id, ChangePasswordVO changePasswordVO);
+    String modifyPassword(int id, String password);
 }

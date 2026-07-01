@@ -8,6 +8,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -20,6 +21,9 @@ import java.io.IOException;
 public class JwtAuthorizeFilter extends OncePerRequestFilter {
     @Resource
     JwtUtils jwtUtils;
+
+    @Resource
+    StringRedisTemplate template;
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         String authorization = request.getHeader("Authorization");
@@ -27,9 +31,13 @@ public class JwtAuthorizeFilter extends OncePerRequestFilter {
         //解析token来获取用户信息
         if(decodedJWT != null){
             UserDetails userDetails = jwtUtils.toUserDetails(decodedJWT);
-            UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-            SecurityContextHolder.getContext().setAuthentication(authentication);
-            request.setAttribute(Const.ATTR_USER_ID, jwtUtils.toId(decodedJWT));
+            if(!template.hasKey(Const.BANNED_BLOCK + jwtUtils.toId(decodedJWT))){
+                UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+                SecurityContextHolder.getContext().setAuthentication(authentication);
+                request.setAttribute(Const.ATTR_USER_ID, jwtUtils.toId(decodedJWT));
+            }else {
+                jwtUtils.invalidateJwt( authorization);
+            }
         }
         //继续过滤
         filterChain.doFilter(request, response);

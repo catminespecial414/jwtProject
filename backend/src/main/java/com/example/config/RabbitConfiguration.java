@@ -1,12 +1,12 @@
 package com.example.config;
 
-import org.springframework.amqp.core.Queue;
-import org.springframework.amqp.core.QueueBuilder;
-import org.springframework.amqp.core.TopicExchange;
+import com.example.Utils.Const;
+import org.springframework.amqp.core.*;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitAdmin;
 import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
 import org.springframework.amqp.support.converter.MessageConverter;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -19,10 +19,38 @@ public class RabbitConfiguration {
         return new RabbitAdmin(connectionFactory);
     }
 
-    @Bean(name = "emailVerifyQueue")
+    @Bean(name = "mailQueue")
     public Queue emailVerifyQueue(){
-        return new Queue("emailVerifyQueue",true);
-//        return QueueBuilder.durable("emailVerifyQueue").build();
+        return QueueBuilder
+                .durable(Const.MQ_MAIL)
+                .deadLetterExchange("dlx.direct")
+                .deadLetterRoutingKey("error-message")
+                .ttl(3 * 60 * 60 * 1000)
+                .build();
+    }
+
+    @Bean("errorQueue")
+    public Queue dlQueue(){
+        return QueueBuilder
+                .durable(Const.MQ_ERROR)
+                .ttl(24 * 60 * 60 * 1000)
+                .build();
+    }
+
+    @Bean("errorExchange")
+    public Exchange dlExchange(){
+        return ExchangeBuilder
+                .directExchange("dlx.direct")
+                .build();
+    }
+
+    @Bean()
+    public Binding binding(@Qualifier("errorExchange") Exchange exchange, @Qualifier("errorQueue") Queue queue){
+        return BindingBuilder
+                .bind(queue)
+                .to(exchange)
+                .with("error-message")
+                .noargs();
     }
 
     @Bean

@@ -9,6 +9,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.Utils.CacheUtils;
 import com.example.Utils.Const;
 import com.example.Utils.FlowUtils;
+import com.example.Utils.ProhibitedUtils;
 import com.example.entity.dto.*;
 import com.example.entity.vo.request.AddCommentsVO;
 import com.example.entity.vo.request.TopicCreateVO;
@@ -64,6 +65,9 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
     @Resource
     NotificationService notificationService;
 
+    @Resource
+    ProhibitedUtils prohibitedUtils;
+
     @PostConstruct
     private void initTypes() {
         types = listType().stream().map(TopicType::getId).collect(Collectors.toSet());
@@ -82,6 +86,9 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         if (!types.contains(topicCreateVO.getType())) {
             return "不包含该主题,换个主题呗";
         }
+        if (prohibitedUtils.containsProhibitedWord(topicCreateVO.getContent())) {
+            return "包含违禁词";
+        }
         if (!flowUtils.limitPeriodCounterCheck(Const.FORUM_TOPIC_CREATE_COUNTER + uid, 5, 3600)) {
             return "发的太多啦,慢点发";
         }
@@ -93,6 +100,7 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         topic.setType(topicCreateVO.getType());
         topic.setUid(uid);
         topic.setTime(new Date());
+        topic.createIntro();
         if (this.save(topic)) {
             return null;
         } else return "Topic服务内部错误,请联系管理员";
@@ -103,15 +111,20 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         if (textLimitCheck(vo.getContent(), 30000)) {
             return "文章字数超出限制!";
         }
+        if (prohibitedUtils.containsProhibitedWord(vo.getContent())) {
+            return "包含违禁词";
+        }
         if (!types.contains(vo.getType())) {
             return "不包含该主题,换个主题呗";
         }
         int update = baseMapper.update(null, Wrappers.<Topic>update()
                 .eq("id", vo.getId())
                 .eq("uid", uid)
+                .eq("locked", 0)
                 .set("title", vo.getTitle())
                 .set("content", vo.getContent().toJSONString())
-                .set("type", vo.getType()));
+                .set("type", vo.getType())
+                .set("intro", Topic.recreateIntro(vo.getContent())));
         if (update > 0) {
             return null;
         }
@@ -123,6 +136,9 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         String key = Const.FORUM_TOPIC_COMMENT_COUNTER + uid;
         //一分钟内发5条
         if (!flowUtils.limitPeriodCounterCheck(key, 5, 60)) {
+            return;
+        }
+        if (prohibitedUtils.containsProhibitedWord(vo.getContent())) {
             return;
         }
         TopicComments topicComments = new TopicComments();
@@ -193,6 +209,41 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         topicCommentsMapper.delete(Wrappers.<TopicComments>query().eq("id", cid).eq("uid", id));
     }
 
+    @Override
+    public void deleteTopic(int id) {
+        baseMapper.deleteById(id);
+        baseMapper.deleteCollect(id);
+        cacheUtils.delCache(Const.FORUM_TOPIC_PREVIEW_CACHE + id, 0);
+    }
+
+    @Override
+    public boolean deleteTopic(int tid, int uid) {
+        Topic topic = baseMapper.selectById(tid);
+        if (topic.getUid().equals(uid)) {
+            cacheUtils.delCache(Const.FORUM_TOPIC_PREVIEW_CACHE + "*", 0);
+            baseMapper.deleteCollect(tid);
+            deleteTopic(tid);
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public void topTopic(int id, boolean isTop) {
+        baseMapper.update(null, Wrappers.<Topic>update().eq("id", id).set("top", isTop));
+    }
+
+    @Override
+    public void lockTopic(int id, boolean isLock) {
+        baseMapper.update(null, Wrappers.<Topic>update().eq("id", id).set("locked", isLock));
+        cacheUtils.delCache(Const.FORUM_TOPIC_PREVIEW_CACHE + "*", 0);
+    }
+
+    @Override
+    public void invisibleTopic(int id, boolean isInvisible) {
+        baseMapper.update(null, Wrappers.<Topic>update().eq("id", id).set("invisible", isInvisible));
+    }
+
     private void shortContent(JSONArray ops, StringBuilder previewText, Consumer<Object> imageHandler) {
         for (Object o : ops) {
             Object insert = JSONObject.from(o).get("insert");
@@ -216,9 +267,11 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
             return topicCreateVOS;
         Page<Topic> page = Page.of(pageNumber, 10);
         if (type == 0) {
-            baseMapper.selectPage(page, Wrappers.<Topic>query().orderByDesc(filter));
+            baseMapper.selectPage(page, Wrappers.<Topic>query()
+                    .eq("invisible", 0).orderByDesc(filter));
         } else
-            baseMapper.selectPage(page, Wrappers.<Topic>query().eq("type", type).orderByDesc(filter));
+            baseMapper.selectPage(page, Wrappers.<Topic>query().eq("type", type)
+                    .eq("invisible", 0).orderByDesc(filter));
         List<Topic> topics = page.getRecords();
         List<TopicPreviewVO> collect = Optional.ofNullable(topics)
                 .orElse(Collections.emptyList())
@@ -230,10 +283,27 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
     }
 
     @Override
+    public JSONObject listAllTopicByPage(int page, int size, String keyWords) {
+        Page<Topic> topicPage = baseMapper.selectPage(Page.of(page, size),
+                Wrappers.<Topic>query()
+                        .select("id", "title", "type", "time", "uid", "top", "locked", "invisible")
+                        .like(keyWords != null, "title", "%" + keyWords + "%")
+                        .orderByDesc("time"));
+        List<TopicPreviewVO> collect = topicPage.getRecords().stream().map(this::resolveTopicPreview).toList();
+        return JSONObject.of("list", collect, "total", topicPage.getTotal());
+    }
+
+    @Override
+    public List<Topic> listTopicByUser(int id) {
+        return baseMapper.selectList(Wrappers.<Topic>query().eq("uid", id));
+    }
+
+    @Override
     public List<TopicTopVO> listTopTopic() {
         List<Topic> topics = baseMapper.selectList(Wrappers.<Topic>query()
                 .select("type", "title", "time", "id")
-                .eq("top", 1));
+                .eq("top", 1)
+                .eq("invisible", 0));
         return topics.stream().map(t -> {
             TopicTopVO topicTopVO = new TopicTopVO();
             BeanUtils.copyProperties(t, topicTopVO);
@@ -245,6 +315,7 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
     public TopicDetailsVO getTopic(int tid, int uid) {
         TopicDetailsVO topicDetailsVO = new TopicDetailsVO();
         Topic topic = baseMapper.selectById(tid);
+        if (topic.getInvisible() == 1 && uid != topic.getUid()) return null;
         BeanUtils.copyProperties(topic, topicDetailsVO);
         TopicDetailsVO.User user = new TopicDetailsVO.User();
         topicDetailsVO.setUser(fillUserDetailsByPrivacy(user, topic.getUid()));
@@ -345,10 +416,12 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         BeanUtils.copyProperties(topic, topicPreviewVO);
         List<String> images = new ArrayList<>();
         StringBuilder previewText = new StringBuilder();
-        JSONArray ops = JSON.parseObject(topic.getContent()).getJSONArray("ops");
         topicPreviewVO.setLike(baseMapper.interactCount(topic.getId(), "like"));
         topicPreviewVO.setCollect(baseMapper.interactCount(topic.getId(), "collect"));
-        shortContent(ops, previewText, (obj) -> images.add(obj.toString()));
+        if (topic.getContent() != null) {
+            JSONArray ops = JSON.parseObject(topic.getContent()).getJSONArray("ops");
+            shortContent(ops, previewText, (obj) -> images.add(obj.toString()));
+        }
         topicPreviewVO.setImages(images);
         topicPreviewVO.setTopicDescription(previewText.toString());
         return topicPreviewVO;

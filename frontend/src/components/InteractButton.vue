@@ -13,6 +13,7 @@ const props = defineProps({
   showComment: Boolean,
   tid: Number,
   quote: Object,
+  disabled: Boolean
 })
 
 const store = useStore()
@@ -88,7 +89,7 @@ function handleEdit() {
     </el-button>
 
     <!-- 编辑 -->
-    <el-button text class="action-btn" v-if="handleEdit()" @click="emit('edit');">
+    <el-button text class="action-btn" v-if="handleEdit()" @click="emit('edit');" :disabled="props.disabled">
       <el-icon>
         <Edit/>
       </el-icon>
@@ -137,6 +138,14 @@ function handleEdit() {
 
   &:hover {
     color: #1772f6;
+  }
+}
+
+&.locked {
+  opacity: 0.5;
+  &:hover {
+    font-size: unset;
+    cursor: not-allowed;
   }
 }
 

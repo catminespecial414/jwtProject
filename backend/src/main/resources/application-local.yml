@@ -1,9 +1,21 @@
 spring:
+  ai:
+    deepseek:
+      name: 'mikumiku666'
+#      api-key: 'sk-d644e3e4bd4449bbb86c6df57fd90bff'
+      base-url: 'http://localhost:8088/chat/api/019f1869-0522-7b11-b4c9-a364b913b60d'
+      api-key: 'agent-9eb2385708cf2550e5e122f8bf6f59b5'
   rabbitmq:
     addresses: localhost
     username: guest
     password: guest
     virtual-host: /
+    listener:
+      simple:
+        retry:
+          enabled: true
+          initial-interval: 1000ms
+          max-retries: 3
   security:
     filter:
       order: -100

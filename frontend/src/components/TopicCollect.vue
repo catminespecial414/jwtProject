@@ -1,8 +1,8 @@
 <script setup>
-import {get} from "@/net/index.js";
 import {ref} from "vue";
 import router from "@/router/index.js";
 import {Document} from "@element-plus/icons-vue";
+import {apiForumCollects, apiForumInteract} from "@/net/api/forum.js";
 
 defineProps({
   show: Boolean,
@@ -12,13 +12,13 @@ const emit = defineEmits(['close']);
 
 const list = ref([])
 function init(){
-  get('api/forum/collects', (data) => {
+  apiForumCollects((data) => {
     list.value = data;
   })
 }
 
 function deleteCollect(tid ){
-  get(`api/forum/interact?tid=${tid}&type=collect&state=false`, () => {
+  apiForumInteract(tid, false, () => {
     ElMessage.success("取消收藏成功")
     list.value.splice(tid,1);
   })

@@ -15,6 +15,7 @@ public class TopicDetailsVO {
     User user;
     Interact interact;
     Long comments;
+    Integer locked;
 
     @AllArgsConstructor
     @Data

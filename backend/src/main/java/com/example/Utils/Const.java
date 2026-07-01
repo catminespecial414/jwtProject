@@ -10,10 +10,14 @@ public class Const {
     //用户相关
     public static final String ROLE_DEFAULT = "user";
     public static final String ROLE_ADMIN = "admin";
+    public static final String BANNED_BLOCK = "banned:block:";
 
     //邮件相关
     public static final String VERIFY_EMAIL_LIMIT = "verify:email:limit:";
     public static final String VERIFY_EMAIL_DATA = "verify:email:data:";
+    public final static String MQ_MAIL = "mail";
+//    public final static String MQ_MAIL = "emailVerifyQueue";
+    public final static String MQ_ERROR = "error";
 
     public static final String FLOW_LIMIT_COUNTER =  "flow:limit:counter:";
 
