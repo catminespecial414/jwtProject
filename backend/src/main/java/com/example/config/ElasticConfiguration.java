@@ -14,13 +14,10 @@ import java.security.cert.Certificate;
 import java.security.cert.CertificateFactory;
 
 @Configuration
-public class ElasticSearchConfiguration extends ElasticsearchConfiguration {
+public class ElasticConfiguration extends ElasticsearchConfiguration {
 
     @Value("${spring.elasticsearch.uris}")
-    String[] urls;
-
-    @Value("classpath:es/http_ca.crt")
-    Resource certResource;
+    String[] uris;
 
     @Value("${spring.elasticsearch.username}")
     String username;
@@ -28,28 +25,31 @@ public class ElasticSearchConfiguration extends ElasticsearchConfiguration {
     @Value("${spring.elasticsearch.password}")
     String password;
 
+    @Value("classpath:es/http_ca.crt")
+    Resource cert;
+
     @Override
     @SneakyThrows
     public ClientConfiguration clientConfiguration() {
 
-        Certificate cert = CertificateFactory.getInstance("X.509")
-                .generateCertificate(certResource.getInputStream());
+        Certificate certificate = CertificateFactory.getInstance("X.509")
+                .generateCertificate(cert.getInputStream());
 
-        String keyStorePath = KeyStore.getDefaultType();
-        KeyStore keyStore = KeyStore.getInstance(keyStorePath);
+        String keyStoreType = KeyStore.getDefaultType();
+        KeyStore keyStore = KeyStore.getInstance(keyStoreType);
         keyStore.load(null, null);
-        keyStore.setCertificateEntry("ca", cert);
+        keyStore.setCertificateEntry("ca", certificate);
 
         String algorithm = TrustManagerFactory.getDefaultAlgorithm();
         TrustManagerFactory trustManagerFactory = TrustManagerFactory.getInstance(algorithm);
         trustManagerFactory.init(keyStore);
 
-        SSLContext sslContext = SSLContext.getInstance("TLS");
-        sslContext.init(null, trustManagerFactory.getTrustManagers(), null);
+        SSLContext context = SSLContext.getInstance("TLS");
+        context.init(null, trustManagerFactory.getTrustManagers(), null);
 
         return ClientConfiguration.builder()
-                .connectedTo(urls)
-                .usingSsl(sslContext, (h, s) -> true)
+                .connectedTo(uris)
+                .usingSsl(context, (h, s) -> true)
                 .withBasicAuth(username, password)
                 .build();
     }

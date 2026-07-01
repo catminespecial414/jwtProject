@@ -11,15 +11,14 @@ import java.util.Date;
 @Data
 @Document(indexName = "db_topic")
 public class TopicDocument {
-
     @Id
-    @Field(type = FieldType.Constant_Keyword)
+    @Field(type = FieldType.Keyword)
     Integer id;
     @Field(type = FieldType.Text)
     String title;
     @Field(type = FieldType.Text, index = false)
     String content;
-    @Field(type = FieldType.Text, index = false)
+    @Field(type = FieldType.Text)
     String intro;
     @Field(type = FieldType.Integer)
     Integer uid;
@@ -27,10 +26,10 @@ public class TopicDocument {
     Integer type;
     @Field(type = FieldType.Date, index = false, format = {}, pattern = "uuuu-MM-dd'T'HH:mm:ssXXX")
     Date time;
-    @Field(type = FieldType.Boolean)
-    Boolean locked;
-    @Field(type = FieldType.Boolean)
-    Boolean invisible;
-    @Field(type = FieldType.Boolean)
+    @Field(type = FieldType.Boolean, index = false)
     Boolean top;
+    @Field(type = FieldType.Boolean, index = false)
+    Boolean locked;
+    @Field(type = FieldType.Boolean, index = false)
+    Boolean invisible;
 }
