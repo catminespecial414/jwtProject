@@ -18,10 +18,6 @@ const CollapseIcon = Fold
 
 const adminMenu = [
   {
-    title: '仪表盘',
-    icon: DataAnalysis,
-  },
-  {
     title: '论坛广场',
     icon: Location,
     sub: [
@@ -30,14 +26,6 @@ const adminMenu = [
       {title: '邮件管理', icon: Message, index: '/admin/email'}
     ]
   },
-  {
-    title: '系统设置',
-    icon: Setting,
-    sub: [
-      {title: '基础配置', icon: Tools, index: 'basic-config'},
-      {title: '权限管理', icon: User, index: 'permission'}
-    ]
-  }
 ]
 //tab页
 const route = useRoute()

@@ -13,7 +13,8 @@ import {
   apiBtResume,
   apiBtBatchDelete,
   apiBtBatchPause,
-  apiBtBatchResume
+  apiBtBatchResume,
+  apiBtStatus
 } from '@/net/api/bt.js';
 import { ElMessage } from 'element-plus';
 
@@ -40,6 +41,12 @@ export const useBtStore = defineStore('bt', () => {
   
   /** 轮询间隔时间（毫秒） */
   const pollInterval = ref(30000);
+  
+  /** BT服务器连接状态 */
+  const btServerConnected = ref(true);
+  
+  /** 最后一次连接检查时间 */
+  const lastStatusCheck = ref(0);
 
   // ========== 计算属性 ==========
   
@@ -104,6 +111,37 @@ export const useBtStore = defineStore('bt', () => {
   // ========== Actions ==========
   
   /**
+   * 检查BT服务器连接状态
+   * @description 检查BT服务器是否可连接
+   * @returns {Promise<boolean>} 连接状态
+   */
+  const checkBtServer = () => {
+    const now = Date.now();
+    if (now - lastStatusCheck.value < 5000) {
+      return Promise.resolve(btServerConnected.value);
+    }
+    
+    return new Promise((resolve) => {
+      apiBtStatus(
+        (connected) => {
+          btServerConnected.value = connected;
+          lastStatusCheck.value = now;
+          resolve(connected);
+          if (!connected) {
+            ElMessage.warning('BT服务器连接失败，请检查服务是否正常运行');
+          }
+        },
+        () => {
+          btServerConnected.value = false;
+          lastStatusCheck.value = now;
+          resolve(false);
+          ElMessage.error('无法连接到BT服务器');
+        }
+      );
+    });
+  };
+  
+  /**
    * 获取种子列表
    * @description 从后端 API 获取最新的种子列表数据
    * @returns {Promise<void>}
@@ -114,11 +152,12 @@ export const useBtStore = defineStore('bt', () => {
       apiBtList(
         (data) => {
           torrents.value = data || [];
+          btServerConnected.value = true;
           loading.value = false;
           resolve(data);
         },
         (msg) => {
-          ElMessage.error('获取种子列表失败: ' + msg);
+          btServerConnected.value = false;
           loading.value = false;
           reject(new Error(msg));
         }
@@ -135,15 +174,22 @@ export const useBtStore = defineStore('bt', () => {
    * @returns {Promise<void>}
    */
   const addTorrent = (data) => {
+    if (!btServerConnected.value) {
+      return Promise.reject(new Error('BT服务器未连接'));
+    }
+    
     return new Promise((resolve, reject) => {
       apiBtAdd(
         data,
         (result) => {
           ElMessage.success('种子添加成功');
-          fetchTorrents(); // 刷新列表
+          fetchTorrents();
           resolve(result);
         },
         (msg) => {
+          if (msg.includes('连接失败')) {
+            btServerConnected.value = false;
+          }
           ElMessage.error('添加种子失败: ' + msg);
           reject(new Error(msg));
         }
@@ -158,15 +204,22 @@ export const useBtStore = defineStore('bt', () => {
    * @returns {Promise<void>}
    */
   const deleteTorrent = (hash) => {
+    if (!btServerConnected.value) {
+      return Promise.reject(new Error('BT服务器未连接'));
+    }
+    
     return new Promise((resolve, reject) => {
       apiBtDelete(
         hash,
         () => {
           ElMessage.success('种子删除成功');
-          fetchTorrents(); // 刷新列表
+          fetchTorrents();
           resolve();
         },
         (msg) => {
+          if (msg.includes('连接失败')) {
+            btServerConnected.value = false;
+          }
           ElMessage.error('删除种子失败: ' + msg);
           reject(new Error(msg));
         }
@@ -181,15 +234,22 @@ export const useBtStore = defineStore('bt', () => {
    * @returns {Promise<void>}
    */
   const pauseTorrent = (hash) => {
+    if (!btServerConnected.value) {
+      return Promise.reject(new Error('BT服务器未连接'));
+    }
+    
     return new Promise((resolve, reject) => {
       apiBtPause(
         hash,
         () => {
           ElMessage.success('种子已暂停');
-          fetchTorrents(); // 刷新列表
+          fetchTorrents();
           resolve();
         },
         (msg) => {
+          if (msg.includes('连接失败')) {
+            btServerConnected.value = false;
+          }
           ElMessage.error('暂停种子失败: ' + msg);
           reject(new Error(msg));
         }
@@ -204,15 +264,22 @@ export const useBtStore = defineStore('bt', () => {
    * @returns {Promise<void>}
    */
   const resumeTorrent = (hash) => {
+    if (!btServerConnected.value) {
+      return Promise.reject(new Error('BT服务器未连接'));
+    }
+    
     return new Promise((resolve, reject) => {
       apiBtResume(
         hash,
         () => {
           ElMessage.success('种子已恢复');
-          fetchTorrents(); // 刷新列表
+          fetchTorrents();
           resolve();
         },
         (msg) => {
+          if (msg.includes('连接失败')) {
+            btServerConnected.value = false;
+          }
           ElMessage.error('恢复种子失败: ' + msg);
           reject(new Error(msg));
         }
@@ -227,15 +294,22 @@ export const useBtStore = defineStore('bt', () => {
    * @returns {Promise<void>}
    */
   const batchDeleteTorrents = (hashes) => {
+    if (!btServerConnected.value) {
+      return Promise.reject(new Error('BT服务器未连接'));
+    }
+    
     return new Promise((resolve, reject) => {
       apiBtBatchDelete(
         hashes,
         () => {
           ElMessage.success(`成功删除 ${hashes.length} 个种子`);
-          fetchTorrents(); // 刷新列表
+          fetchTorrents();
           resolve();
         },
         (msg) => {
+          if (msg.includes('连接失败')) {
+            btServerConnected.value = false;
+          }
           ElMessage.error('批量删除失败: ' + msg);
           reject(new Error(msg));
         }
@@ -250,15 +324,22 @@ export const useBtStore = defineStore('bt', () => {
    * @returns {Promise<void>}
    */
   const batchPauseTorrents = (hashes) => {
+    if (!btServerConnected.value) {
+      return Promise.reject(new Error('BT服务器未连接'));
+    }
+    
     return new Promise((resolve, reject) => {
       apiBtBatchPause(
         hashes,
         () => {
           ElMessage.success(`成功暂停 ${hashes.length} 个种子`);
-          fetchTorrents(); // 刷新列表
+          fetchTorrents();
           resolve();
         },
         (msg) => {
+          if (msg.includes('连接失败')) {
+            btServerConnected.value = false;
+          }
           ElMessage.error('批量暂停失败: ' + msg);
           reject(new Error(msg));
         }
@@ -273,15 +354,22 @@ export const useBtStore = defineStore('bt', () => {
    * @returns {Promise<void>}
    */
   const batchResumeTorrents = (hashes) => {
+    if (!btServerConnected.value) {
+      return Promise.reject(new Error('BT服务器未连接'));
+    }
+    
     return new Promise((resolve, reject) => {
       apiBtBatchResume(
         hashes,
         () => {
           ElMessage.success(`成功恢复 ${hashes.length} 个种子`);
-          fetchTorrents(); // 刷新列表
+          fetchTorrents();
           resolve();
         },
         (msg) => {
+          if (msg.includes('连接失败')) {
+            btServerConnected.value = false;
+          }
           ElMessage.error('批量恢复失败: ' + msg);
           reject(new Error(msg));
         }
@@ -349,6 +437,15 @@ export const useBtStore = defineStore('bt', () => {
     selectedCategory.value = 'all';
     filterState.value = 'all';
   };
+  
+  /**
+   * 手动重新连接BT服务器
+   * @description 主动检查并尝试重新连接BT服务器
+   * @returns {Promise<boolean>} 连接状态
+   */
+  const reconnectBtServer = () => {
+    return checkBtServer();
+  };
 
   return {
     // 状态
@@ -359,6 +456,7 @@ export const useBtStore = defineStore('bt', () => {
     filterState,
     pollTimer,
     pollInterval,
+    btServerConnected,
     
     // 计算属性
     filteredTorrents,
@@ -381,6 +479,8 @@ export const useBtStore = defineStore('bt', () => {
     setFilterState,
     startPolling,
     stopPolling,
-    resetFilters
+    resetFilters,
+    checkBtServer,
+    reconnectBtServer
   };
 });

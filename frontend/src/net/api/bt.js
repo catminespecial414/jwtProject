@@ -141,3 +141,17 @@ export const apiBtBatchPause = (hashes, success, failure) => {
 export const apiBtBatchResume = (hashes, success, failure) => {
   post("/api/bt/batch-resume", { hashes }, success, failure);
 };
+
+/**
+ * 检查BT服务器连接状态
+ * @param {Function} success - 成功回调函数，参数为连接状态(boolean)
+ * @param {Function} [failure] - 失败回调函数
+ * @returns {void}
+ * @example
+ * apiBtStatus((connected) => {
+ *   console.log('BT服务器连接状态:', connected ? '已连接' : '未连接');
+ * });
+ */
+export const apiBtStatus = (success, failure) => {
+  get("/api/bt/status", success, failure);
+};

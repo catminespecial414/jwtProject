@@ -90,58 +90,6 @@ const Menu = [
     index: 'download',
     sub: [
       {title: 'BT 下载', icon: Download, index: 'bt-manage', path: '/index/bt-manage'},
-      {title: 'Magnet', icon: Download, index: 'magnet', path: '/index/magnet'},
-      {title: '下载历史', icon: Download, index: 'history', path: '/index/history'},
-      {title: '做种任务', icon: Download, index: 'seed', path: '/index/seed'},
-      {title: '文件上传', icon: Upload, index: 'upload', path: '/index/upload'},
-      {title: '局域网传输', icon: Share, index: 'localsend', path: '/index/localsend'}
-    ]
-  },
-  {
-    title: '媒体中心',
-    icon: VideoPlay,
-    index: 'media',
-    sub: [
-      {title: '在线观看', icon: VideoPlay, index: 'video', path: '/index/video'},
-      {title: '本地视频', icon: VideoPlay, index: 'video-local', path: '/index/video-local'},
-      {title: '音乐播放', icon: Headset, index: 'music', path: '/index/music'},
-      {title: '歌单', icon: List, index: 'playlist', path: '/index/playlist'},
-      {title: '最近播放', icon: Clock, index: 'history-music', path: '/index/history-music'}
-    ]
-  },
-  {
-    title: '图片中心',
-    icon: Picture,
-    index: 'image',
-    sub: [
-      {title: '本地图库', icon: Picture, index: 'image-local', path: '/index/image-local'},
-      {title: '在线图库', icon: Picture, index: 'image-online', path: '/index/image-online'},
-      {title: '相册', icon: Picture, index: 'album', path: '/index/album'},
-      {title: '收藏', icon: Star, index: 'favorite-image', path: '/index/favorite-image'}
-    ]
-  },
-  {
-    title: '文件管理',
-    icon: Folder,
-    index: 'file',
-    sub: [
-      {title: '本地文件', icon: Folder, index: 'local-file', path: '/index/local-file'},
-      {title: '在线文件', icon: Folder, index: 'online-file', path: '/index/online-file'},
-      {title: 'WebDAV', icon: Folder, index: 'webdav', path: '/index/webdav'},
-      {title: 'FTP', icon: Folder, index: 'ftp', path: '/index/ftp'},
-      {title: '回收站', icon: Delete, index: 'trash', path: '/index/trash'}
-    ]
-  },
-  {
-    title: 'Markdown笔记',
-    icon: Document,
-    index: 'note',
-    sub: [
-      {title: '我的笔记', icon: Document, index: 'note-all', path: '/index/note-all'},
-      {title: '最近编辑', icon: Document, index: 'note-recent', path: '/index/note-recent'},
-      {title: '模板', icon: Document, index: 'template', path: '/index/template'},
-      {title: '知识库', icon: Document, index: 'knowledge', path: '/index/knowledge'},
-      {title: '标签', icon: Document, index: 'tag', path: '/index/tag'}
     ]
   },
   {
@@ -152,9 +100,6 @@ const Menu = [
       {title: '用户设置', icon: User, index: 'user-settings', path: '/index/user-settings'},
       {title: '账号安全', icon: Lock, index: 'privacy-settings', path: '/index/privacy-settings'},
       {title: '帖子设置', icon: CoffeeCup, index: 'forum-settings', path: '/index/forum-settings'},
-      {title: '下载设置', icon: Setting, index: 'download-setting', path: '/index/download-setting'},
-      {title: '存储设置', icon: Setting, index: 'storage', path: '/index/storage'},
-      {title: '系统维护', icon: Setting, index: 'system', path: '/index/system'}
     ]
   }
 ]

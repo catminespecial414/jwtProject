@@ -16,7 +16,9 @@ import {
   Download,
   Upload,
   Check,
-  Close
+  Close,
+  Link,
+  Connection
 } from '@element-plus/icons-vue';
 import { useBtStore } from '@/store/bt.js';
 import TorrentCard from '@/components/TorrentCard.vue';
@@ -27,6 +29,23 @@ import TorrentCard from '@/components/TorrentCard.vue';
  * @description 用于管理种子列表、筛选条件、轮询等全局状态
  */
 const btStore = useBtStore();
+
+// ========== 连接状态相关 ==========
+/**
+ * 连接状态检查中
+ * @description 标识是否正在检查BT服务器连接状态
+ */
+const checkingConnection = ref(false);
+
+/**
+ * 检查BT服务器连接状态
+ * @description 主动检查BT服务器是否可连接
+ */
+const handleCheckConnection = async () => {
+  checkingConnection.value = true;
+  await btStore.checkBtServer();
+  checkingConnection.value = false;
+};
 
 // ========== 搜索和筛选相关 ==========
 /**
@@ -394,6 +413,7 @@ const handleRefresh = () => {
           type="primary"
           :icon="Plus"
           @click="openAddDialog"
+          :disabled="!btStore.btServerConnected"
         >
           添加种子
         </el-button>
@@ -411,7 +431,30 @@ const handleRefresh = () => {
         >
           刷新
         </el-button>
+
+        <el-button
+          :type="btStore.btServerConnected ? 'success' : 'danger'"
+          :icon="btStore.btServerConnected ? Connection : Link"
+          @click="handleCheckConnection"
+          :loading="checkingConnection"
+        >
+          {{ btStore.btServerConnected ? '已连接' : '未连接' }}
+        </el-button>
       </div>
+    </div>
+
+    <!-- 连接状态提示条 -->
+    <div
+      v-if="!btStore.btServerConnected"
+      class="bt-manage__connection-warning"
+    >
+      <el-alert
+        title="BT服务器连接失败"
+        description="请检查qBittorrent服务是否正常运行，点击右上角按钮重新连接"
+        type="error"
+        show-icon
+        :closable="false"
+      />
     </div>
 
     <!-- 批量操作栏 -->
@@ -682,6 +725,11 @@ const handleRefresh = () => {
     justify-content: center;
     align-items: center;
     min-height: 300px;
+  }
+
+  // 连接状态警告
+  &__connection-warning {
+    margin-bottom: 20px;
   }
 }
 

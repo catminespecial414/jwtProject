@@ -270,10 +270,10 @@ onMounted(async () => {
                   <div style="display: grid;grid-template-columns: repeat(3, 1fr);grid-gap: 10px;">
                     <el-image class="topic-image" v-for="img in item.images" :src="img" fit="cover"/>
                   </div>
-                  <div style="margin: 10px 0 0 0 ">
-                    <interact-button :interact="item.interact" aria-readonly="true" style="pointer-events: none"
-                                     :commentable="false"></interact-button>
-                  </div>
+<!--                  <div style="margin: 10px 0 0 0 ">-->
+<!--                    <interact-button :interact="item.interact" aria-readonly="true" style="pointer-events: none"-->
+<!--                                     :commentable="false"></interact-button>-->
+<!--                  </div>-->
                 </LightCard>
               </div>
             </div>

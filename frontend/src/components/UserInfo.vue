@@ -44,12 +44,12 @@ function UserLogout() {
           </el-icon>
           个人设置
         </el-dropdown-item>
-        <el-dropdown-item>
-          <el-icon>
-            <Comment/>
-          </el-icon>
-          我的评论
-        </el-dropdown-item>
+<!--        <el-dropdown-item>-->
+<!--          <el-icon>-->
+<!--            <Comment/>-->
+<!--          </el-icon>-->
+<!--          我的评论-->
+<!--        </el-dropdown-item>-->
         <div v-if="isRoleAdmin()">
           <el-dropdown-item v-if="isAdminPage" @click="router.push('/index')">
             <el-icon>
