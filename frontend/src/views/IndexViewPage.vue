@@ -63,7 +63,9 @@ const Menu = [
     title: '仪表盘',
     icon: DataAnalysis,
     index: 'dashboard',
-    path: '/index/dashboard'
+    sub: [
+      {title: '仪表盘', icon: DataAnalysis, index: 'dashboard', path: '/index/dashboard'}
+    ]
   },
   {
     title: '论坛广场',
