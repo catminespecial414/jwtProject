@@ -17,6 +17,7 @@ import {get, post} from "@/net/index.js";
 import {ElMessage} from "element-plus";
 import router from "@/router/index.js";
 import {useStore} from "@/store/index.js";
+import {apiForumWeather} from "@/net/api/forum.js";
 
 const store = useStore()
 

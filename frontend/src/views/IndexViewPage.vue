@@ -181,6 +181,7 @@ const Menu = [
                   placeholder="Select block"
                   style="width: 120px"
               >
+                <el-option label="all" value="0"/>
                 <el-option label="dashboard" value="1"/>
                 <el-option label="forum" value="2"/>
                 <el-option label="download" value="3"/>

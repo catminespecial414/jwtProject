@@ -100,6 +100,7 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         topic.setType(topicCreateVO.getType());
         topic.setUid(uid);
         topic.setTime(new Date());
+        topic.createIntro();
         if (this.save(topic)) {
             return null;
         } else return "Topic服务内部错误,请联系管理员";
@@ -122,7 +123,8 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
                 .eq("locked", 0)
                 .set("title", vo.getTitle())
                 .set("content", vo.getContent().toJSONString())
-                .set("type", vo.getType()));
+                .set("type", vo.getType())
+                .set("intro", Topic.recreateIntro(vo.getContent())));
         if (update > 0) {
             return null;
         }
